@@ -35,17 +35,18 @@
   await chargerRessources();
   // Son de la banque de synthèse
   let ac=null;
-  async function jouerSon(){ if(!a.son||q.son==="0") return; try{ const b=await rendreSon(SONS.find(s=>s.id===a.son(p))); ac=ac||new AudioContext(); if(ac.state==="suspended") await ac.resume(); const s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(); }catch(e){} }
+  async function jouerSon(){ const id=sonObs(a,p); if(!id||q.son==="0") return; try{ const b=await rendreSon(SONS.find(s=>s.id===id)); ac=ac||new AudioContext(); if(ac.state==="suspended") await ac.resume(); const s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(); }catch(e){} }
   // Score : clic gauche = +1 équipe 1, clic droit de l'image = +1 équipe 2 (Maj + clic = -1). Utiliser « Interagir » dans OBS.
   if(a.id==="score") addEventListener("pointerdown",e=>{ const k=e.clientX<innerWidth/2?"sa":"sb"; p[k]=Math.max(0,(parseInt(p[k])||0)+(e.shiftKey?-1:1)); });
   let debut=performance.now(); const repeter=parseFloat(q.repeter)||0, depart=performance.now();
   jouerSon();
   const boucle=now=>{
     let t=(now-debut)/1000;
-    if(a.boucle) t=t%a.dur;
+    const D=dureeObs(a,p);
+    if(a.boucle) t=t%D;
     else if(repeter && t>repeter){ debut=now; t=0; jouerSon(); }
     p._ecoule=(now-depart)/1000;
-    if(!a.boucle && t>a.dur) ctx.clearRect(0,0,cv.width,cv.height); else a.draw(ctx,a.W,a.H,t,p);
+    if(!a.boucle && t>D) ctx.clearRect(0,0,cv.width,cv.height); else dessinerObs(a,ctx,t,p);
     requestAnimationFrame(boucle);
   };
   requestAnimationFrame(boucle);
