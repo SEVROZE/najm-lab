@@ -14,7 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="NAJM Lab">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Michroma&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Michroma&family=Instrument+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Michroma&family=Instrument+Sans:wght@400;500;600;700&display=swap"></noscript>
 <style>
 :root{
   --noir:#0A0A0F; --nuit:#09080D; --violet:#1D1930; --lavande:#2A2442; --maillot:#4E3F73; --vif:#6A3EA1;
@@ -355,6 +356,9 @@ body:not(.edition) .barre-mobile{display:none!important}
 .chargement img{width:92px;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06);filter:drop-shadow(0 0 26px rgba(242,220,138,.5))}}
 .chargement.fini{opacity:0;pointer-events:none}
+/* sécurité sans JavaScript : l'écran de chargement s'efface seul après 7 s */
+.chargement{animation:auto-fin .5s 7s forwards}
+@keyframes auto-fin{to{opacity:0;visibility:hidden;pointer-events:none}}
 :focus-visible{outline:2px solid var(--or-clair);outline-offset:3px}
 </style>
 </head>
@@ -608,9 +612,9 @@ body:not(.edition) .barre-mobile{display:none!important}
 <nav class="dock" id="dock" aria-label="Sections"></nav>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="moteur.js?v=6"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.qrPret&&qrPret()"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="moteur.js?v=7"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2265,6 +2269,9 @@ function particules(){
 }
 /* Démarrage robuste : chaque partie démarre seule (une erreur n'en bloque pas d'autre),
    l'écran de chargement part au plus tard après 6 s, et les parties lourdes se construisent à l'ouverture de leur onglet. */
+/* la bibliothèque QR arrive en parallèle : on redessine ce qui contient un QR */
+function qrPret(){ if($("#v-qr.active")) dessinerQR(); if(ED.modele && /qr|lien/.test(JSON.stringify(ED.modele.champs))) apercu();
+  if($("#modeles .modele")) MODELES.filter(m=>m.champs.some(c=>c.k==="lien")).forEach(m=>{ const cv=$(`[data-modele="${m.id}"] canvas`), F=FORMATS[m.formats[0]]; if(cv) rendre(cv,m,m.formats[0],valeursParDefaut(m),Math.min(480/F.h,640/F.w)); }); }
 const ERREURS_DEMARRAGE=[];
 function lever(){ const c=$("#chargement"); if(c) c.classList.add("fini"); }
 function signaler(nom,e){ ERREURS_DEMARRAGE.push(nom+" : "+(e&&e.message||e)); console.error("NAJM Lab ·",nom,e);
