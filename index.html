@@ -610,7 +610,7 @@ body:not(.edition) .barre-mobile{display:none!important}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="moteur.js"></script>
+<script src="moteur.js?v=6"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1604,6 +1604,7 @@ function aller(id, sansHistorique){
   if(!sansHistorique && location.hash!=="#"+vue) history.pushState(null,"","#"+vue);
   window.scrollTo({top:0,behavior:"instant"});
   if(vue==="qr") dessinerQR();
+  if(typeof construireOnglet==="function") construireOnglet(vue==="editeur"? "" : vue);
 }
 window.addEventListener("popstate",()=>{ const h=location.hash.slice(1); aller(h==="editeur" && !ED.modele? "creer" : h||"creer", true); });
 
@@ -2262,16 +2263,33 @@ function particules(){
     p.style.left=(Math.random()*100)+"%"; p.style.animationDuration=(14+Math.random()*16)+"s"; p.style.animationDelay=(-Math.random()*25)+"s";
     const s=1.5+Math.random()*2.5; p.style.width=p.style.height=s+"px"; d.appendChild(p); }
 }
+/* Démarrage robuste : chaque partie démarre seule (une erreur n'en bloque pas d'autre),
+   l'écran de chargement part au plus tard après 6 s, et les parties lourdes se construisent à l'ouverture de leur onglet. */
+const ERREURS_DEMARRAGE=[];
+function lever(){ const c=$("#chargement"); if(c) c.classList.add("fini"); }
+function signaler(nom,e){ ERREURS_DEMARRAGE.push(nom+" : "+(e&&e.message||e)); console.error("NAJM Lab ·",nom,e);
+  let b=$("#bandeau-erreur"); if(!b){ b=document.createElement("div"); b.id="bandeau-erreur"; b.style.cssText="position:fixed;z-index:90;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));padding:10px 14px;border-radius:12px;background:#3a1414;border:1px solid #e05a4a;color:#f3ebd9;font:13px system-ui;"; document.body.appendChild(b); }
+  b.textContent="Une partie de NAJM Lab n'a pas pu démarrer (le reste fonctionne). À transmettre : "+ERREURS_DEMARRAGE.join(" · "); }
+const sur=(nom,fn)=>{ try{ const r=fn(); if(r&&r.catch) r.catch(e=>signaler(nom,e)); return r; }catch(e){ signaler(nom,e); } };
+const PARESSEUX={twitch:[["Animations",()=>construireAnims()],["Animations OBS",()=>construireObs()],["Studio",()=>construireStudio()],["Sons",()=>construireSons()],["Emojis",()=>construireEmojis()],["Badges",()=>construireBadges()],["Générateur d'emoji",()=>construireGenEmoji()]],
+  mascotte:[["Mascottes",()=>construireMascottes()],["Générateur de mascotte",()=>construireGenMascotte()]],
+  kit:[["Logo DA VCT",async()=>{ await chargerSvgLogo(); construireVct(); }]]};
+const FAIT={};
+function construireOnglet(id){ if(FAIT[id]||!PARESSEUX[id]) return; FAIT[id]=true; PARESSEUX[id].forEach(([n,f])=>sur(n,f)); }
+window.addEventListener("error",e=>signaler("Erreur",e.error||e.message));
+setTimeout(lever,6000);
 (async function(){
-  construireNav(); particules(); construireKit(); construireQR(); construireDemande();
+  sur("Navigation",construireNav); sur("Décor",particules); sur("Kit",construireKit); sur("QR",construireQR); sur("Demande",construireDemande);
   try{ await Promise.race([Promise.all([
     document.fonts.load(`800 60px ${TITRE}`), document.fonts.load(`900 60px ${TITRE}`), document.fonts.load(`60px ${LOGO}`),
-    document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`600 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]), new Promise(r=>setTimeout(r,4000))]); }catch(e){}
-  await chargerRessources();
-  await chargerSvgLogo(); construireVct(); construireEmojis(); construireBadges(); construireSons(); construireAnims(); construireObs(); construireStudio(); construireMascottes(); construireGenMascotte(); construireGenEmoji();
-  const h=location.hash.slice(1); aller(h && h!=="editeur"? h : "creer", true);
-  $("#chargement").classList.add("fini");
-  await construireGalerie();
+    document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`600 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]), new Promise(r=>setTimeout(r,3000))]); }catch(e){}
+  try{ await Promise.race([chargerRessources(), new Promise(r=>setTimeout(r,4000))]); }catch(e){ signaler("Logos",e); }
+  const h=location.hash.slice(1), dep= h && h!=="editeur"? h : "creer";
+  construireOnglet(dep); sur("Ouverture",()=>aller(dep,true));
+  lever();
+  await sur("Galerie",construireGalerie);
+  // le reste se prépare en arrière-plan, une partie à la fois
+  for(const id of Object.keys(PARESSEUX)) await new Promise(r=>setTimeout(()=>{ construireOnglet(id); r(); },150));
   if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
