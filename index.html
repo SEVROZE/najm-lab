@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NAJM Lab · BETA</title>
+<meta name="description" content="NAJM Lab, l'outil graphique du staff MANSUR : visuels, Twitch, kit de marque et QR codes aux couleurs du club.">
+<meta name="theme-color" content="#0A0A0F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icones/icone-192.png">
+<link rel="apple-touch-icon" href="assets/icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NAJM Lab">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Michroma&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noir:#0A0A0F; --nuit:#09080D; --violet:#1D1930; --lavande:#2A2442; --maillot:#4E3F73; --vif:#6A3EA1;
+  --or:#C9A45C; --or-clair:#F2DC8A; --or-fonce:#B8892E; --creme:#F3EBD9; --blanc:#E8E4DC;
+  --or-degrade:linear-gradient(135deg,#B8892E 0%,#F2DC8A 50%,#C9A24A 100%);
+  --titre:"Big Shoulders Display","Arial Narrow",sans-serif; --logo:"Michroma","Arial Black",sans-serif; --sans:"Instrument Sans",system-ui,sans-serif;
+  --carte:rgba(29,25,48,.62); --trait:rgba(201,164,92,.22); --trait-fort:rgba(201,164,92,.55);
+  --r:18px; --dock:74px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--nuit)}
+body{min-height:100dvh;background:var(--nuit);color:var(--creme);font-family:var(--sans);font-size:16px;line-height:1.45;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+
+/* ---------- Décor : violet, motif étoile, logos violets qui flottent, particules or ---------- */
+.decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(106,62,161,.22),transparent 65%),
+             radial-gradient(ellipse 80% 70% at 50% 110%,rgba(29,25,48,.95),transparent 70%),var(--nuit)}
+.decor::before{content:"";position:absolute;inset:0;background:url("assets/motif.svg") 0 0/120px 120px;opacity:.9;
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 30%,transparent 85%);-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 30%,transparent 85%)}
+.decor .mono{position:absolute;background:url("assets/logos/logo-mansur_violet-corps.svg") center/contain no-repeat;opacity:.55;animation:flotte 26s ease-in-out infinite alternate}
+.decor .m1{width:min(78vw,780px);aspect-ratio:1;left:-18vw;bottom:-14vh}
+.decor .m2{width:min(46vw,460px);aspect-ratio:1;right:-10vw;top:8vh;opacity:.32;animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes flotte{from{transform:translate(0,0) rotate(-4deg)}to{transform:translate(2vw,-3vh) rotate(3deg)}}
+.particule{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:var(--or-clair);box-shadow:0 0 8px 2px rgba(242,220,138,.55);opacity:0;animation:monte linear infinite}
+@keyframes monte{0%{transform:translateY(0);opacity:0}10%{opacity:.9}80%{opacity:.5}100%{transform:translateY(-105vh);opacity:0}}
+@media (prefers-reduced-motion:reduce){.decor .mono,.particule{animation:none}.particule{display:none}}
+
+/* ---------- Structure ---------- */
+.app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+.haut{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;
+  background:linear-gradient(180deg,rgba(9,8,13,.92),rgba(9,8,13,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--trait)}
+.marque{display:flex;align-items:center;gap:12px;text-decoration:none}
+.marque img{width:40px;height:40px;filter:drop-shadow(0 4px 10px rgba(201,164,92,.25))}
+.marque .n1{font-family:var(--logo);font-size:13px;letter-spacing:.16em;color:var(--creme);line-height:1.1}
+.marque .n2{font-family:var(--titre);font-weight:800;font-size:22px;letter-spacing:.06em;line-height:1;background:var(--or-degrade);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase}
+.marque .n2{display:flex;align-items:center;gap:8px}
+.beta{font-family:var(--sans);font-size:10px;font-weight:800;letter-spacing:.16em;padding:4px 7px 3px;border-radius:6px;color:#fff;-webkit-text-fill-color:#fff;
+  background:linear-gradient(135deg,#6A3EA1,#8F5BD0);box-shadow:0 0 14px rgba(143,91,208,.55);line-height:1}
+.onglets{margin-left:auto;display:flex;gap:6px}
+.onglets button{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;color:var(--blanc);opacity:.78;transition:.2s}
+.onglets button:hover{opacity:1;background:rgba(201,164,92,.08)}
+.onglets button[aria-current="true"]{opacity:1;color:var(--noir);background:var(--or-degrade);box-shadow:0 6px 20px rgba(201,164,92,.25)}
+.onglets svg,.dock svg{width:20px;height:20px;flex-shrink:0}
+main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:28px 20px calc(var(--dock) + 40px)}
+.vue{display:none;animation:entre .35s ease}
+.vue.active{display:block}
+@keyframes entre{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dock{display:none}
+@media (max-width:820px){
+  .onglets{display:none}
+  .dock{display:flex;position:fixed;z-index:30;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));height:var(--dock);
+    background:rgba(20,17,32,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--trait);border-radius:24px;padding:8px;gap:4px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+  .dock button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:17px;font-size:12px;font-weight:600;color:var(--blanc);opacity:.7;transition:.2s}
+  .dock button[aria-current="true"]{opacity:1;color:var(--noir);background:var(--or-degrade)}
+  main{padding:20px 16px calc(var(--dock) + 44px + env(safe-area-inset-bottom))}
+  .haut{padding-left:16px;padding-right:16px}
+}
+
+/* ---------- Typo et éléments ---------- */
+.sur{font-size:13px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--or)}
+h1,h2,h3{font-family:var(--titre);font-weight:800;text-transform:uppercase;line-height:.95;letter-spacing:.01em}
+h1{font-size:clamp(44px,8vw,84px);margin:10px 0 12px}
+h1 .or,h2 .or{background:var(--or-degrade);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(30px,5vw,44px);margin:6px 0 10px}
+h3{font-size:24px}
+.intro{max-width:620px;color:var(--blanc);opacity:.85;font-size:17px}
+.tete{margin-bottom:26px}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:var(--r);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px;letter-spacing:.02em;transition:transform .15s,box-shadow .2s,opacity .2s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.or{color:var(--noir);background:var(--or-degrade);box-shadow:0 10px 30px rgba(201,164,92,.28)}
+.btn.or:hover{box-shadow:0 12px 38px rgba(201,164,92,.42)}
+.btn.ligne{border:1.5px solid var(--trait-fort);color:var(--creme);background:rgba(10,10,15,.4)}
+.btn.ligne:hover{background:rgba(201,164,92,.1)}
+.btn.petit{min-height:40px;padding:0 16px;font-size:14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn svg{width:20px;height:20px}
+
+/* ---------- Créer : galerie des modèles ---------- */
+.modeles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.modele{position:relative;display:flex;flex-direction:column;text-align:left;padding:12px;border-radius:22px;background:var(--carte);border:1px solid var(--trait);transition:transform .25s,border-color .25s,box-shadow .25s}
+.modele:hover{transform:translateY(-4px);border-color:var(--trait-fort);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.15)}
+.modele .vignette{aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#100e18;display:flex;align-items:center;justify-content:center}
+.modele canvas{width:100%;height:100%;object-fit:contain;display:block}
+.modele .nom{font-family:var(--titre);font-weight:800;font-size:24px;text-transform:uppercase;margin:12px 4px 2px}
+.modele .desc{font-size:14px;color:var(--blanc);opacity:.7;margin:0 4px 4px}
+.modele .formats{display:flex;gap:6px;margin:6px 4px 2px;flex-wrap:wrap}
+.modeles.larges{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.modeles.larges .vignette{aspect-ratio:16/10}
+.damier,.scene canvas.transparent,.modele canvas.transparent{background-color:#1b1826;background-image:linear-gradient(45deg,#2a2640 25%,transparent 25%),linear-gradient(-45deg,#2a2640 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2a2640 75%),linear-gradient(-45deg,transparent 75%,#2a2640 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.modele canvas.transparent{height:auto;max-height:100%;width:auto;max-width:100%}
+.da-choix{display:flex;gap:8px;flex-wrap:wrap}
+.da{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:999px;border:1.5px solid var(--trait);font-weight:600;font-size:14px;color:var(--blanc);transition:.2s}
+.da i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
+.da[aria-pressed="true"]{border-color:var(--or);color:var(--creme);box-shadow:0 0 0 3px rgba(201,164,92,.18)}
+.ligne-ap{display:flex;flex-direction:column;gap:10px}
+.ligne-ap .lbl{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--or)}
+.tag{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--or);border:1px solid var(--trait);border-radius:999px;padding:3px 9px}
+@media (max-width:520px){.modeles{grid-template-columns:1fr 1fr;gap:12px}.modele{padding:8px;border-radius:18px}.modele .nom{font-size:19px;margin-top:9px}.modele .desc{display:none}}
+
+/* ---------- Éditeur ---------- */
+.retour{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--or);margin-bottom:14px;padding:6px 2px}
+.retour svg{width:18px;height:18px}
+.editeur{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:28px;align-items:start}
+.apercu{position:sticky;top:96px;display:flex;flex-direction:column;gap:14px}
+.scene{border-radius:20px;padding:18px;display:flex;align-items:center;justify-content:center;background:rgba(10,10,15,.55);border:1px solid var(--trait);min-height:300px}
+.scene canvas{display:block;max-width:100%;max-height:calc(100dvh - 260px);border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.formats-choix{display:flex;gap:8px;flex-wrap:wrap}
+.puce{padding:9px 16px;border-radius:999px;border:1.5px solid var(--trait);font-weight:600;font-size:14px;color:var(--blanc);transition:.2s}
+.puce[aria-pressed="true"]{border-color:var(--or);color:var(--noir);background:var(--or-degrade)}
+.panneau{padding:22px}
+.panneau h2{margin-top:0}
+.champ{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.champ label,.champ .lbl{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--or)}
+.champ input[type=text],.champ input[type=number],.champ input[type=url],.champ textarea,.champ select{width:100%;min-height:50px;padding:12px 15px;border-radius:14px;border:1.5px solid rgba(201,164,92,.25);background:rgba(9,8,13,.7);color:var(--creme);font-size:16px;outline:none;transition:border-color .2s,box-shadow .2s}
+.champ textarea{min-height:92px;resize:vertical;line-height:1.4}
+.champ input:focus,.champ textarea:focus,.champ select:focus{border-color:var(--or);box-shadow:0 0 0 4px rgba(201,164,92,.14)}
+.champ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A45C' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px;padding-right:44px}
+.champ .aide{font-size:13px;color:var(--blanc);opacity:.6}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo .champ{margin-bottom:16px}
+.depot{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1.5px dashed rgba(201,164,92,.4);background:rgba(9,8,13,.5);cursor:pointer;transition:.2s}
+.depot:hover{border-color:var(--or);background:rgba(201,164,92,.06)}
+.depot .mini{width:52px;height:52px;border-radius:10px;background:#141120 center/contain no-repeat;border:1px solid var(--trait);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.depot .mini svg{width:24px;height:24px;color:var(--or)}
+.champ label.depot{font-size:15px;letter-spacing:0;text-transform:none;color:var(--creme);font-weight:400}
+.depot .t1{font-weight:600}
+.depot .t2{font-size:13px;opacity:.6}
+.depot .effacer{margin-left:auto;font-size:13px;color:var(--or);padding:8px}
+.depot input{display:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions .btn{flex:1}
+.barre-mobile{display:none}
+@media (max-width:900px){
+  .editeur{grid-template-columns:1fr;gap:16px}
+  .apercu{position:relative;top:0}
+  .scene{padding:12px;min-height:0}
+  .scene canvas{max-height:56dvh}
+  .actions.bureau{display:none}
+  .barre-mobile{display:flex;gap:10px;position:fixed;z-index:31;left:12px;right:12px;bottom:calc(var(--dock) + 18px + env(safe-area-inset-bottom))}
+  .barre-mobile .btn{flex:1;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+  body.edition .barre-mobile{display:flex}
+  .panneau{padding:18px;margin-bottom:70px}
+}
+body:not(.edition) .barre-mobile{display:none!important}
+
+/* ---------- Kit de marque ---------- */
+.section-kit{margin-bottom:38px}
+.section-kit>.ligne-titre{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.logo-carte{padding:12px;border-radius:20px}
+.logo-carte .fond{aspect-ratio:1;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:14%;
+  background-color:#0A0A0F;background-image:url("assets/motif.svg");background-size:60px}
+.logo-carte .fond.clair{background-color:#F3EBD9;background-image:none}
+.logo-carte .fond.blanc{background-color:#fff;background-image:none}
+.logo-carte .fond.damier{background-color:#1b1826;background-image:linear-gradient(45deg,#232033 25%,transparent 25%),linear-gradient(-45deg,#232033 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#232033 75%),linear-gradient(-45deg,transparent 75%,#232033 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0}
+.logo-carte .fond img{width:100%;height:100%;object-fit:contain}
+.logo-carte .nom{font-weight:700;margin:12px 4px 2px}
+.logo-carte .usage{font-size:13px;opacity:.65;margin:0 4px 10px}
+.logo-carte .dl{display:flex;gap:8px}
+.logo-carte .dl .btn{flex:1}
+.couleurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.couleur{text-align:left;border-radius:18px;overflow:hidden;border:1px solid var(--trait);background:var(--carte);transition:transform .2s}
+.couleur:hover{transform:translateY(-3px)}
+.couleur .pastille{height:86px;position:relative}
+.couleur .pastille::after{content:"Copier";position:absolute;right:10px;bottom:8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(10,10,15,.55);color:var(--creme);opacity:0;transition:.2s}
+.couleur:hover .pastille::after{opacity:1}
+.couleur .info{padding:10px 12px 12px}
+.couleur .n{font-weight:700;font-size:15px}
+.couleur .h{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;opacity:.75}
+.couleur .p{font-size:12px;opacity:.55;margin-top:2px}
+.polices{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.police{padding:20px}
+.police .ex{font-size:44px;line-height:1;margin:6px 0 10px;color:var(--creme)}
+.police .r{font-size:14px;opacity:.75;margin-bottom:12px}
+.regles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;list-style:none}
+.regles li{display:flex;gap:14px;padding:16px 18px}
+.regles .ok,.regles .non{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800}
+.regles .ok{background:rgba(201,164,92,.16);color:var(--or-clair)}
+.regles .non{background:rgba(200,80,80,.14);color:#e79a9a}
+.regles b{display:block;margin-bottom:2px}
+.regles span.t{font-size:14px;opacity:.78}
+
+/* ---------- QR ---------- */
+.qr-grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:28px;align-items:start}
+.qr-scene{display:flex;align-items:center;justify-content:center;padding:22px;border-radius:20px;background:rgba(10,10,15,.55);border:1px solid var(--trait)}
+.qr-scene canvas{width:100%;max-width:460px;height:auto;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.liens{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.lien-choix{padding:12px 10px;border-radius:14px;border:1.5px solid var(--trait);font-weight:600;font-size:14px;text-align:center;transition:.2s;background:rgba(9,8,13,.5)}
+.lien-choix[aria-pressed="true"]{border-color:var(--or);color:var(--noir);background:var(--or-degrade)}
+.lien-choix[disabled]{opacity:.4;cursor:not-allowed}
+.styles{display:flex;gap:10px;flex-wrap:wrap}
+.style-qr{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;border:1.5px solid var(--trait);font-weight:600;font-size:14px}
+.style-qr i{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.15)}
+.style-qr[aria-pressed="true"]{border-color:var(--or);box-shadow:0 0 0 3px rgba(201,164,92,.18)}
+.bascule{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(9,8,13,.5);border:1.5px solid rgba(201,164,92,.18);margin-bottom:16px;font-weight:600}
+.bascule input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:999px;background:#3a3550;position:relative;transition:.2s;cursor:pointer;flex-shrink:0}
+.bascule input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--creme);transition:.2s}
+.bascule input:checked{background:var(--or)}
+.bascule input:checked::after{left:23px}
+@media (max-width:900px){.qr-grille{grid-template-columns:1fr}.qr-scene{padding:14px}}
+
+/* ---------- Demande ---------- */
+.demande{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:stretch}
+.etapes{list-style:none;display:flex;flex-direction:column;gap:12px;counter-reset:e}
+.etapes li{display:flex;gap:16px;align-items:flex-start;padding:18px}
+.etapes li::before{counter-increment:e;content:counter(e);font-family:var(--titre);font-weight:800;font-size:34px;line-height:1;min-width:40px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--or-degrade);color:var(--noir)}
+.etapes b{display:block;font-size:17px}
+.etapes span{font-size:14px;opacity:.75}
+.appel{padding:30px;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center;align-items:center;
+  background:radial-gradient(ellipse at 50% 0%,rgba(201,164,92,.16),transparent 70%),var(--carte)}
+.appel img{width:110px;filter:drop-shadow(0 10px 24px rgba(201,164,92,.3))}
+.appel p{opacity:.8;max-width:340px}
+@media (max-width:820px){.demande{grid-template-columns:1fr}}
+
+/* ---------- Divers ---------- */
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(var(--dock) + 34px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  padding:12px 20px;border-radius:999px;background:var(--creme);color:var(--noir);font-weight:700;font-size:15px;box-shadow:0 14px 40px rgba(0,0,0,.5);transition:.3s;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:821px){.toast{bottom:34px}}
+.pied{position:relative;z-index:1;text-align:center;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.45;padding:0 16px 30px}
+@media (max-width:820px){.pied{display:none}}
+.chargement{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:var(--nuit);transition:opacity .5s}
+.chargement img{width:92px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06);filter:drop-shadow(0 0 26px rgba(242,220,138,.5))}}
+.chargement.fini{opacity:0;pointer-events:none}
+:focus-visible{outline:2px solid var(--or-clair);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="chargement" id="chargement"><img src="assets/logos/logo-mansur_or.svg" alt=""></div>
+<div class="decor" aria-hidden="true"><div class="mono m1"></div><div class="mono m2"></div></div>
+
+<div class="app">
+  <header class="haut">
+    <a class="marque" href="#creer" data-aller="creer">
+      <img src="assets/logos/logo-mansur_or.svg" alt="">
+      <div><div class="n1">MANSUR</div><div class="n2">NAJM Lab<span class="beta">BETA</span></div></div>
+    </a>
+    <nav class="onglets" aria-label="Sections" id="onglets"></nav>
+  </header>
+
+  <main>
+    <!-- CRÉER -->
+    <section class="vue" id="v-creer">
+      <div class="tete">
+        <div class="sur">Studio du staff</div>
+        <h1>Crée un visuel <span class="or">MANSUR</span></h1>
+        <p class="intro">Choisis un modèle, remplis les infos, télécharge. Les couleurs, les polices et le logo sont déjà réglés.</p>
+      </div>
+      <div class="modeles" id="modeles"></div>
+    </section>
+
+    <!-- ÉDITEUR -->
+    <section class="vue" id="v-editeur">
+      <button class="retour" id="retour" data-aller="creer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Tous les modèles</button>
+      <div class="editeur">
+        <div class="apercu">
+          <div class="scene"><canvas id="toile" aria-label="Aperçu du visuel"></canvas></div>
+          <div class="ligne-ap"><span class="lbl">Format</span><div class="formats-choix" id="formats"></div></div>
+          <div class="ligne-ap" id="bloc-da"><span class="lbl">Direction artistique</span><div class="da-choix" id="da-choix"></div></div>
+        </div>
+        <div class="panneau carte">
+          <div class="sur" id="ed-sur">Modèle</div>
+          <h2 id="ed-titre">Visuel</h2>
+          <div id="champs"></div>
+          <div class="actions bureau">
+            <button class="btn or" data-action="telecharger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Télécharger le PNG</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWITCH -->
+    <section class="vue" id="v-twitch">
+      <div class="tete">
+        <div class="sur">Chaîne Twitch</div>
+        <h1>Kit <span class="or">Twitch</span></h1>
+        <p class="intro">Écrans de live, overlay en jeu, bannière, panneaux et alertes. Exportés aux formats Twitch, prêts pour OBS ou Streamlabs.</p>
+      </div>
+      <div class="modeles larges" id="modeles-twitch"></div>
+    </section>
+
+    <!-- KIT -->
+    <section class="vue" id="v-kit">
+      <div class="tete">
+        <div class="sur">Identité</div>
+        <h1>Kit de <span class="or">marque</span></h1>
+        <p class="intro">Les logos officiels, les couleurs et les polices. Un clic pour télécharger ou copier.</p>
+      </div>
+      <div class="section-kit">
+        <div class="ligne-titre"><h2>Logos</h2><button class="btn ligne petit" id="tout-kit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Tout le kit (.zip)</button></div>
+        <div class="logos" id="logos"></div>
+      </div>
+      <div class="section-kit">
+        <div class="ligne-titre"><h2>Couleurs</h2><span class="aide" style="opacity:.6;font-size:14px">Touche une couleur pour copier son code.</span></div>
+        <div class="couleurs" id="couleurs"></div>
+      </div>
+      <div class="section-kit">
+        <div class="ligne-titre"><h2>Polices</h2></div>
+        <div class="polices">
+          <div class="police carte"><div class="sur">Logotype</div><div class="ex" style="font-family:var(--logo);font-size:30px;letter-spacing:.12em">MANSUR</div><div class="r">Michroma : le nom du club, uniquement.</div><a class="btn ligne petit" href="https://fonts.google.com/specimen/Michroma" target="_blank" rel="noopener">Google Fonts</a></div>
+          <div class="police carte"><div class="sur">Titres et scores</div><div class="ex" style="font-family:var(--titre);font-weight:800;text-transform:uppercase">Match Day 2-0</div><div class="r">Big Shoulders Display 800, en majuscules.</div><a class="btn ligne petit" href="https://fonts.google.com/specimen/Big+Shoulders+Display" target="_blank" rel="noopener">Google Fonts</a></div>
+          <div class="police carte"><div class="sur">Textes</div><div class="ex" style="font-family:var(--sans);font-weight:600;font-size:34px">Rejoins le Discord</div><div class="r">Instrument Sans : phrases, infos, légendes.</div><a class="btn ligne petit" href="https://fonts.google.com/specimen/Instrument+Sans" target="_blank" rel="noopener">Google Fonts</a></div>
+        </div>
+      </div>
+      <div class="section-kit">
+        <div class="ligne-titre"><h2>Règles d'usage</h2></div>
+        <ul class="regles">
+          <li class="carte"><i class="ok">✓</i><div><b>Fond sombre d'abord</b><span class="t">Noir nuit ou violet nuit. L'or ressort, c'est notre signature.</span></div></li>
+          <li class="carte"><i class="ok">✓</i><div><b>L'or reste rare</b><span class="t">Environ 5 % du visuel : titres clés, filets, score gagnant.</span></div></li>
+          <li class="carte"><i class="ok">✓</i><div><b>Laisse respirer le logo</b><span class="t">Une marge autour égale au moins à la moitié de sa largeur.</span></div></li>
+          <li class="carte"><i class="non">✕</i><div><b>Ne déforme pas le logo</b><span class="t">Pas d'étirement, de rotation, de contour, ni d'effet brillant ajouté.</span></div></li>
+          <li class="carte"><i class="non">✕</i><div><b>Pas d'autres polices</b><span class="t">Seulement Michroma, Big Shoulders Display et Instrument Sans.</span></div></li>
+          <li class="carte"><i class="ok">✓</i><div><b>Mention Riot</b><span class="t">Sur les supports officiels : « Valorant est une marque de Riot Games ; MANSUR n'est ni affilié ni soutenu par Riot Games. »</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- QR -->
+    <section class="vue" id="v-qr">
+      <div class="tete">
+        <div class="sur">Partage</div>
+        <h1>QR codes <span class="or">MANSUR</span></h1>
+        <p class="intro">Pour une affiche, un stand ou un écran. Choisis le lien et le style, puis télécharge.</p>
+      </div>
+      <div class="qr-grille">
+        <div class="qr-scene"><canvas id="qr-toile" width="1200" height="1500" aria-label="Aperçu du QR code"></canvas></div>
+        <div class="panneau carte">
+          <div class="champ"><span class="lbl">Lien</span><div class="liens" id="liens"></div></div>
+          <div class="champ"><label for="qr-url">Adresse</label><input type="url" id="qr-url" inputmode="url" autocomplete="off" spellcheck="false"></div>
+          <div class="champ"><label for="qr-texte">Texte sous le QR</label><input type="text" id="qr-texte" maxlength="40"></div>
+          <div class="champ"><span class="lbl">Style</span><div class="styles" id="qr-styles"></div></div>
+          <label class="bascule">Logo au centre<input type="checkbox" id="qr-logo" checked></label>
+          <div class="actions">
+            <button class="btn or" id="qr-carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Carte QR</button>
+            <button class="btn ligne" id="qr-seul">QR seul</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMANDE -->
+    <section class="vue" id="v-demande">
+      <div class="tete">
+        <div class="sur">Sur-mesure</div>
+        <h1>Besoin d'un visuel <span class="or">unique</span> ?</h1>
+        <p class="intro">Un visuel qui sort des modèles ? Envoie ta demande, le studio s'en charge.</p>
+      </div>
+      <div class="demande">
+        <ol class="etapes">
+          <li class="carte"><div><b>Tu remplis le formulaire</b><span>Le type de visuel, le format, les textes, la date limite et tes fichiers.</span></div></li>
+          <li class="carte"><div><b>Le studio crée</b><span>Une proposition aux couleurs de MANSUR, puis les retours.</span></div></li>
+          <li class="carte"><div><b>Sami valide</b><span>Rien ne sort sans son accord.</span></div></li>
+          <li class="carte"><div><b>Livraison dans le Drive</b><span>Les fichiers finaux arrivent dans le Drive MANSUR.</span></div></li>
+        </ol>
+        <div class="appel carte">
+          <img src="assets/logos/logo-mansur_or.svg" alt="">
+          <h2>Demande <span class="or">sur-mesure</span></h2>
+          <p>Compte au moins 48 heures pour une demande simple.</p>
+          <a class="btn or" id="lien-demande" href="#" target="_blank" rel="noopener">Faire une demande</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="pied">Progress · Have fun · Win</div>
+</div>
+
+<div class="barre-mobile">
+  <button class="btn or" data-action="telecharger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Télécharger</button>
+  <button class="btn ligne" data-action="partager" id="btn-partager" hidden>Partager</button>
+</div>
+<nav class="dock" id="dock" aria-label="Sections"></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   RÉGLAGES (à compléter sans toucher au reste)
+   ===================================================================== */
+const REGLAGES = {
+  lienDemande: "https://docs.google.com/forms/d/1TPZbRrOxvv1SjAWUkthhbN8ZhaDTRNO-rgHrS6XNUYM/viewform", // Google Form « NAJM Lab - Demande de visuel sur-mesure »
+  liens: [
+    { id:"bio",       nom:"Lien en bio", url:"https://multy.me/SEaw6",               texte:"Tous nos réseaux" },
+    { id:"instagram", nom:"Instagram",   url:"https://www.instagram.com/mansuresport/", texte:"Suis-nous sur Instagram" },
+    { id:"tiktok",    nom:"TikTok",      url:"https://www.tiktok.com/@mansuresport",  texte:"Suis-nous sur TikTok" },
+    { id:"x",         nom:"X",           url:"https://x.com/mansuresport",            texte:"Suis-nous sur X" },
+    { id:"discord",   nom:"Discord",     url:"https://discord.gg/ZQ3FxUECDw",         texte:"Rejoins le Discord" },
+    { id:"twitch",    nom:"Twitch",      url:"https://www.twitch.tv/mansuresport",    texte:"En direct sur Twitch" },
+    { id:"perso",     nom:"Autre lien",  url:"",                                      texte:"" }
+  ],
+  joueurs: [
+    { nom:"Sevroze",   num:"01", role:"Sentinelle",       agents:"Chamber · Cypher · Vyse", photo:"assets/joueurs/sevroze.webp" },
+    { nom:"Shiaga",    num:"02", role:"Initiateur · IGL", agents:"Sova · Fade",              photo:"assets/joueurs/shiaga.webp" },
+    { nom:"M3hdielm",  num:"03", role:"Contrôleur",       agents:"Omen · Brimstone · Astra", photo:"assets/joueurs/m3hdielm.webp" },
+    { nom:"Blackkzon", num:"04", role:"Sentinelle",       agents:"",                         photo:"assets/joueurs/blackkzon.webp" },
+    { nom:"Saymen",    num:"05", role:"Duelliste",        agents:"Neon",                     photo:"assets/joueurs/saymen.webp" }
+  ]
+};
+
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const TITRE = '"Big Shoulders Display"', LOGO = 'Michroma', SANS = '"Instrument Sans"';
+const C = { noir:"#0A0A0F", nuit:"#09080D", violet:"#1D1930", lavande:"#2A2442", or:"#C9A45C", orClair:"#F2DC8A", orFonce:"#B8892E", creme:"#F3EBD9", blanc:"#E8E4DC" };
+const ICONES = {
+  creer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.4L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.6z"/></svg>',
+  twitch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/><path d="m10 8.5 4.5 2-4.5 2z" fill="currentColor"/></svg>',
+  kit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.6"/><circle cx="17.5" cy="10.5" r="1.6"/><circle cx="8.5" cy="7.5" r="1.6"/><circle cx="6.5" cy="12.5" r="1.6"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/></svg>',
+  qr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>',
+  demande:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>'
+};
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("on"),2200); }
+function aujourdhui(){ const d=new Date(); return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`; }
+function slug(s){ return (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30); }
+
+const cacheImg = new Map();
+function chargerImg(src){
+  if(!src) return Promise.resolve(null);
+  if(cacheImg.has(src)) return cacheImg.get(src);
+  const p = new Promise(res=>{ const i=new Image(); i.decoding="async"; i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; });
+  cacheImg.set(src,p); return p;
+}
+function estDetouree(img){
+  try{ const c=document.createElement("canvas"); c.width=c.height=40; const x=c.getContext("2d"); x.drawImage(img,0,0,40,40);
+    const d=x.getImageData(0,0,40,40).data, a=(px,py)=>d[(py*40+px)*4+3];
+    return [a(0,0),a(39,0),a(0,20),a(39,20)].filter(v=>v<20).length>=3; }catch(e){ return false; }
+}
+
+/* ---------- Dessin : texte, formes ---------- */
+/* ---------- Directions artistiques (DA) ---------- */
+const C0={...C};
+const DAS={
+  nuit:   {nom:"Nuit dorée",  pastille:"radial-gradient(circle at 50% 40%,#2A2442,#09080D)", base:"#09080D", halo:["rgba(42,36,66,.95)","rgba(29,25,48,.7)"], glow:.13, motif:1, filigrane:.85,
+           or:["#F6E7AE","#E2C47A","#C79F4E","#9E7733"], cadre:"rgba(201,164,92,.55)", pilule:"rgba(10,10,15,.62)", fondu:"9,8,13", c:{}},
+  royal:  {nom:"Violet royal",pastille:"radial-gradient(circle at 50% 40%,#8F5BD0,#1D1930)", base:"#120C22", halo:["rgba(106,62,161,.75)","rgba(58,34,98,.55)"], glow:.16, motif:1, filigrane:.55,
+           or:["#F8EBB8","#E8CB80","#CFA552","#A27A35"], cadre:"rgba(242,220,138,.6)", pilule:"rgba(18,12,34,.7)", fondu:"18,12,34", c:{nuit:"#120C22"}},
+  creme:  {nom:"Crème premium",pastille:"radial-gradient(circle at 50% 40%,#FFF8EA,#E6D9BE)", base:"#F3EBD9", halo:["rgba(255,250,238,.9)","rgba(243,235,217,.5)"], glow:.2, motif:.55, filigrane:.07,
+           or:["#C9A24A","#B8892E","#94691F","#6E4F1C"], cadre:"rgba(150,110,40,.6)", pilule:"rgba(10,10,15,.92)", fondu:"243,235,217", c:{creme:"#0A0A0F", blanc:"#2A2442", nuit:"#F3EBD9"}, pilTexte:"#F3EBD9", ombre:"rgba(80,60,20,.16)"},
+  minimal:{nom:"Noir minimal",pastille:"#050507", base:"#050507", halo:["rgba(20,18,28,.9)","rgba(10,10,15,.5)"], glow:.09, motif:0, filigrane:0,
+           or:["#F6E7AE","#E2C47A","#C79F4E","#9E7733"], cadre:"rgba(201,164,92,.4)", pilule:"rgba(5,5,7,.8)", fondu:"5,5,7", c:{nuit:"#050507"}}
+};
+let DA=DAS.nuit;
+function appliquerDA(id){ DA=DAS[id]||DAS.nuit; Object.assign(C,C0,DA.c); }
+function degradeOr(ctx, y0, y1){
+  const g=ctx.createLinearGradient(0,y0,0,y1), s=DA.or;
+  g.addColorStop(0,s[0]); g.addColorStop(.45,s[1]); g.addColorStop(.78,s[2]); g.addColorStop(1,s[3]); return g;
+}
+/* File d'attente : un seul rendu à la fois (la DA est globale pendant le dessin) */
+let fileRendu=Promise.resolve();
+function enFile(fn){ const p=fileRendu.then(fn,fn); fileRendu=p.catch(()=>{}); return p; }
+function largeur(ctx, s, size, ls){ return ctx.measureText(s).width + (ls ? ls*size*Math.max(0,[...s].length-1) : 0); }
+/* Texte avec interlettrage manuel (compatible iPhone), réduction automatique si trop large */
+function T(ctx, s, x, y, o={}){
+  s = String(s ?? ""); if(!s) return {w:0,size:0};
+  let size=o.size||40; const fam=o.fam||TITRE, w=o.w||(fam===TITRE?800:500), ls=o.ls||0;
+  ctx.font=`${w} ${size}px ${fam}`; let wid=largeur(ctx,s,size,ls);
+  if(o.maxW && wid>o.maxW){ size*=o.maxW/wid; ctx.font=`${w} ${size}px ${fam}`; wid=largeur(ctx,s,size,ls); }
+  const align=o.align||"center"; let x0 = align==="center"? x-wid/2 : align==="right"? x-wid : x;
+  ctx.save(); ctx.globalAlpha*= (o.alpha??1);
+  ctx.fillStyle = o.fill==="or" ? degradeOr(ctx, y-size*.78, y+size*.05) : (o.fill||C.creme);
+  if(o.ombre){ ctx.shadowColor=DA.ombre||"rgba(0,0,0,.55)"; ctx.shadowBlur=size*.25; ctx.shadowOffsetY=size*.06; }
+  ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+  if(o.contour){ ctx.strokeStyle=o.contour; ctx.lineWidth=o.lw||2; }
+  if(!ls){ o.contour? ctx.strokeText(s,x0,y) : ctx.fillText(s,x0,y); }
+  else { let cx=x0; for(const ch of s){ o.contour? ctx.strokeText(ch,cx,y) : ctx.fillText(ch,cx,y); cx+=ctx.measureText(ch).width+ls*size; } }
+  ctx.restore(); return {w:wid,size};
+}
+/* Ligne en deux couleurs (ex. « MATCH » crème + « DAY » or) */
+function T2(ctx, a, b, x, y, o){
+  let size=o.size; ctx.font=`800 ${size}px ${TITRE}`;
+  const gap=size*.22; let wa=ctx.measureText(a).width, wb=ctx.measureText(b).width, tot=wa+gap+wb;
+  if(o.maxW && tot>o.maxW){ size*=o.maxW/tot; ctx.font=`800 ${size}px ${TITRE}`; wa=ctx.measureText(a).width; wb=ctx.measureText(b).width; tot=wa+size*.22+wb; }
+  const x0=x-tot/2;
+  T(ctx,a,x0,y,{size,align:"left",fill:C.creme,ombre:true}); T(ctx,b,x0+wa+size*.22,y,{size,align:"left",fill:"or",ombre:true});
+}
+function lignes(ctx, texte, maxW, size, fam, w){
+  ctx.font=`${w} ${size}px ${fam}`; const out=[];
+  for(const para of String(texte||"").split("\n")){
+    let l=""; for(const mot of para.split(/\s+/)){ const t=l?l+" "+mot:mot; if(ctx.measureText(t).width>maxW && l){ out.push(l); l=mot; } else l=t; }
+    out.push(l);
+  } return out;
+}
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function couvrir(ctx,img,x,y,w,h){ const k=Math.max(w/img.width,h/img.height), iw=img.width*k, ih=img.height*k; ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih); }
+function contenir(ctx,img,x,y,w,h){ const k=Math.min(w/img.width,h/img.height), iw=img.width*k, ih=img.height*k; ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih); }
+function pilule(ctx, texte, x, y, u, o={}){
+  const size=(o.size||40)*u, fam=o.fam||TITRE, w=o.w||800, ls=o.ls||0;
+  ctx.font=`${w} ${size}px ${fam}`; let tw=largeur(ctx,texte,size,ls); const maxW=o.maxW||Infinity;
+  let s=size; if(tw>maxW-80*u){ s=size*(maxW-80*u)/tw; ctx.font=`${w} ${s}px ${fam}`; tw=largeur(ctx,texte,s,ls); }
+  const ph=s*1.9, pw=tw+s*1.8; ctx.save();
+  rr(ctx,x-pw/2,y-ph/2,pw,ph,ph/2); ctx.fillStyle=o.plein?degradeOr(ctx,y-ph/2,y+ph/2):DA.pilule; ctx.fill();
+  if(!o.plein){ ctx.lineWidth=3*u; ctx.strokeStyle=C.or; ctx.shadowColor="rgba(201,164,92,.35)"; ctx.shadowBlur=26*u; ctx.stroke(); }
+  ctx.restore();
+  T(ctx,texte,x,y+s*.36,{size:s,fam,w,ls,fill:o.plein?C0.noir:(o.fill||DA.pilTexte||C.creme)});
+}
+function medaillon(ctx,x,y,r,u,{img,logo,texte}){
+  ctx.save(); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=40*u; ctx.shadowOffsetY=14*u;
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); const g=ctx.createRadialGradient(x,y-r*.4,r*.1,x,y,r); g.addColorStop(0,"#2A2442"); g.addColorStop(1,"#120F1C"); ctx.fillStyle=g; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.clip();
+  if(img) contenir(ctx,img,x-r*.68,y-r*.68,r*1.36,r*1.36);
+  else if(logo) contenir(ctx,logo,x-r*.62,y-r*.62,r*1.24,r*1.24);
+  else T(ctx,texte,x,y+r*.3,{size:r*.85,fill:C.creme});
+  ctx.restore();
+  ctx.save(); ctx.lineWidth=5*u; ctx.strokeStyle=degradeOr(ctx,y-r,y+r); ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke();
+  ctx.lineWidth=1.5*u; ctx.strokeStyle="rgba(201,164,92,.35)"; ctx.beginPath(); ctx.arc(x,y,r+16*u,0,Math.PI*2); ctx.stroke(); ctx.restore();
+}
+function initiales(s){ const m=String(s||"?").trim().split(/\s+/); return (m.length>1? m[0][0]+m[1][0] : m[0].slice(0,2)).toUpperCase(); }
+
+/* ---------- Fond commun MANSUR ---------- */
+let RES = {};
+async function chargerRessources(){
+  const [or, violet, motif] = await Promise.all([chargerImg("assets/logos/logo-mansur_or.svg"), chargerImg("assets/logos/logo-mansur_violet-corps.svg"), chargerImg("assets/motif.svg")]);
+  RES = {or, violet, motif};
+}
+function tuileMotif(u){
+  const t=Math.max(24,Math.round(120*u)); const c=document.createElement("canvas"); c.width=c.height=t;
+  if(RES.motif) c.getContext("2d").drawImage(RES.motif,0,0,t,t); return c;
+}
+function fond(ctx,W,H,u,o={}){
+  ctx.fillStyle=DA.base; ctx.fillRect(0,0,W,H);
+  let g=ctx.createRadialGradient(W/2,H*.62,0,W/2,H*.62,Math.max(W,H)*.85); g.addColorStop(0,DA.halo[0]); g.addColorStop(.55,DA.halo[1]); g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  if(DA.motif){ ctx.save(); ctx.globalAlpha=DA.motif; ctx.fillStyle=ctx.createPattern(tuileMotif(u),"repeat"); ctx.fillRect(0,0,W,H); ctx.restore(); }
+  if(RES.violet && o.filigrane!==false && DA.filigrane){ const s=Math.max(W,H)*(W>H?.95:.9); ctx.save(); ctx.globalAlpha=DA.filigrane; ctx.drawImage(RES.violet, W>H? W*.42 : -W*.12, W>H? -H*.05 : H*.38, s, s); ctx.restore(); }
+  g=ctx.createRadialGradient(W/2,H*.42,0,W/2,H*.42,Math.max(W,H)*.55); g.addColorStop(0,`rgba(201,164,92,${DA.glow})`); g.addColorStop(.5,`rgba(201,164,92,${DA.glow*.3})`); g.addColorStop(1,"rgba(201,164,92,0)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function cadre(ctx,W,H,u,o={}){
+  ctx.save(); ctx.strokeStyle=DA.cadre; ctx.lineWidth=2*u; ctx.strokeRect(34*u,34*u,W-68*u,H-68*u); ctx.restore();
+  const m=70*u, y=64*u, ls=56*u;
+  if(RES.or){ ctx.save(); ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=14*u; ctx.drawImage(RES.or,m,y,ls,ls); ctx.restore(); }
+  T(ctx,"MANSUR ESPORT",m+ls+16*u,y+ls/2+8*u,{size:21*u,fam:LOGO,w:400,ls:.12,align:"left"});
+  if(o.droite) T(ctx,o.droite.toUpperCase(),W-m,y+ls/2+6*u,{size:16*u,fam:SANS,w:600,ls:.3,fill:C.or,align:"right",maxW:W*.42});
+  if(o.pied!==false) T(ctx,"PROGRESS · HAVE FUN · WIN",W/2,H-58*u,{size:16*u,fam:SANS,w:500,ls:.42,fill:C.blanc,alpha:.72});
+}
+function fondu(ctx,W,H,y0){ const g=ctx.createLinearGradient(0,y0,0,H), f=DA.fondu; g.addColorStop(0,`rgba(${f},0)`); g.addColorStop(.45,`rgba(${f},.86)`); g.addColorStop(1,`rgb(${f})`); ctx.fillStyle=g; ctx.fillRect(0,y0,W,H-y0); }
+
+/* =====================================================================
+   MODÈLES DE VISUELS
+   ===================================================================== */
+const FORMATS = { post:{w:1080,h:1350,nom:"Post 4:5",court:"4:5"}, story:{w:1080,h:1920,nom:"Story 9:16",court:"9:16"}, x:{w:1920,h:1080,nom:"X 16:9",court:"16:9"},
+  ecran:{w:1920,h:1080,nom:"Écran 1920×1080",court:"1920×1080"}, banniere:{w:1200,h:480,nom:"Bannière 1200×480",court:"1200×480"},
+  panneau:{w:320,h:160,nom:"Panneau 320×160",court:"320×160"}, alerte:{w:800,h:300,nom:"Alerte 800×300",court:"800×300"} };
+
+const MODELES = [
+{
+  id:"match", nom:"Match day", desc:"Annonce d'un match : adversaire, date, heure.", formats:["post","story","x"],
+  champs:[
+    {k:"competition",label:"Compétition",type:"text",def:"Premier · Semaine 5"},
+    {k:"adversaire",label:"Adversaire",type:"text",def:"Adversaire"},
+    {k:"logoAdv",label:"Logo de l'adversaire",type:"image",aide:"Facultatif. Sinon, ses initiales."},
+    {duo:[{k:"date",label:"Date",type:"text",def:"Samedi 13 déc."},{k:"heure",label:"Heure",type:"text",def:"20h00"}]},
+    {k:"map",label:"Map",type:"text",def:"",aide:"Facultatif."},
+    {k:"cta",label:"Appel à l'action",type:"text",def:"En direct sur Twitch"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, land=W>H, story=H/W>1.5, cx=W/2;
+    const logoAdv=await chargerImg(v.logoAdv);
+    fond(ctx,W,H,u); cadre(ctx,W,H,u,{droite: land? v.cta : ""});
+    let y = story? H*.2 : land? H*.235 : H*.2;
+    T(ctx,(v.competition||"").toUpperCase(),cx,y,{size:26*u,fam:SANS,w:600,ls:.4,fill:C.or,maxW:W-220*u});
+    y += (story?215:land?165:195)*u;
+    T2(ctx,"MATCH","DAY",cx,y,{size:(story?230:land?175:205)*u,maxW:W-200*u});
+    const cy= story? H*.5 : land? H*.56 : H*.535, r=(story?170:land?120:140)*u, dx=(land?360:255)*u;
+    medaillon(ctx,cx-dx,cy,r,u,{logo:RES.or}); medaillon(ctx,cx+dx,cy,r,u,{img:logoAdv,texte:initiales(v.adversaire)});
+    T(ctx,"VS",cx,cy+38*u,{size:(story?120:100)*u,fill:"or",ombre:true});
+    T(ctx,"MANSUR",cx-dx,cy+r+(story?78:62)*u,{size:(story?56:46)*u,maxW:2*r+70*u});
+    T(ctx,(v.adversaire||"").toUpperCase(),cx+dx,cy+r+(story?78:62)*u,{size:(story?56:46)*u,maxW:2*r+70*u});
+    const info=[v.date,v.heure,v.map?("Map "+v.map):""].filter(Boolean).join("  ·  ").toUpperCase();
+    const py= story? H*.75 : land? H*.865 : H*.815;
+    if(info) pilule(ctx,info,cx,py,u,{size:story?48:40,ls:.03,maxW:W-180*u});
+    if(!land && v.cta) T(ctx,v.cta.toUpperCase(),cx,py+(story?150:96)*u,{size:(story?26:22)*u,fam:SANS,w:600,ls:.34,fill:C.or,maxW:W-200*u});
+  }
+},
+{
+  id:"resultat", nom:"Résultat", desc:"Score final, victoire ou défaite, détail des maps.", formats:["post","story","x"],
+  champs:[
+    {k:"competition",label:"Compétition",type:"text",def:"Premier · Semaine 5"},
+    {k:"adversaire",label:"Adversaire",type:"text",def:"Adversaire"},
+    {duo:[{k:"sm",label:"Score MANSUR",type:"number",def:"2"},{k:"sa",label:"Score adverse",type:"number",def:"0"}]},
+    {k:"maps",label:"Détail des maps",type:"textarea",def:"Lotus  13-9\nAscent  13-11",aide:"Une map par ligne (3 au maximum)."},
+    {k:"phrase",label:"Phrase de fin",type:"text",def:"",aide:"Vide = automatique (« Le nom est une promesse. » ou « On revient plus forts. »)."}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, land=W>H, story=H/W>1.5, cx=W/2;
+    const sm=parseInt(v.sm)||0, sa=parseInt(v.sa)||0, gagne=sm>sa, perdu=sm<sa;
+    fond(ctx,W,H,u); cadre(ctx,W,H,u,{droite: land? v.competition : "Résultat"});
+    let y= story? H*.2 : land? H*.22 : H*.2;
+    if(!land) T(ctx,(v.competition||"").toUpperCase(),cx,y,{size:26*u,fam:SANS,w:600,ls:.4,fill:C.or,maxW:W-220*u});
+    y += (story?160:land?70:140)*u;
+    T(ctx, gagne?"VICTOIRE":perdu?"DÉFAITE":"ÉGALITÉ", cx, y, {size:(story?150:land?120:130)*u, fill: gagne?"or":C.creme, ls:.04, ombre:true});
+    const cy= story? H*.53 : land? H*.6 : H*.555, ts=(story?360:land?300:320)*u, ecart=(land?250:205)*u;
+    T(ctx,String(sm),cx-ecart,cy,{size:ts,fill: gagne?"or":C.creme,alpha: perdu?.78:1,ombre:true});
+    T(ctx,String(sa),cx+ecart,cy,{size:ts,fill: perdu?"or":C.creme,alpha: gagne?.78:1,ombre:true});
+    T(ctx,"–",cx,cy-ts*.22,{size:ts*.42,fill:C.or});
+    T(ctx,"MANSUR",cx-ecart,cy+(story?78:62)*u,{size:(story?44:38)*u,fam:LOGO,w:400,ls:.08,maxW:380*u});
+    T(ctx,(v.adversaire||"").toUpperCase(),cx+ecart,cy+(story?78:62)*u,{size:(story?44:38)*u,fam:SANS,w:700,ls:.06,maxW:380*u});
+    const ls_=String(v.maps||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,3);
+    let my=cy+(story?190:land?150:160)*u; const pas=(story?58:land?44:50)*u;
+    ctx.save(); ctx.strokeStyle="rgba(201,164,92,.5)"; ctx.lineWidth=2*u; ctx.beginPath(); ctx.moveTo(cx-60*u,my-pas*.9); ctx.lineTo(cx+60*u,my-pas*.9); ctx.stroke(); ctx.restore();
+    for(const l of ls_){ T(ctx,l.toUpperCase(),cx,my,{size:(story?40:land?30:34)*u,fam:SANS,w:600,ls:.12,fill:C.blanc,alpha:.9,maxW:W-260*u}); my+=pas; }
+    const phrase = v.phrase || (gagne?"Le nom est une promesse.":perdu?"On revient plus forts.":"On continue.");
+    T(ctx,phrase.toUpperCase(),cx,H-(story?150:land?118:122)*u,{size:(story?54:land?40:44)*u,fill:"or",ls:.03,maxW:W-200*u});
+  }
+},
+{
+  id:"victoire", nom:"Victoire", desc:"Célébrer une victoire : score, adversaire, MVP.", formats:["post","story","x"],
+  champs:[
+    {k:"adversaire",label:"Adversaire",type:"text",def:"Adversaire"},
+    {duo:[{k:"sm",label:"Score MANSUR",type:"number",def:"2"},{k:"sa",label:"Score adverse",type:"number",def:"0"}]},
+    {k:"competition",label:"Compétition",type:"text",def:"Premier · Semaine 5"},
+    {k:"mvp",label:"MVP",type:"text",def:"Sevroze",aide:"Facultatif."},
+    {k:"phrase",label:"Phrase",type:"text",def:"Le nom est une promesse."}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, land=W>H, story=H/W>1.5, cx=W/2;
+    fond(ctx,W,H,u);
+    // Rayons de lumière or derrière le logo
+    const ry=land? H*.3 : story? H*.3 : H*.31;
+    ctx.save(); ctx.translate(cx,ry); const R=Math.max(W,H);
+    for(let i=0;i<28;i++){ ctx.rotate(Math.PI*2/28); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(R,-R*.045); ctx.lineTo(R,R*.045); ctx.closePath();
+      const g=ctx.createLinearGradient(0,0,R*.7,0); g.addColorStop(0,`rgba(242,220,138,${i%2?.13:.06})`); g.addColorStop(1,"rgba(242,220,138,0)"); ctx.fillStyle=g; ctx.fill(); }
+    ctx.restore();
+    cadre(ctx,W,H,u,{droite: v.competition});
+    if(RES.or){ const s=(story?400:land?300:300)*u; ctx.save(); ctx.shadowColor="rgba(242,220,138,.55)"; ctx.shadowBlur=90*u; ctx.drawImage(RES.or,cx-s/2,ry-s/2,s,s); ctx.restore(); }
+    let y= ry+(story?430:land?330:350)*u;
+    T(ctx,"VICTOIRE",cx,y,{size:(story?300:land?230:250)*u,fill:"or",ls:.02,ombre:true,maxW:W-150*u});
+    y+=(story?120:land?90:100)*u;
+    const sm=parseInt(v.sm)||0, sa=parseInt(v.sa)||0;
+    T(ctx,`MANSUR  ${sm} – ${sa}  ${(v.adversaire||"").toUpperCase()}`,cx,y,{size:(story?62:52)*u,fill:C.creme,ls:.03,maxW:W-200*u});
+    y+=(story?150:land?100:120)*u;
+    if(v.mvp) pilule(ctx,"MVP  ·  "+v.mvp.toUpperCase(),cx,y,u,{size:story?40:34,ls:.06});
+    if(v.phrase) T(ctx,v.phrase.toUpperCase(),cx,H-(story?150:land?112:118)*u,{size:(story?30:24)*u,fam:SANS,w:600,ls:.34,fill:C.or,maxW:W-200*u});
+  }
+},
+{
+  id:"joueur", nom:"Carte joueur", desc:"Photo, pseudo, rôle et agents d'un joueur.", formats:["post","story"],
+  champs:[
+    {k:"preset",label:"Joueur",type:"joueur"},
+    {k:"photo",label:"Photo",type:"image",aide:"Idéal : PNG détouré. Une photo normale est placée dans un cadre."},
+    {duo:[{k:"pseudo",label:"Pseudo",type:"text",def:"Sevroze"},{k:"num",label:"Numéro",type:"text",def:"01"}]},
+    {k:"role",label:"Rôle",type:"text",def:"Sentinelle"},
+    {k:"agents",label:"Agents",type:"text",def:"Chamber · Cypher · Vyse"},
+    {k:"sur",label:"Surtitre",type:"text",def:"Roster 2026-27"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, story=H/W>1.5, cx=W/2;
+    const photo=await chargerImg(v.photo);
+    fond(ctx,W,H,u);
+    if(v.num) T(ctx,"#"+v.num,W-80*u,H*(story?.4:.46),{size:(story?560:500)*u,w:900,align:"right",contour:"rgba(201,164,92,.28)",lw:3*u});
+    T(ctx,(v.sur||"").toUpperCase(),cx,(story?250:200)*u,{size:24*u,fam:SANS,w:600,ls:.42,fill:C.or,maxW:W-220*u});
+    let g=ctx.createRadialGradient(cx,H*.5,0,cx,H*.5,W*.6); g.addColorStop(0,"rgba(201,164,92,.2)"); g.addColorStop(1,"rgba(201,164,92,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    const bas = H-(story?520:410)*u;
+    if(photo){
+      if(estDetouree(photo)){
+        const h=Math.min((story?1150:860)*u, bas+120*u-(story?300:235)*u), k=h/photo.height, w=photo.width*k, wMax=W*.92, kk= w>wMax? wMax/w : 1;
+        ctx.save(); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=40*u; ctx.shadowOffsetY=24*u;
+        ctx.drawImage(photo,cx-w*kk/2,bas+120*u-h*kk,w*kk,h*kk); ctx.restore();
+      } else {
+        const fw=W*.6, fh=(story?900:640)*u, fx=cx-fw/2, fy=bas+60*u-fh;
+        ctx.save(); ctx.beginPath(); ctx.moveTo(fx,fy+fh); ctx.lineTo(fx,fy+fw/2); ctx.arc(cx,fy+fw/2,fw/2,Math.PI,0); ctx.lineTo(fx+fw,fy+fh); ctx.closePath();
+        ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=40*u; ctx.fillStyle="#120F1C"; ctx.fill(); ctx.shadowColor="transparent"; ctx.save(); ctx.clip(); couvrir(ctx,photo,fx,fy,fw,fh); ctx.restore();
+        ctx.lineWidth=4*u; ctx.strokeStyle=degradeOr(ctx,fy,fy+fh); ctx.stroke(); ctx.restore();
+      }
+    } else if(RES.or){
+      const s=(story?520:430)*u; ctx.save(); ctx.shadowColor="rgba(201,164,92,.35)"; ctx.shadowBlur=60*u; ctx.drawImage(RES.or,cx-s/2,bas-s-40*u,s,s); ctx.restore();
+    }
+    fondu(ctx,W,H,bas-120*u);
+    cadre(ctx,W,H,u);
+    let y=bas+(story?170:150)*u;
+    T(ctx,(v.pseudo||"").toUpperCase(),cx,y,{size:(story?230:200)*u,ls:.01,maxW:W-160*u,ombre:true});
+    y+= (story?80:62)*u; if(v.role) pilule(ctx,v.role.toUpperCase(),cx,y,u,{size:22,fam:SANS,w:600,ls:.38,fill:C.or});
+    y+= (story?110:92)*u; if(v.agents) T(ctx,v.agents.toUpperCase(),cx,y,{size:(story?50:42)*u,fill:C.creme,ls:.03,maxW:W-200*u});
+  }
+},
+{
+  id:"story", nom:"Story annonce", desc:"Une annonce rapide en 9:16 avec appel à l'action.", formats:["story"],
+  champs:[
+    {k:"sur",label:"Surtitre",type:"text",def:"Annonce"},
+    {k:"titre",label:"Titre",type:"textarea",def:"Nouveau\nmaillot",aide:"Une idée par ligne. La dernière ligne passe en or."},
+    {k:"image",label:"Image",type:"image",aide:"Facultatif."},
+    {k:"texte",label:"Texte",type:"textarea",def:"Découvrez le maillot de la saison 2026-27."},
+    {k:"cta",label:"Bouton",type:"text",def:"Rejoins le Discord"},
+    {k:"lien",label:"Sous le bouton",type:"text",def:"Lien en bio"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, cx=W/2; const img=await chargerImg(v.image);
+    fond(ctx,W,H,u); cadre(ctx,W,H,u,{pied:false});
+    let y=(img?320:470)*u;
+    if(!img && RES.or){ const s=200*u; ctx.save(); ctx.shadowColor="rgba(201,164,92,.35)"; ctx.shadowBlur=50*u; ctx.drawImage(RES.or,cx-s/2,y-s-90*u,s,s); ctx.restore(); }
+    T(ctx,(v.sur||"").toUpperCase(),cx,y,{size:28*u,fam:SANS,w:600,ls:.42,fill:C.or,maxW:W-200*u});
+    const tl=String(v.titre||"").split("\n").filter(s=>s.trim()); const ts=(img?170:230)*u;
+    y+=ts*.98; tl.forEach((l,i)=>{ T(ctx,l.toUpperCase(),cx,y,{size:ts,fill: i===tl.length-1&&tl.length>1?"or":C.creme,maxW:W-180*u,ombre:true}); y+=ts*.9; });
+    y+=20*u;
+    if(img){ const iw=W-220*u, ih=Math.min(560*u, H-y-760*u); if(ih>150*u){ ctx.save(); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=40*u; rr(ctx,cx-iw/2,y,iw,ih,30*u); ctx.fillStyle="#120F1C"; ctx.fill(); ctx.shadowColor="transparent"; ctx.clip(); couvrir(ctx,img,cx-iw/2,y,iw,ih); ctx.restore();
+      ctx.save(); rr(ctx,cx-iw/2,y,iw,ih,30*u); ctx.lineWidth=3*u; ctx.strokeStyle=degradeOr(ctx,y,y+ih); ctx.stroke(); ctx.restore(); y+=ih+40*u; } }
+    else { ctx.save(); ctx.strokeStyle=C.or; ctx.lineWidth=3*u; ctx.beginPath(); ctx.moveTo(cx-70*u,y+10*u); ctx.lineTo(cx+70*u,y+10*u); ctx.stroke(); ctx.restore(); y+=80*u; }
+    const tx=lignes(ctx,v.texte,W-240*u,40*u,SANS,500).slice(0,6);
+    tx.forEach(l=>{ y+=56*u; T(ctx,l,cx,y,{size:40*u,fam:SANS,w:500,fill:C.blanc,alpha:.92}); });
+    if(v.cta) pilule(ctx,v.cta.toUpperCase(),cx,H-330*u,u,{size:44,ls:.03,maxW:W-180*u});
+    if(v.lien) T(ctx,v.lien.toUpperCase(),cx,H-220*u,{size:22*u,fam:SANS,w:600,ls:.4,fill:C.or});
+    T(ctx,"PROGRESS · HAVE FUN · WIN",cx,H-120*u,{size:16*u,fam:SANS,w:500,ls:.42,fill:C.blanc,alpha:.6});
+  }
+},
+{
+  id:"evenement", nom:"Affiche événement", desc:"LAN, festival, tournoi : titre, date, lieu.", formats:["post","story","x"],
+  champs:[
+    {k:"sur",label:"Surtitre",type:"text",def:"MANSUR sera présent"},
+    {k:"titre",label:"Nom de l'événement",type:"textarea",def:"Japan Otaku\nFestival",aide:"La dernière ligne passe en or."},
+    {duo:[{k:"date",label:"Date",type:"text",def:"5 & 6 déc. 2026"},{k:"lieu",label:"Lieu",type:"text",def:"Nice"}]},
+    {k:"accroche",label:"Accroche",type:"text",def:"Viens nous défier en 1v1"},
+    {k:"infos",label:"Infos pratiques",type:"text",def:"Stand MANSUR · Atelier Valorant"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, land=W>H, story=H/W>1.5;
+    fond(ctx,W,H,u,{filigrane:!land}); cadre(ctx,W,H,u);
+    const tl=String(v.titre||"").split("\n").filter(s=>s.trim());
+    if(land){
+      const x=150*u; let y=255*u;
+      if(RES.or){ const s=560*u; ctx.save(); ctx.shadowColor="rgba(201,164,92,.35)"; ctx.shadowBlur=70*u; ctx.drawImage(RES.or,W-s-190*u,H/2-s/2+10*u,s,s); ctx.restore(); }
+      T(ctx,(v.sur||"").toUpperCase(),x,y,{size:24*u,fam:SANS,w:600,ls:.4,fill:C.or,align:"left",maxW:1000*u});
+      const ts=(tl.length>2?130:165)*u; y+=ts*1.0;
+      tl.forEach((l,i)=>{ T(ctx,l.toUpperCase(),x,y,{size:ts,align:"left",fill:i===tl.length-1&&tl.length>1?"or":C.creme,maxW:1050*u,ombre:true}); y+=ts*.9; });
+      ctx.save(); ctx.fillStyle=C.or; ctx.fillRect(x,y-ts*.42,120*u,3*u); ctx.restore(); y+=40*u;
+      bloc(ctx,"Date",v.date,x,y,u,"left"); bloc(ctx,"Lieu",v.lieu,x+420*u,y,u,"left");
+      if(v.accroche) T(ctx,v.accroche.toUpperCase(),x,y+150*u,{size:40*u,fill:"or",align:"left",ls:.02,maxW:1000*u});
+      if(v.infos) T(ctx,v.infos.toUpperCase(),x,y+205*u,{size:18*u,fam:SANS,w:600,ls:.3,fill:C.blanc,alpha:.8,align:"left",maxW:1000*u});
+      return;
+    }
+    const cx=W/2, k= story?1.3:1; let y=(story?250:175)*u;
+    if(RES.or){ const s=(story?380:240)*u; ctx.save(); ctx.shadowColor="rgba(201,164,92,.35)"; ctx.shadowBlur=60*u; ctx.drawImage(RES.or,cx-s/2,y,s,s); ctx.restore(); y+=s+70*u*k; }
+    T(ctx,(v.sur||"").toUpperCase(),cx,y,{size:24*u*(story?1.1:1),fam:SANS,w:600,ls:.4,fill:C.or,maxW:W-200*u});
+    const ts=(tl.length>2?(story?150:120):(story?190:155))*u; y+=ts*1.02;
+    tl.forEach((l,i)=>{ T(ctx,l.toUpperCase(),cx,y,{size:ts,fill:i===tl.length-1&&tl.length>1?"or":C.creme,maxW:W-170*u,ombre:true}); y+=ts*.9; });
+    ctx.save(); ctx.fillStyle=C.or; ctx.fillRect(cx-60*u,y-ts*.4,120*u,3*u); ctx.restore();
+    y+=(story?70:30)*u;
+    bloc(ctx,"Date",v.date,cx-220*u,y,u,"center",story); bloc(ctx,"Lieu",v.lieu,cx+220*u,y,u,"center",story);
+    y+=(story?260:180)*u;
+    if(v.accroche) pilule(ctx,v.accroche.toUpperCase(),cx,y,u,{size:story?44:36,ls:.02,maxW:W-180*u});
+    if(v.infos) T(ctx,v.infos.toUpperCase(),cx,y+(story?120:88)*u,{size:(story?22:18)*u,fam:SANS,w:600,ls:.3,fill:C.blanc,alpha:.8,maxW:W-200*u});
+  }
+},
+{
+  id:"libre", nom:"Visuel libre", desc:"Titre, texte, image : choisis ta direction artistique.", formats:["post","story","x"], da:"royal",
+  champs:[
+    {k:"sur",label:"Surtitre",type:"text",def:"Annonce"},
+    {k:"titre",label:"Titre",type:"textarea",def:"Le nom est\nune promesse",aide:"Une idée par ligne. La dernière ligne passe en or."},
+    {k:"texte",label:"Texte",type:"textarea",def:"Rejoins la communauté MANSUR."},
+    {k:"image",label:"Image",type:"image",aide:"Facultatif. Sinon, le logo."},
+    {k:"cta",label:"Bouton",type:"text",def:"Lien en bio"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, land=W>H, story=H/W>1.5, cx=W/2; const img=await chargerImg(v.image);
+    fond(ctx,W,H,u,{filigrane:!land}); cadre(ctx,W,H,u);
+    const tl=String(v.titre||"").split("\n").filter(s=>s.trim());
+    const visuel=(x,y,w,h)=>{ if(img){ ctx.save(); ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=40*u; rr(ctx,x,y,w,h,28*u); ctx.fillStyle="#120F1C"; ctx.fill(); ctx.shadowColor="transparent"; ctx.clip(); couvrir(ctx,img,x,y,w,h); ctx.restore();
+        ctx.save(); rr(ctx,x,y,w,h,28*u); ctx.lineWidth=3*u; ctx.strokeStyle=degradeOr(ctx,y,y+h); ctx.stroke(); ctx.restore(); }
+      else if(RES.or){ const s=Math.min(w,h)*.8; ctx.save(); ctx.shadowColor="rgba(201,164,92,.4)"; ctx.shadowBlur=70*u; ctx.drawImage(RES.or,x+w/2-s/2,y+h/2-s/2,s,s); ctx.restore(); } };
+    if(land){
+      const x=150*u; visuel(W-720*u,190*u,560*u,700*u);
+      let y=330*u; T(ctx,(v.sur||"").toUpperCase(),x,y,{size:24*u,fam:SANS,w:600,ls:.4,fill:C.or,align:"left",maxW:900*u});
+      const ts=(tl.length>2?120:150)*u; y+=ts;
+      tl.forEach((l,i)=>{ T(ctx,l.toUpperCase(),x,y,{size:ts,align:"left",fill:i===tl.length-1&&tl.length>1?"or":C.creme,maxW:950*u,ombre:true}); y+=ts*.9; });
+      lignes(ctx,v.texte,900*u,34*u,SANS,500).slice(0,3).forEach(l=>{ y+=48*u; T(ctx,l,x,y,{size:34*u,fam:SANS,w:500,fill:C.blanc,align:"left"}); });
+      if(v.cta) T(ctx,v.cta.toUpperCase(),x,H-130*u,{size:24*u,fam:SANS,w:700,ls:.34,fill:C.or,align:"left"});
+      return;
+    }
+    const ih=(story?700:430)*u; visuel(cx-(W-240*u)/2,(story?220:170)*u,W-240*u,ih);
+    let y=(story?220:170)*u+ih+(story?130:95)*u;
+    T(ctx,(v.sur||"").toUpperCase(),cx,y,{size:24*u,fam:SANS,w:600,ls:.4,fill:C.or,maxW:W-200*u});
+    const ts=(tl.length>2?(story?130:105):(story?165:130))*u; y+=ts*.98;
+    tl.forEach((l,i)=>{ T(ctx,l.toUpperCase(),cx,y,{size:ts,fill:i===tl.length-1&&tl.length>1?"or":C.creme,maxW:W-170*u,ombre:true}); y+=ts*.9; });
+    lignes(ctx,v.texte,W-240*u,(story?38:32)*u,SANS,500).slice(0,story?4:2).forEach(l=>{ y+=(story?54:44)*u; T(ctx,l,cx,y,{size:(story?38:32)*u,fam:SANS,w:500,fill:C.blanc}); });
+    if(v.cta) pilule(ctx,v.cta.toUpperCase(),cx,H-(story?230:150)*u,u,{size:story?40:30,ls:.04,maxW:W-200*u});
+  }
+},
+
+/* ======================= TWITCH ======================= */
+{
+  id:"ecran", cat:"twitch", nom:"Écrans de live", desc:"Starting soon, pause, fin de live.", formats:["ecran"],
+  champs:[
+    {k:"etat",label:"Écran",type:"select",def:"debut",options:[["debut","Le live commence bientôt"],["pause","Pause"],["fin","Fin du live"],["perso","Personnalisé"]]},
+    {k:"titre",label:"Titre",type:"text",def:"",aide:"Vide = texte automatique selon l'écran."},
+    {k:"sous",label:"Sous-titre",type:"text",def:"Valorant · Premier"},
+    {k:"reseaux",label:"Réseaux",type:"text",def:"twitch.tv/mansuresport  ·  @mansuresport"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=H/1080, cx=W/2; fond(ctx,W,H,u); cadre(ctx,W,H,u,{droite:"En direct"});
+    const auto={debut:["Le live","commence bientôt"],pause:["Petite","pause"],fin:["Merci d'avoir","regardé"],perso:["MANSUR",""]}[v.etat]||["",""];
+    const t= v.titre? [v.titre,""] : auto;
+    if(RES.or){ const s=260*u; ctx.save(); ctx.shadowColor="rgba(242,220,138,.45)"; ctx.shadowBlur=80*u; ctx.drawImage(RES.or,cx-s/2,170*u,s,s); ctx.restore(); }
+    let y=570*u;
+    T(ctx,(t[0]||"").toUpperCase(),cx,y,{size:150*u,fill:C.creme,maxW:W-300*u,ombre:true});
+    if(t[1]){ y+=140*u; T(ctx,t[1].toUpperCase(),cx,y,{size:150*u,fill:"or",maxW:W-300*u,ombre:true}); }
+    y+=90*u; if(v.sous) T(ctx,v.sous.toUpperCase(),cx,y,{size:28*u,fam:SANS,w:600,ls:.42,fill:C.or,maxW:W-400*u});
+    if(v.reseaux) pilule(ctx,v.reseaux.toUpperCase(),cx,H-150*u,u,{size:30,fam:SANS,w:700,ls:.12});
+  }
+},
+{
+  id:"overlay", cat:"twitch", nom:"Overlay en jeu", desc:"Cadre webcam et bandeau, fond transparent.", formats:["ecran"], transparent:true,
+  champs:[
+    {k:"cam",label:"Position de la webcam",type:"select",def:"bg",options:[["bg","En bas à gauche"],["bd","En bas à droite"],["hd","En haut à droite"],["aucune","Pas de webcam"]]},
+    {k:"nom",label:"Nom affiché",type:"text",def:"MANSUR ESPORT"},
+    {k:"info",label:"Info du bandeau",type:"text",def:"Valorant · Premier"},
+    {k:"reseaux",label:"Réseaux",type:"text",def:"@mansuresport"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=H/1080, cw=440*u, ch=248*u, m=28*u;
+    const pos={bg:[m,H-ch-m-64*u],bd:[W-cw-m,H-ch-m-64*u],hd:[W-cw-m,m+150*u]}[v.cam];
+    if(pos){
+      const [x,y]=pos;
+      ctx.save(); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=24*u; rr(ctx,x-6*u,y-6*u,cw+12*u,ch+12*u,18*u); ctx.lineWidth=6*u; ctx.strokeStyle=degradeOr(ctx,y,y+ch); ctx.stroke(); ctx.restore();
+      ctx.save(); rr(ctx,x-14*u,y-14*u,cw+28*u,ch+28*u,24*u); ctx.lineWidth=1.5*u; ctx.strokeStyle="rgba(201,164,92,.45)"; ctx.stroke(); ctx.restore();
+      // plaque du nom, sous la webcam
+      const py=y+ch+14*u, ph=56*u;
+      ctx.save(); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=20*u; rr(ctx,x-6*u,py,cw+12*u,ph,14*u); ctx.fillStyle="rgba(9,8,13,.92)"; ctx.fill(); ctx.restore();
+      ctx.save(); rr(ctx,x-6*u,py,cw+12*u,ph,14*u); ctx.lineWidth=2*u; ctx.strokeStyle="rgba(201,164,92,.7)"; ctx.stroke(); ctx.restore();
+      if(RES.or) ctx.drawImage(RES.or,x+10*u,py+8*u,40*u,40*u);
+      T(ctx,(v.nom||"").toUpperCase(),x+62*u,py+37*u,{size:20*u,fam:LOGO,w:400,ls:.1,align:"left",fill:C0.creme,maxW:cw*.45});
+      T(ctx,(v.reseaux||""),x+cw-8*u,py+36*u,{size:19*u,fam:SANS,w:700,ls:.04,align:"right",fill:C0.or,maxW:cw*.36});
+    }
+    // petit bandeau d'info en bas, côté opposé à la webcam
+    if(v.info){
+      ctx.font=`600 20px ${SANS}`; const tw=largeur(ctx,v.info.toUpperCase(),20*u,.3)+90*u, bx= v.cam==="bd"? m : W-tw-m, by=H-m-48*u;
+      ctx.save(); rr(ctx,bx,by,tw,48*u,24*u); ctx.fillStyle="rgba(9,8,13,.88)"; ctx.fill(); ctx.lineWidth=2*u; ctx.strokeStyle="rgba(201,164,92,.7)"; ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.fillStyle=C0.or; ctx.beginPath(); ctx.arc(bx+28*u,by+24*u,6*u,0,Math.PI*2); ctx.fill(); ctx.restore();
+      T(ctx,v.info.toUpperCase(),bx+48*u,by+31*u,{size:20*u,fam:SANS,w:600,ls:.3,align:"left",fill:C0.creme});
+    }
+  }
+},
+{
+  id:"banniere", cat:"twitch", nom:"Bannière de chaîne", desc:"La bannière du profil Twitch.", formats:["banniere"],
+  champs:[
+    {k:"titre",label:"Titre",type:"text",def:"MANSUR ESPORT"},
+    {k:"sous",label:"Sous-titre",type:"text",def:"Valorant · Premier · Le victorieux"},
+    {k:"reseaux",label:"Réseaux",type:"text",def:"@mansuresport"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=H/480, cx=W/2; fond(ctx,W,H,u*.6);
+    ctx.save(); ctx.strokeStyle=DA.cadre; ctx.lineWidth=2*u; ctx.strokeRect(18*u,18*u,W-36*u,H-36*u); ctx.restore();
+    if(RES.or){ const s=150*u; ctx.save(); ctx.shadowColor="rgba(242,220,138,.45)"; ctx.shadowBlur=50*u; ctx.drawImage(RES.or,cx-s/2,58*u,s,s); ctx.restore(); }
+    T(ctx,(v.titre||"").toUpperCase(),cx,300*u,{size:62*u,fam:LOGO,w:400,ls:.14,fill:C.creme,maxW:W-160*u,ombre:true});
+    T(ctx,(v.sous||"").toUpperCase(),cx,356*u,{size:20*u,fam:SANS,w:600,ls:.4,fill:C.or,maxW:W-200*u});
+    if(v.reseaux) T(ctx,v.reseaux,cx,410*u,{size:20*u,fam:SANS,w:700,ls:.08,fill:C.blanc,alpha:.8});
+  }
+},
+{
+  id:"panneau", cat:"twitch", nom:"Panneaux de profil", desc:"Les panneaux sous le live (320 × 160).", formats:["panneau"],
+  champs:[
+    {k:"titre",label:"Titre du panneau",type:"select",def:"À propos",options:[["À propos","À propos"],["Planning","Planning"],["Discord","Discord"],["Réseaux","Réseaux"],["Roster","Roster"],["Règles","Règles"],["Partenaires","Partenaires"]],libre:true},
+    {k:"perso",label:"Ou un autre titre",type:"text",def:""}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=H/160, titre=(v.perso||v.titre||"").toUpperCase();
+    fond(ctx,W,H,u*.5,{filigrane:false});
+    ctx.save(); rr(ctx,6*u,6*u,W-12*u,H-12*u,14*u); ctx.lineWidth=2*u; ctx.strokeStyle=degradeOr(ctx,0,H); ctx.stroke(); ctx.restore();
+    if(RES.or){ ctx.save(); ctx.shadowColor="rgba(242,220,138,.4)"; ctx.shadowBlur=18*u; ctx.drawImage(RES.or,22*u,H/2-34*u,68*u,68*u); ctx.restore(); }
+    T(ctx,titre,104*u,H/2+16*u,{size:46*u,align:"left",fill:C.creme,maxW:W-124*u});
+    ctx.save(); ctx.fillStyle=C.or; ctx.fillRect(105*u,H/2+30*u,46*u,3*u); ctx.restore();
+  }
+},
+{
+  id:"alerte", cat:"twitch", nom:"Alertes", desc:"Follow, abonnement, raid. Fond transparent.", formats:["alerte"], transparent:true,
+  champs:[
+    {k:"type",label:"Type d'alerte",type:"select",def:"Nouveau follow",options:[["Nouveau follow","Nouveau follow"],["Nouvel abonné","Nouvel abonné"],["Raid","Raid"],["Merci","Merci"]],libre:true},
+    {k:"nom",label:"Texte principal",type:"text",def:"{name}",aide:"{name} est remplacé par le pseudo dans StreamElements ou Streamlabs."}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=H/300, x=20*u, y=40*u, w=W-40*u, h=220*u;
+    ctx.save(); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=30*u; rr(ctx,x,y,w,h,28*u);
+    const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,"#1D1930"); g.addColorStop(1,"#09080D"); ctx.fillStyle=g; ctx.fill(); ctx.restore();
+    ctx.save(); rr(ctx,x,y,w,h,28*u); ctx.clip(); ctx.globalAlpha=.8; ctx.fillStyle=ctx.createPattern(tuileMotif(u*.6),"repeat"); ctx.fillRect(x,y,w,h); ctx.restore();
+    ctx.save(); rr(ctx,x,y,w,h,28*u); ctx.lineWidth=4*u; ctx.strokeStyle=degradeOr(ctx,y,y+h); ctx.stroke(); ctx.restore();
+    if(RES.or){ ctx.save(); ctx.shadowColor="rgba(242,220,138,.55)"; ctx.shadowBlur=40*u; ctx.drawImage(RES.or,x+34*u,y+h/2-75*u,150*u,150*u); ctx.restore(); }
+    T(ctx,(v.type||"").toUpperCase(),x+220*u,y+82*u,{size:26*u,fam:SANS,w:700,ls:.34,fill:C0.or,align:"left",maxW:w-250*u});
+    T(ctx,(v.nom||"").toUpperCase(),x+218*u,y+172*u,{size:84*u,fill:C0.creme,align:"left",maxW:w-250*u,ombre:true});
+  }
+}
+];
+function bloc(ctx,label,val,x,y,u,align,grand){
+  T(ctx,label.toUpperCase(),x,y,{size:17*u*(grand?1.2:1),fam:SANS,w:600,ls:.38,fill:C.or,align});
+  T(ctx,(val||"").toUpperCase(),x,y+56*u*(grand?1.25:1),{size:48*u*(grand?1.3:1),fill:C.creme,align,maxW:400*u});
+}
+
+/* Rendu d'un modèle dans un canvas, à l'échelle voulue */
+function rendre(canvas, modele, fmt, valeurs, echelle=1){
+  return enFile(async()=>{
+    const F=FORMATS[fmt]; canvas.width=Math.round(F.w*echelle); canvas.height=Math.round(F.h*echelle);
+    const ctx=canvas.getContext("2d"); ctx.setTransform(echelle,0,0,echelle,0,0); ctx.imageSmoothingQuality="high";
+    appliquerDA(modele.cat==="twitch" && modele.transparent? "nuit" : (valeurs.da||"nuit"));
+    try{ await modele.dessin(ctx,F.w,F.h,valeurs); } finally { appliquerDA("nuit"); }
+  });
+}
+function valeursParDefaut(m){ const v={da:m.da||"nuit"}; const tous=m.champs.flatMap(c=>c.duo||[c]); tous.forEach(c=>{ if(c.def!==undefined) v[c.k]=c.def; }); if(m.id==="joueur"){ v.photo=REGLAGES.joueurs[0].photo; v.preset="0"; } return v; }
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+const SECTIONS=[{id:"creer",nom:"Créer"},{id:"twitch",nom:"Twitch"},{id:"kit",nom:"Kit"},{id:"qr",nom:"QR code"},{id:"demande",nom:"Demande"}];
+function construireNav(){
+  const html=SECTIONS.map(s=>`<button data-aller="${s.id}">${ICONES[s.id]}<span>${s.nom}</span></button>`).join("");
+  $("#onglets").innerHTML=html; $("#dock").innerHTML=html;
+  document.addEventListener("click",e=>{ const b=e.target.closest("[data-aller]"); if(!b) return; e.preventDefault(); aller(b.dataset.aller); });
+}
+function aller(id, sansHistorique){
+  const vue = id==="editeur"? "editeur" : (SECTIONS.find(s=>s.id===id)? id : "creer");
+  $$(".vue").forEach(v=>v.classList.toggle("active", v.id==="v-"+vue));
+  const onglet = vue==="editeur"? (ED.modele&&ED.modele.cat==="twitch"?"twitch":"creer") : vue;
+  $$("[data-aller]").forEach(b=>{ if(b.closest(".onglets,.dock")) b.setAttribute("aria-current", b.dataset.aller===onglet); });
+  document.body.classList.toggle("edition", vue==="editeur");
+  if(!sansHistorique && location.hash!=="#"+vue) history.pushState(null,"","#"+vue);
+  window.scrollTo({top:0,behavior:"instant"});
+  if(vue==="qr") dessinerQR();
+}
+window.addEventListener("popstate",()=>{ const h=location.hash.slice(1); aller(h==="editeur" && !ED.modele? "creer" : h||"creer", true); });
+
+/* =====================================================================
+   CRÉER : galerie + éditeur
+   ===================================================================== */
+async function construireGalerie(){
+  const groupes=[["#modeles",MODELES.filter(m=>m.cat!=="twitch")],["#modeles-twitch",MODELES.filter(m=>m.cat==="twitch")]];
+  for(const [sel,liste] of groupes){
+    const box=$(sel);
+    box.innerHTML=liste.map(m=>`<button class="modele" data-modele="${m.id}"><div class="vignette"><canvas${m.transparent?' class="transparent"':""}></canvas></div>
+      <div class="nom">${m.nom}</div><div class="desc">${m.desc}</div><div class="formats">${m.formats.map(f=>`<span class="tag">${FORMATS[f].court}</span>`).join("")}${m.transparent?'<span class="tag">Transparent</span>':""}</div></button>`).join("");
+    box.addEventListener("click",e=>{ const b=e.target.closest("[data-modele]"); if(b) ouvrirEditeur(b.dataset.modele); });
+  }
+  for(const m of MODELES){ const cv=$(`[data-modele="${m.id}"] canvas`); const F=FORMATS[m.formats[0]]; await rendre(cv,m,m.formats[0],valeursParDefaut(m), Math.min(480/F.h, 640/F.w)); }
+}
+const ED={modele:null,fmt:null,v:{}};
+let rendu=0;
+function ouvrirEditeur(id){
+  const m=MODELES.find(x=>x.id===id); ED.modele=m; ED.fmt=m.formats[0]; ED.v=valeursParDefaut(m);
+  $("#ed-sur").textContent= m.cat==="twitch"? "Twitch" : "Modèle"; $("#ed-titre").textContent=m.nom;
+  $("#retour").dataset.aller= m.cat==="twitch"? "twitch" : "creer";
+  $("#retour").lastChild.textContent= m.cat==="twitch"? "Kit Twitch" : "Tous les modèles";
+  $("#formats").innerHTML= m.formats.length>1? m.formats.map(f=>`<button class="puce" data-fmt="${f}" aria-pressed="${f===ED.fmt}">${FORMATS[f].nom}</button>`).join("") : `<span class="tag">${FORMATS[ED.fmt].nom}${m.transparent?" · transparent":""}</span>`;
+  $("#bloc-da").hidden=!!m.transparent;
+  $("#da-choix").innerHTML=Object.entries(DAS).map(([id,d])=>`<button class="da" data-da="${id}" aria-pressed="${id===ED.v.da}"><i style="background:${d.pastille}"></i>${d.nom}</button>`).join("");
+  $("#toile").classList.toggle("transparent",!!m.transparent);
+  construireChamps(m); aller("editeur"); apercu();
+}
+$("#da-choix").addEventListener("click",e=>{ const b=e.target.closest("[data-da]"); if(!b) return; ED.v.da=b.dataset.da; $$("#da-choix .da").forEach(x=>x.setAttribute("aria-pressed",x===b)); apercu(); });
+$("#formats").addEventListener("click",e=>{ const b=e.target.closest("[data-fmt]"); if(!b) return; ED.fmt=b.dataset.fmt; $$("#formats .puce").forEach(p=>p.setAttribute("aria-pressed",p===b)); apercu(); });
+
+function champHTML(c){
+  const id="c-"+c.k, val=ED.v[c.k]??"";
+  const aide=c.aide?`<div class="aide">${c.aide}</div>`:"";
+  if(c.type==="textarea") return `<div class="champ"><label for="${id}">${c.label}</label><textarea id="${id}" data-k="${c.k}">${esc(val)}</textarea>${aide}</div>`;
+  if(c.type==="image") return `<div class="champ"><span class="lbl">${c.label}</span><label class="depot" data-depot="${c.k}"><span class="mini">${ICONES.image}</span><span><span class="t1">Choisir une image</span><br><span class="t2">Depuis ton téléphone ou ton ordinateur</span></span><button type="button" class="effacer" data-effacer="${c.k}" hidden>Retirer</button><input type="file" accept="image/*" data-fichier="${c.k}"></label>${aide}</div>`;
+  if(c.type==="select") return `<div class="champ"><label for="${id}">${c.label}</label><select id="${id}" data-k="${c.k}">${c.options.map(([v,l])=>`<option value="${esc(v)}" ${v===val?"selected":""}>${l}</option>`).join("")}</select>${aide}</div>`;
+  if(c.type==="joueur") return `<div class="champ"><label for="${id}">${c.label}</label><select id="${id}" data-joueur>${REGLAGES.joueurs.map((j,i)=>`<option value="${i}">${j.nom}</option>`).join("")}<option value="autre">Autre joueur…</option></select></div>`;
+  return `<div class="champ"><label for="${id}">${c.label}</label><input type="${c.type==="number"?"number":"text"}" ${c.type==="number"?'inputmode="numeric" min="0" max="99"':""} id="${id}" data-k="${c.k}" value="${esc(val)}" autocomplete="off">${aide}</div>`;
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function construireChamps(m){
+  $("#champs").innerHTML=m.champs.map(c=> c.duo? `<div class="duo">${c.duo.map(champHTML).join("")}</div>` : champHTML(c)).join("");
+  majDepots();
+}
+function majDepots(){
+  $$("[data-depot]").forEach(d=>{ const k=d.dataset.depot, src=ED.v[k], mini=$(".mini",d);
+    mini.innerHTML= src? "" : ICONES.image; mini.style.backgroundImage= src? `url("${src}")` : "";
+    $(".t1",d).textContent= src? "Image ajoutée" : "Choisir une image"; $("[data-effacer]",d).hidden=!src; });
+}
+$("#champs").addEventListener("input",e=>{ const k=e.target.dataset.k; if(!k) return; ED.v[k]=e.target.value; apercu(); });
+$("#champs").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.fichier && t.files[0]){ ED.v[t.dataset.fichier]=URL.createObjectURL(t.files[0]); majDepots(); apercu(); t.value=""; }
+  if(t.hasAttribute("data-joueur")){
+    if(t.value!=="autre"){ const j=REGLAGES.joueurs[+t.value]; Object.assign(ED.v,{pseudo:j.nom,num:j.num,role:j.role,agents:j.agents,photo:j.photo}); }
+    else Object.assign(ED.v,{pseudo:"",num:"",role:"",agents:"",photo:""});
+    ["pseudo","num","role","agents"].forEach(k=>{ const i=$(`[data-k="${k}"]`); if(i) i.value=ED.v[k]; }); majDepots(); apercu();
+  }
+});
+$("#champs").addEventListener("click",e=>{ const b=e.target.closest("[data-effacer]"); if(!b) return; e.preventDefault(); ED.v[b.dataset.effacer]=""; majDepots(); apercu(); });
+
+let attente=null;
+function apercu(){
+  cancelAnimationFrame(attente);
+  attente=requestAnimationFrame(async()=>{
+    const n=++rendu, cv=$("#toile"), F=FORMATS[ED.fmt];
+    const tmp=document.createElement("canvas"); const ech=Math.min(F.w<700?2.5:1, 1100/Math.max(F.w,F.h)* (window.devicePixelRatio>1?1.3:1));
+    await rendre(tmp,ED.modele,ED.fmt,ED.v,ech);
+    if(n!==rendu) return;
+    cv.width=tmp.width; cv.height=tmp.height; cv.getContext("2d").drawImage(tmp,0,0);
+  });
+}
+async function exporterBlob(){
+  const cv=document.createElement("canvas"); await rendre(cv,ED.modele,ED.fmt,ED.v,1);
+  return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+function nomFichier(){ const extra=slug(ED.v.adversaire||ED.v.pseudo||ED.v.etat||ED.v.perso||(ED.modele.id==="panneau"?ED.v.titre:"")||ED.v.type||""); return `mansur_${ED.modele.cat==="twitch"?"twitch-":""}${ED.modele.id}${extra?"-"+extra:""}_${ED.fmt}_${aujourdhui()}.png`; }
+function telecharger(blob,nom){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+async function partager(blob,nom){
+  const f=new File([blob],nom,{type:"image/png"});
+  try{ await navigator.share({files:[f]}); }catch(e){ if(e.name!=="AbortError") telecharger(blob,nom); }
+}
+const peutPartager = (()=>{ try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(["x"])],"x.png",{type:"image/png"})]})); }catch(e){ return false; } })();
+if(peutPartager && matchMedia("(pointer:coarse)").matches) $("#btn-partager").hidden=false;
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-action]"); if(!b||!ED.modele) return;
+  b.disabled=true; const blob=await exporterBlob(); b.disabled=false;
+  if(b.dataset.action==="partager") partager(blob,nomFichier()); else { telecharger(blob,nomFichier()); toast("PNG téléchargé"); }
+});
+
+/* =====================================================================
+   KIT DE MARQUE
+   ===================================================================== */
+const LOGOS=[
+  {nom:"Logo or",            usage:"Le logo principal, sur fond sombre.", fichier:"logo-mansur_or.svg", fond:""},
+  {nom:"MANSUR ESPORT, or",  usage:"Avec le nom, fond transparent.",       fichier:"mansur-esport_or_transparent.png", fond:"damier", png:true},
+  {nom:"MANSUR ESPORT, fond noir", usage:"Prêt pour un écran ou une régie.", fichier:"mansur-esport_or_fond-noir.png", fond:"", png:true},
+  {nom:"MANSUR ESPORT, fond blanc", usage:"Pour les documents clairs.",     fichier:"mansur-esport_or_fond-blanc.png", fond:"blanc", png:true},
+  {nom:"MANSUR ESPORT, crème", usage:"Version claire, fond transparent.",  fichier:"mansur-esport_creme_transparent.png", fond:"damier", png:true},
+  {nom:"Logo crème",         usage:"Sur photo ou fond foncé chargé.",      fichier:"logo-mansur_creme.svg", fond:""},
+  {nom:"Logo blanc",         usage:"Une couleur, pour l'impression.",      fichier:"logo-mansur_blanc.svg", fond:"damier"},
+  {nom:"Logo noir",          usage:"Sur fond clair.",                      fichier:"logo-mansur_noir.svg", fond:"clair"},
+  {nom:"Logo violet",        usage:"En filigrane, en fond de visuel.",     fichier:"logo-mansur_violet.svg", fond:""}
+];
+const COULEURS=[
+  {n:"Noir nuit",h:"#0A0A0F",p:"Le fond principal (environ 80 %)"},
+  {n:"Violet nuit",h:"#1D1930",p:"Fonds et dégradés"},
+  {n:"Lavande",h:"#2A2442",p:"Cartes et encadrés"},
+  {n:"Violet maillot",h:"#4E3F73",p:"Filigranes"},
+  {n:"Violet vif",h:"#6A3EA1",p:"Touches lumineuses"},
+  {n:"Or",h:"#C9A45C",p:"Accent rare (environ 5 %)"},
+  {n:"Or clair",h:"#F2DC8A",p:"Reflets du dégradé or"},
+  {n:"Or foncé",h:"#B8892E",p:"Ombres du dégradé or"},
+  {n:"Crème",h:"#F3EBD9",p:"Titres et textes"},
+  {n:"Blanc cassé",h:"#E8E4DC",p:"Textes secondaires"}
+];
+function construireKit(){
+  $("#logos").innerHTML=LOGOS.map((l,i)=>`<div class="logo-carte carte"><div class="fond ${l.fond}"><img src="assets/logos/${l.fichier}" alt="${l.nom}" loading="lazy"></div>
+    <div class="nom">${l.nom}</div><div class="usage">${l.usage}</div>
+    <div class="dl">${l.png? `<a class="btn or petit" href="assets/logos/${l.fichier}" download="${l.fichier}">PNG</a>` :
+      `<button class="btn or petit" data-png="${i}">PNG</button><a class="btn ligne petit" href="assets/logos/${l.fichier}" download="${l.fichier}">SVG</a>`}</div></div>`).join("");
+  $("#logos").addEventListener("click",async e=>{ const b=e.target.closest("[data-png]"); if(!b) return; const l=LOGOS[+b.dataset.png];
+    const blob=await svgEnPng("assets/logos/"+l.fichier,3000); telecharger(blob,l.fichier.replace(".svg","_3000.png")); toast("PNG 3000 px téléchargé"); });
+  $("#couleurs").innerHTML=COULEURS.map(c=>`<button class="couleur" data-hex="${c.h}"><div class="pastille" style="background:${c.h}"></div><div class="info"><div class="n">${c.n}</div><div class="h">${c.h}</div><div class="p">${c.p}</div></div></button>`).join("");
+  $("#couleurs").addEventListener("click",async e=>{ const b=e.target.closest("[data-hex]"); if(!b) return; try{ await navigator.clipboard.writeText(b.dataset.hex); toast(`${b.dataset.hex} copié`); }catch(err){ toast(b.dataset.hex); } });
+  $("#tout-kit").addEventListener("click",telechargerKit);
+}
+async function svgEnPng(src,taille){
+  const img=await chargerImg(src); const c=document.createElement("canvas"); c.width=c.height=taille; c.getContext("2d").drawImage(img,0,0,taille,taille);
+  return new Promise(r=>c.toBlob(r,"image/png"));
+}
+async function telechargerKit(){
+  if(!window.JSZip){ toast("Connexion nécessaire"); return; }
+  const b=$("#tout-kit"); b.disabled=true; toast("Préparation du kit…");
+  const zip=new JSZip(); const L=zip.folder("logos");
+  for(const l of LOGOS){ const r=await fetch("assets/logos/"+l.fichier); L.file(l.fichier, await r.blob()); if(!l.png) L.file(l.fichier.replace(".svg","_3000.png"), await svgEnPng("assets/logos/"+l.fichier,3000)); }
+  zip.file("couleurs.txt", "COULEURS MANSUR\n\n"+COULEURS.map(c=>`${c.n.padEnd(16)} ${c.h}   ${c.p}`).join("\n")+"\n\nPOLICES\nMichroma : logotype\nBig Shoulders Display 800 : titres et scores\nInstrument Sans : textes\n(gratuites sur fonts.google.com)\n");
+  telecharger(await zip.generateAsync({type:"blob"}),"mansur_kit-de-marque.zip"); b.disabled=false; toast("Kit téléchargé");
+}
+
+/* =====================================================================
+   QR CODES
+   ===================================================================== */
+const STYLES_QR=[
+  {id:"or",    nom:"Or sur noir",     fond:"#0A0A0F", point:"or",      texte:C.creme, logo:"or"},
+  {id:"creme", nom:"Noir sur crème",  fond:"#F3EBD9", point:"#0A0A0F", texte:"#0A0A0F", logo:"noir"},
+  {id:"violet",nom:"Crème sur violet",fond:"#1D1930", point:"#F3EBD9", texte:C.creme, logo:"creme"}
+];
+const QR={lien:REGLAGES.liens[0], url:REGLAGES.liens[0].url, texte:REGLAGES.liens[0].texte, style:STYLES_QR[0], logo:true};
+function construireQR(){
+  $("#liens").innerHTML=REGLAGES.liens.map((l,i)=>`<button class="lien-choix" data-lien="${i}" aria-pressed="${i===0}" ${l.id!=="perso"&&!l.url?'disabled title="Lien à venir"':""}>${l.nom}</button>`).join("");
+  $("#qr-styles").innerHTML=STYLES_QR.map((s,i)=>`<button class="style-qr" data-style="${i}" aria-pressed="${i===0}"><i style="background:${s.fond};box-shadow:inset 0 0 0 7px ${s.fond}, inset 0 0 0 14px ${s.point==="or"?C.or:s.point}"></i>${s.nom}</button>`).join("");
+  $("#qr-url").value=QR.url; $("#qr-texte").value=QR.texte;
+  $("#liens").addEventListener("click",e=>{ const b=e.target.closest("[data-lien]"); if(!b||b.disabled) return; const l=REGLAGES.liens[+b.dataset.lien];
+    QR.lien=l; QR.url=l.url; QR.texte=l.texte; $("#qr-url").value=l.url; $("#qr-texte").value=l.texte; $$("#liens .lien-choix").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    if(l.id==="perso") $("#qr-url").focus(); dessinerQR(); });
+  $("#qr-styles").addEventListener("click",e=>{ const b=e.target.closest("[data-style]"); if(!b) return; QR.style=STYLES_QR[+b.dataset.style]; $$("#qr-styles .style-qr").forEach(x=>x.setAttribute("aria-pressed",x===b)); dessinerQR(); });
+  $("#qr-url").addEventListener("input",e=>{ QR.url=e.target.value.trim(); dessinerQR(); });
+  $("#qr-texte").addEventListener("input",e=>{ QR.texte=e.target.value; dessinerQR(); });
+  $("#qr-logo").addEventListener("change",e=>{ QR.logo=e.target.checked; dessinerQR(); });
+  $("#qr-carte").addEventListener("click",async()=>{ const c=document.createElement("canvas"); await dessinerQR(c,"carte"); c.toBlob(b=>{ telecharger(b,`mansur_qr-${QR.lien.id}_carte.png`); toast("Carte QR téléchargée"); }); });
+  $("#qr-seul").addEventListener("click",async()=>{ const c=document.createElement("canvas"); await dessinerQR(c,"seul"); c.toBlob(b=>{ telecharger(b,`mansur_qr-${QR.lien.id}.png`); toast("QR téléchargé"); }); });
+}
+function matriceQR(url){
+  if(!window.qrcode||!url) return null;
+  try{ const q=qrcode(0,"H"); q.addData(url); q.make(); const n=q.getModuleCount(); return {n, d:(r,c)=>q.isDark(r,c)}; }catch(e){ return null; }
+}
+async function dessinerQRMatrice(ctx,m,x,y,taille,st,avecLogo){
+  const n=m.n, cell=taille/n, couleur= st.point==="or"? degradeOr(ctx,y,y+taille) : st.point;
+  const oeil=(r,c)=> (r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);
+  const zone=avecLogo? Math.ceil(n*.22)|1 : 0, z0=(n-zone)/2;
+  ctx.fillStyle=couleur;
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++){
+    if(!m.d(r,c)||oeil(r,c)) continue;
+    if(avecLogo && r>=z0-1 && r<z0+zone+1 && c>=z0-1 && c<z0+zone+1) continue;
+    rr(ctx,x+c*cell-.5,y+r*cell-.5,cell+1,cell+1,cell*.12); ctx.fill();
+  }
+  for(const [r,c] of [[0,0],[0,n-7],[n-7,0]]){
+    const ox=x+c*cell, oy=y+r*cell;
+    // Anneau extérieur : chemin double rempli en « evenodd » (le centre reste du fond)
+    const R=(x0,y0,w,r)=>{ ctx.moveTo(x0+r,y0); ctx.arcTo(x0+w,y0,x0+w,y0+w,r); ctx.arcTo(x0+w,y0+w,x0,y0+w,r); ctx.arcTo(x0,y0+w,x0,y0,r); ctx.arcTo(x0,y0,x0+w,y0,r); ctx.closePath(); };
+    ctx.beginPath(); R(ox,oy,cell*7,cell*1.1); R(ox+cell,oy+cell,cell*5,cell*.6); ctx.fill("evenodd");
+    rr(ctx,ox+cell*2,oy+cell*2,cell*3,cell*3,cell*.6); ctx.fill();
+  }
+  if(avecLogo){ const lg=await chargerImg(`assets/logos/logo-mansur_${st.logo}.svg`); const s=cell*(zone-.6); if(lg) ctx.drawImage(lg,x+taille/2-s/2,y+taille/2-s/2,s,s); }
+}
+let qrN=0;
+async function dessinerQR(canvas, mode){
+  const apercuMode=!canvas; canvas=canvas||$("#qr-toile"); mode=mode||"carte";
+  const n=++qrN, st=QR.style, m=matriceQR(QR.url);
+  const W=1200, H= mode==="carte"? 1500 : 1200; canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  // Un fond plein est nécessaire pour que le QR se lise partout
+  if(mode==="carte" && st.id!=="creme"){ fond(ctx,W,H,W/1080,{filigrane:false}); }
+  else { ctx.fillStyle=st.fond; ctx.fillRect(0,0,W,H); }
+  // Marge d'au moins 4 modules autour du QR (zone de silence), sinon certains téléphones ne le lisent pas
+  const q= mode==="carte"? 800 : 920, qx=(W-q)/2, qy= mode==="carte"? 260 : 140;
+  if(mode==="carte"){
+    ctx.save(); ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=50; rr(ctx,qx-80,qy-80,q+160,q+160,50); ctx.fillStyle=st.fond; ctx.fill(); ctx.restore();
+    ctx.save(); rr(ctx,qx-80,qy-80,q+160,q+160,50); ctx.lineWidth=3; ctx.strokeStyle="rgba(201,164,92,.6)"; ctx.stroke(); ctx.restore();
+    if(st.id==="creme"){ ctx.save(); ctx.strokeStyle="rgba(10,10,15,.35)"; ctx.lineWidth=2; ctx.strokeRect(34,34,W-68,H-68); ctx.restore(); }
+    const lg=await chargerImg(`assets/logos/logo-mansur_${st.id==="creme"?"noir":"or"}.svg`);
+    ctx.font=`400 26px ${LOGO}`; const tw=largeur(ctx,"MANSUR ESPORT",26,.12), bx=W/2-(56+18+tw)/2;
+    if(lg) ctx.drawImage(lg,bx,60,56,56);
+    T(ctx,"MANSUR ESPORT",bx+74,98,{size:26,fam:LOGO,w:400,ls:.12,fill:st.texte,align:"left"});
+  }
+  if(m) await dessinerQRMatrice(ctx,m,qx,qy,q,st,QR.logo);
+  else { T(ctx,"Entre une adresse",W/2,qy+q/2,{size:44,fam:SANS,w:600,fill:st.texte,alpha:.6}); }
+  if(n!==qrN && apercuMode) return;
+  if(mode==="carte"){
+    const t=(QR.texte||"").toUpperCase(); if(t) T(ctx,t,W/2,qy+q+165,{size:84,fill: st.id==="creme"? "#0A0A0F" : "or",maxW:W-200});
+    const court=(QR.url||"").replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,"");
+    T(ctx,court,W/2,qy+q+235,{size:30,fam:SANS,w:600,ls:.06,fill:st.texte,alpha:.75,maxW:W-200});
+  }
+}
+
+/* =====================================================================
+   DEMANDE
+   ===================================================================== */
+function construireDemande(){
+  const a=$("#lien-demande");
+  if(REGLAGES.lienDemande){ a.href=REGLAGES.lienDemande; }
+  else { a.removeAttribute("href"); a.setAttribute("aria-disabled","true"); a.classList.add("ligne"); a.classList.remove("or"); a.textContent="Formulaire bientôt disponible"; a.style.opacity=.6; a.style.pointerEvents="none"; }
+}
+
+/* =====================================================================
+   DÉMARRAGE
+   ===================================================================== */
+function particules(){
+  const d=$(".decor"); const n= innerWidth<700? 10 : 18;
+  for(let i=0;i<n;i++){ const p=document.createElement("span"); p.className="particule";
+    p.style.left=(Math.random()*100)+"%"; p.style.animationDuration=(14+Math.random()*16)+"s"; p.style.animationDelay=(-Math.random()*25)+"s";
+    const s=1.5+Math.random()*2.5; p.style.width=p.style.height=s+"px"; d.appendChild(p); }
+}
+(async function(){
+  construireNav(); particules(); construireKit(); construireQR(); construireDemande();
+  try{ await Promise.race([Promise.all([
+    document.fonts.load(`800 60px ${TITRE}`), document.fonts.load(`900 60px ${TITRE}`), document.fonts.load(`60px ${LOGO}`),
+    document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`600 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]), new Promise(r=>setTimeout(r,4000))]); }catch(e){}
+  await chargerRessources();
+  const h=location.hash.slice(1); aller(h && h!=="editeur"? h : "creer", true);
+  $("#chargement").classList.add("fini");
+  await construireGalerie();
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
