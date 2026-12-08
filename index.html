@@ -178,6 +178,9 @@ h3{font-size:24px}
 .gen-grille button:hover{border-color:var(--or);transform:translateY(-2px)}
 .gen-grille canvas{width:100%;height:auto;display:block}
 @media (max-width:900px){.gen{grid-template-columns:1fr}}
+.cr-exports{margin-top:12px}.cr-exports .btn{flex:1 1 30%;min-height:44px;font-size:14px;padding:0 12px}
+.cr-couleur{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cr-couleur .pal-c{width:34px;height:34px}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .badge{padding:14px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .badge .tailles{display:flex;align-items:flex-end;gap:10px;min-height:72px}
@@ -502,6 +505,20 @@ body:not(.edition) .barre-mobile{display:none!important}
       </div>
       <div class="vote carte"><div><b>Ton vote compte</b><span>Un vote par personne : A, B ou C, avec un commentaire si tu veux.</span></div>
         <a class="btn or" href="https://docs.google.com/forms/d/e/1FAIpQLSeWR3jJzjDk-5qHcG3M1eEoo2F7Pb-P9JtRA8qD3VM6LwGEWw/viewform" target="_blank" rel="noopener">Voter</a></div>
+      <div class="section-kit" style="margin-bottom:34px">
+        <div class="ligne-titre"><h2>Atelier : crée ta <span class="or">mascotte</span></h2>
+          <div class="actions" style="flex:0 0 auto"><button class="btn or petit" id="cr-hasard">🎲 Au hasard</button><button class="btn ligne petit" id="cr-annuler" title="Annuler">↶</button><button class="btn ligne petit" id="cr-retablir" title="Rétablir">↷</button></div></div>
+        <div class="gen carte">
+          <div><div class="gen-apercu damier"><canvas id="cr-toile" width="800" height="920"></canvas></div>
+            <div class="choix" id="cr-anim" style="margin-top:10px"></div>
+            <div class="champ" style="margin-top:12px"><label for="cr-nom">Nom de la mascotte</label><input type="text" id="cr-nom" maxlength="24"></div>
+            <div class="actions cr-exports"><button class="btn or" data-crx="png1080">PNG 1080</button><button class="btn ligne" data-crx="png2048">PNG 2048</button><button class="btn ligne" data-crx="svg">SVG</button>
+              <button class="btn ligne" data-crx="planche">Expressions</button><button class="btn ligne" data-crx="emojis">Emojis</button><button class="btn ligne" data-crx="webm">WebM</button>
+              <button class="btn ligne" data-crx="carte">Carte d'identité</button><button class="btn ligne" data-crx="lien">Copier le lien</button></div></div>
+          <div class="gen-ctl" id="cr-ctl"></div>
+        </div>
+      </div>
+      <div class="ligne-titre"><h2>Les 3 pistes du vote</h2></div>
       <div class="mascottes" id="mascottes"></div>
       <div class="section-kit" style="margin-top:40px">
         <div class="ligne-titre"><h2>Générateur de <span class="or">mascotte</span></h2><button class="btn or petit" id="gm-hasard">Surprends-moi</button></div>
@@ -614,7 +631,8 @@ body:not(.edition) .barre-mobile{display:none!important}
 
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.qrPret&&qrPret()"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="moteur.js?v=8"></script>
+<script src="moteur.js?v=9"></script>
+<script src="creature.js?v=9"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2161,6 +2179,62 @@ async function enregistrerObs(a,p){
     requestAnimationFrame(pas); });
 }
 /* =====================================================================
+   ATELIER MASCOTTE : création de A à Z (bases, pièces, 3 couleurs, annuler/rétablir, lien)
+   ===================================================================== */
+let CR={...CR_DEFAUT}; const CR_HIST=[], CR_FUTUR=[]; let CR_ANIM="aucune", CR_T0=performance.now(), CR_LIBRE=false;
+const crCode=st=>btoa(unescape(encodeURIComponent(JSON.stringify(st)))).replace(/=+$/,"");
+function crDepuisCode(c){ try{ const st=JSON.parse(decodeURIComponent(escape(atob(c)))); if(st&&CR_BASES[st.base]) return {...CR_DEFAUT,...st}; }catch(e){} return null; }
+function crChanger(maj){ CR_HIST.push({...CR}); if(CR_HIST.length>60) CR_HIST.shift(); CR_FUTUR.length=0; Object.assign(CR,maj); crInterface(); }
+function crAleatoire(){ const k=o=>{ const l=Object.keys(o); return l[Math.floor(Math.random()*l.length)]; }, c=()=>CR_PAL[Math.floor(Math.random()*CR_PAL.length)][0];
+  const base=k(CR_BASES); let p=c(), s2=c(); while(s2===p) s2=c(); return {base,oreilles:Math.random()<.6? CR_BASES[base].oreilles : k(CR_OREILLES),yeux:k(CR_YEUX),bouche:k(CR_BOUCHES),tenue:k(CR_TENUES),acc:k(CR_ACC),motif:k(CR_MOTIFS),p,s:s2,a:c()}; }
+function crInterface(){
+  const bloc=(cle,titre,obj)=>`<div class="champ"><span class="lbl">${titre}</span><div class="choix">${Object.entries(obj).map(([v,l])=>`<button data-cr="${cle}" data-v="${v}" aria-pressed="${(cle==="oreilles"? (CR.oreilles||CR_BASES[CR.base].oreilles) : CR[cle])===v}">${typeof l==="string"?l:l.nom}</button>`).join("")}</div></div>`;
+  const zone=(cle,titre)=>`<div class="champ"><span class="lbl">${titre}</span><div class="cr-couleur">${CR_PAL.map(([c,n])=>`<button class="pal-c" data-crc="${cle}" data-c="${c}" title="${n}" style="background:${c}" aria-pressed="${CR[cle]===c}"></button>`).join("")}${CR_LIBRE?`<input type="color" data-crl="${cle}" value="${CR[cle]}">`:""}</div></div>`;
+  $("#cr-ctl").innerHTML=bloc("base","Base",CR_BASES)+bloc("oreilles","Oreilles, cornes",CR_OREILLES)+bloc("yeux","Yeux",CR_YEUX)+bloc("bouche","Bouche",CR_BOUCHES)+bloc("tenue","Tenue",CR_TENUES)+bloc("acc","Accessoire",CR_ACC)+bloc("motif","Motif étoile",CR_MOTIFS)
+    +zone("p","Couleur principale")+zone("s","Couleur secondaire")+zone("a","Couleur d'accent")
+    +`<label class="bascule" style="margin-top:4px">Couleurs libres (hors palette)<input type="checkbox" id="cr-libre" ${CR_LIBRE?"checked":""}></label>`;
+  $("#cr-anim").innerHTML=[["aucune","Fixe"],...Object.entries(CR_ANIMS).map(([k,a])=>[k,a.nom])].map(([k,n])=>`<button data-cranim="${k}" aria-pressed="${CR_ANIM===k}">${n}</button>`).join("");
+  if(document.activeElement!==$("#cr-nom")) $("#cr-nom").value=CR.nom||"";
+  $("#cr-annuler").disabled=!CR_HIST.length; $("#cr-retablir").disabled=!CR_FUTUR.length;
+}
+const crNomFichier=()=>"mansur_mascotte-"+(slug(CR.nom)||CR.base);
+async function crExport(type){
+  const png=async(w,h,dessin)=>{ const cv=document.createElement("canvas"); cv.width=w; cv.height=h; dessin(cv); return new Promise(r=>cv.toBlob(r,"image/png")); };
+  if(type==="png1080"||type==="png2048"){ const n=type==="png1080"?1080:2048; telecharger(await png(n,n,cv=>creaCanvas(cv,CR,{})),`${crNomFichier()}_${n}.png`); toast(`PNG ${n} px téléchargé`); }
+  if(type==="svg"){ telecharger(new Blob([creaSvg(CR)],{type:"image/svg+xml"}),crNomFichier()+".svg"); toast("SVG téléchargé"); }
+  const EXPR=[["neutre","sourire","Neutre"],["joie","ouverte","Joie"],["rage","crocs","Rage"],["clin","chat","Clin d'œil"],["choc","ouverte","Choc"],["gg","sourire","GG"]];
+  if(type==="planche"){ telecharger(await png(1800,1180,cv=>{ const x=cv.getContext("2d"); appliquerDA("noir"); fond(x,1800,1180,1,{filigrane:false});
+      T(x,(CR.nom||"Mascotte").toUpperCase(),900,110,{size:84,fill:"or"}); T(x,"PLANCHE D'EXPRESSIONS · MANSUR",900,160,{size:22,fam:SANS,w:600,ls:.4,fill:C.creme});
+      EXPR.forEach(([y,b,l],i)=>{ const s=document.createElement("canvas"); s.width=500; s.height=460; creaCanvas(s,{...CR,yeux:y,bouche:b},{}); const cx=(i%3)*600+50, cy=Math.floor(i/3)*490+200; x.drawImage(s,cx,cy); T(x,l.toUpperCase(),cx+250,cy+470,{size:30,fam:SANS,w:700,ls:.3,fill:C.or}); }); }),`${crNomFichier()}_expressions.png`); toast("Planche téléchargée"); }
+  if(type==="emojis"){ if(!window.JSZip){ toast("Connexion nécessaire"); return; } const zip=new JSZip();
+    for(const [y,b,l] of EXPR) for(const n of [28,56,112,128]) zip.file(`${n===128?"discord":"twitch"}/${crNomFichier()}_${slug(l)}_${n}.png`, await png(n,n,cv=>creaCanvas(cv,{...CR,yeux:y,bouche:b},{},{cadre:true})));
+    telecharger(await zip.generateAsync({type:"blob"}),crNomFichier()+"_emojis.zip"); toast("Emojis téléchargés"); }
+  if(type==="webm"){ const k=CR_ANIM==="aucune"?"rebond":CR_ANIM, an=CR_ANIMS[k], b=$("[data-crx=webm]"); b.disabled=true; b.textContent="Enregistrement…";
+    try{ telecharger(await enregistrerAnim({W:800,H:920,dur:an.dur*2,draw:(ctx,W,H,t)=>{ const cv=ctx.canvas; creaCanvas(cv,CR,an.f(t%an.dur)); }}),`${crNomFichier()}_${k}.webm`); toast("Animation exportée"); }catch(e){ toast("Export impossible sur ce navigateur"); }
+    b.disabled=false; b.textContent="WebM"; }
+  if(type==="carte"){ telecharger(await png(1080,1350,cv=>{ const x=cv.getContext("2d"); appliquerDA("noir"); fond(x,1080,1350,1); cadre(x,1080,1350,1,{droite:"Carte d'identité"});
+      const s=document.createElement("canvas"); s.width=760; s.height=820; creaCanvas(s,CR,{}); x.drawImage(s,160,150);
+      T(x,(CR.nom||"Mascotte").toUpperCase(),540,1050,{size:110,fill:"or",maxW:900,ombre:true}); T(x,"MASCOTTE MANSUR",540,1100,{size:22,fam:SANS,w:700,ls:.45,fill:C.creme});
+      const tr=[["Base",CR_BASES[CR.base].nom],["Tenue",CR_TENUES[CR.tenue]],["Accessoire",CR_ACC[CR.acc]]]; tr.forEach(([k,v],i)=>{ const cx=220+i*320; T(x,k.toUpperCase(),cx,1170,{size:16,fam:SANS,w:700,ls:.36,fill:C.or}); T(x,v.toUpperCase(),cx,1212,{size:34,fill:C.creme,maxW:300}); });
+      [CR.p,CR.s,CR.a].forEach((c,i)=>{ x.beginPath(); x.arc(470+i*70,1262,22,0,Math.PI*2); x.fillStyle=c; x.fill(); x.lineWidth=3; x.strokeStyle="#C9A45C"; x.stroke(); }); }),`${crNomFichier()}_carte.png`); toast("Carte téléchargée"); }
+  if(type==="lien"){ const url=URL_SITE+"#mascotte?crea="+crCode(CR); try{ await navigator.clipboard.writeText(url); toast("Lien de la mascotte copié"); }catch(e){ prompt("Lien à copier :",url); } }
+}
+function construireAtelierMascotte(){
+  const m=(location.hash.match(/crea=([A-Za-z0-9+/]+)/)||[])[1]; if(m){ const st=crDepuisCode(m); if(st) CR=st; }
+  crInterface();
+  $("#cr-ctl").addEventListener("click",e=>{ const b=e.target.closest("[data-cr]"); if(b){ const maj={[b.dataset.cr]:b.dataset.v}; if(b.dataset.cr==="base") maj.oreilles=CR_BASES[b.dataset.v].oreilles; crChanger(maj); }
+    const c=e.target.closest("[data-crc]"); if(c) crChanger({[c.dataset.crc]:c.dataset.c}); });
+  $("#cr-ctl").addEventListener("change",e=>{ if(e.target.id==="cr-libre"){ CR_LIBRE=e.target.checked; crInterface(); } if(e.target.dataset.crl) crChanger({[e.target.dataset.crl]:e.target.value}); });
+  $("#cr-nom").addEventListener("input",e=>{ CR.nom=e.target.value; });
+  $("#cr-anim").addEventListener("click",e=>{ const b=e.target.closest("[data-cranim]"); if(!b) return; CR_ANIM=b.dataset.cranim; CR_T0=performance.now(); crInterface(); });
+  $("#cr-hasard").addEventListener("click",()=>crChanger(crAleatoire()));
+  $("#cr-annuler").addEventListener("click",()=>{ if(!CR_HIST.length) return; CR_FUTUR.push({...CR}); CR={...CR_HIST.pop()}; crInterface(); });
+  $("#cr-retablir").addEventListener("click",()=>{ if(!CR_FUTUR.length) return; CR_HIST.push({...CR}); CR={...CR_FUTUR.pop()}; crInterface(); });
+  document.querySelector(".cr-exports").addEventListener("click",e=>{ const b=e.target.closest("[data-crx]"); if(b) crExport(b.dataset.crx); });
+  const boucle=now=>{ if($("#v-mascotte").classList.contains("active")&&!document.hidden){ const an=CR_ANIMS[CR_ANIM]; creaCanvas($("#cr-toile"),CR, an? an.f(((now-CR_T0)/1000)%an.dur) : {}); } requestAnimationFrame(boucle); };
+  requestAnimationFrame(boucle);
+}
+/* =====================================================================
    GÉNÉRATEUR DE MASCOTTE (des centaines de milliers de combinaisons)
    ===================================================================== */
 const CORPS_M=[["","Couleur d'origine"],["#C9A45C","Or"],["#D8DCE3","Argent"],["#B87333","Bronze"],["#6A3EA1","Violet"],["#2E8FD8","Bleu"],["#2EBF7A","Vert"],["#E05A4A","Rouge"],["#E27DB6","Rose"],["#2A2636","Noir"]];
@@ -2284,7 +2358,7 @@ async function reparer(){ try{ if(window.caches){ for(const n of await caches.ke
   location.replace(location.pathname+"?maj="+Date.now()+location.hash); }
 const sur=(nom,fn)=>{ try{ const r=fn(); if(r&&r.catch) r.catch(e=>signaler(nom,e)); return r; }catch(e){ signaler(nom,e); } };
 const PARESSEUX={twitch:[["Animations",()=>construireAnims()],["Animations OBS",()=>construireObs()],["Studio",()=>construireStudio()],["Sons",()=>construireSons()],["Emojis",()=>construireEmojis()],["Badges",()=>construireBadges()],["Générateur d'emoji",()=>construireGenEmoji()]],
-  mascotte:[["Mascottes",()=>construireMascottes()],["Générateur de mascotte",()=>construireGenMascotte()]],
+  mascotte:[["Atelier mascotte",()=>construireAtelierMascotte()],["Mascottes",()=>construireMascottes()],["Générateur de mascotte",()=>construireGenMascotte()]],
   kit:[["Logo DA VCT",async()=>{ await chargerSvgLogo(); construireVct(); }]]};
 const FAIT={};
 function construireOnglet(id){ if(FAIT[id]||!PARESSEUX[id]) return; FAIT[id]=true; PARESSEUX[id].forEach(([n,f])=>sur(n,f)); }
@@ -2296,7 +2370,7 @@ setTimeout(lever,6000);
     document.fonts.load(`800 60px ${TITRE}`), document.fonts.load(`900 60px ${TITRE}`), document.fonts.load(`60px ${LOGO}`),
     document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`600 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]), new Promise(r=>setTimeout(r,3000))]); }catch(e){}
   try{ await Promise.race([chargerRessources(), new Promise(r=>setTimeout(r,4000))]); }catch(e){ signaler("Logos",e); }
-  const h=location.hash.slice(1), dep= h && h!=="editeur"? h : "creer";
+  const h=location.hash.slice(1).split("?")[0], dep= h && h!=="editeur"? h : "creer";
   construireOnglet(dep); sur("Ouverture",()=>aller(dep,true));
   lever();
   await sur("Galerie",construireGalerie);
