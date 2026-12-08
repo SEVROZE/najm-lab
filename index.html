@@ -614,7 +614,7 @@ body:not(.edition) .barre-mobile{display:none!important}
 
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.qrPret&&qrPret()"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="moteur.js?v=7"></script>
+<script src="moteur.js?v=8"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2276,7 +2276,12 @@ const ERREURS_DEMARRAGE=[];
 function lever(){ const c=$("#chargement"); if(c) c.classList.add("fini"); }
 function signaler(nom,e){ ERREURS_DEMARRAGE.push(nom+" : "+(e&&e.message||e)); console.error("NAJM Lab ·",nom,e);
   let b=$("#bandeau-erreur"); if(!b){ b=document.createElement("div"); b.id="bandeau-erreur"; b.style.cssText="position:fixed;z-index:90;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));padding:10px 14px;border-radius:12px;background:#3a1414;border:1px solid #e05a4a;color:#f3ebd9;font:13px system-ui;"; document.body.appendChild(b); }
-  b.textContent="Une partie de NAJM Lab n'a pas pu démarrer (le reste fonctionne). À transmettre : "+ERREURS_DEMARRAGE.join(" · "); }
+  b.innerHTML=""; const t=document.createElement("span"); t.textContent="Une partie de NAJM Lab n'a pas pu démarrer, sans doute une mise à jour en cours. Détail : "+ERREURS_DEMARRAGE.join(" · ")+" ";
+  const k=document.createElement("button"); k.textContent="Recharger"; k.style.cssText="margin-left:8px;padding:6px 14px;border-radius:999px;border:0;background:#C9A45C;color:#0A0A0F;font-weight:700;cursor:pointer";
+  k.onclick=reparer; b.append(t,k); }
+/* Vide les caches et l'ancien service worker, puis recharge la page à neuf */
+async function reparer(){ try{ if(window.caches){ for(const n of await caches.keys()) await caches.delete(n); } if(navigator.serviceWorker){ for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } }catch(e){}
+  location.replace(location.pathname+"?maj="+Date.now()+location.hash); }
 const sur=(nom,fn)=>{ try{ const r=fn(); if(r&&r.catch) r.catch(e=>signaler(nom,e)); return r; }catch(e){ signaler(nom,e); } };
 const PARESSEUX={twitch:[["Animations",()=>construireAnims()],["Animations OBS",()=>construireObs()],["Studio",()=>construireStudio()],["Sons",()=>construireSons()],["Emojis",()=>construireEmojis()],["Badges",()=>construireBadges()],["Générateur d'emoji",()=>construireGenEmoji()]],
   mascotte:[["Mascottes",()=>construireMascottes()],["Générateur de mascotte",()=>construireGenMascotte()]],
