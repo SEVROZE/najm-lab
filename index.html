@@ -109,6 +109,29 @@ h3{font-size:24px}
 .modeles.larges .vignette{aspect-ratio:16/10}
 .damier,.scene canvas.transparent,.modele canvas.transparent{background-color:#1b1826;background-image:linear-gradient(45deg,#2a2640 25%,transparent 25%),linear-gradient(-45deg,#2a2640 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2a2640 75%),linear-gradient(-45deg,transparent 75%,#2a2640 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
 .modele canvas.transparent{height:auto;max-height:100%;width:auto;max-width:100%}
+.anims{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.anim{padding:12px;border-radius:20px;display:flex;flex-direction:column;gap:10px}
+.anim .ecran{aspect-ratio:16/9;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#100e18}
+.anim canvas{max-width:100%;max-height:100%;display:block}
+.anim .nom{font-weight:700;font-size:17px}
+.anim .d{font-size:13px;opacity:.68;margin-top:-6px}
+.anim .opts{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.anim .opts label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.anim input[type=checkbox]{accent-color:var(--or);width:18px;height:18px}
+.sons{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.son{padding:16px;border-radius:18px;display:flex;flex-direction:column;gap:10px}
+.son .ligne{display:flex;align-items:center;gap:12px}
+.son .jouer{width:50px;height:50px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--or-degrade);color:var(--noir);box-shadow:0 8px 22px rgba(201,164,92,.3)}
+.son .jouer svg{width:20px;height:20px}
+.son .nom{font-weight:700}
+.son .d{font-size:13px;opacity:.65}
+.emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+@media (max-width:520px){.emojis{grid-template-columns:1fr 1fr}.emoji .tailles canvas[data-s="112"]{width:84px!important;height:84px!important}.emoji .tailles{min-height:84px;gap:6px}}
+.anim .ecran.damier{background-color:#1b1826;background-image:linear-gradient(45deg,#2a2640 25%,transparent 25%),linear-gradient(-45deg,#2a2640 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2a2640 75%),linear-gradient(-45deg,transparent 75%,#2a2640 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.emoji{padding:14px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.emoji .tailles{display:flex;align-items:flex-end;gap:10px;min-height:112px}
+.emoji canvas{display:block}
+.emoji .nom{font-weight:700;font-size:14px;letter-spacing:.06em}
 .da-choix{display:flex;gap:8px;flex-wrap:wrap}
 .da{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:999px;border:1.5px solid var(--trait);font-weight:600;font-size:14px;color:var(--blanc);transition:.2s}
 .da i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
@@ -299,6 +322,20 @@ body:not(.edition) .barre-mobile{display:none!important}
         <p class="intro">Écrans de live, overlay en jeu, bannière, panneaux et alertes. Exportés aux formats Twitch, prêts pour OBS ou Streamlabs.</p>
       </div>
       <div class="modeles larges" id="modeles-twitch"></div>
+
+      <div class="section-kit" style="margin-top:42px">
+        <div class="ligne-titre"><h2>Animations</h2><span style="opacity:.6;font-size:14px">Export WebM (fond transparent possible) pour OBS.</span></div>
+        <div class="anims" id="anims"></div>
+      </div>
+      <div class="section-kit">
+        <div class="ligne-titre"><h2>Bruitages</h2><span style="opacity:.6;font-size:14px">Sons créés par synthèse pour MANSUR, libres d'utilisation.</span></div>
+        <div class="sons" id="sons"></div>
+      </div>
+      <div class="section-kit">
+        <div class="ligne-titre"><h2>Emojis MANSUR</h2><button class="btn ligne petit" id="tous-emojis">Tous les emojis (.zip)</button></div>
+        <p style="opacity:.7;font-size:14px;margin:-6px 0 14px">Chaque ZIP contient les tailles Twitch (28, 56 et 112 px) et Discord (128 px).</p>
+        <div class="emojis" id="emojis"></div>
+      </div>
     </section>
 
     <!-- KIT -->
@@ -566,7 +603,8 @@ function fondu(ctx,W,H,y0){ const g=ctx.createLinearGradient(0,y0,0,H), f=DA.fon
    ===================================================================== */
 const FORMATS = { post:{w:1080,h:1350,nom:"Post 4:5",court:"4:5"}, story:{w:1080,h:1920,nom:"Story 9:16",court:"9:16"}, x:{w:1920,h:1080,nom:"X 16:9",court:"16:9"},
   ecran:{w:1920,h:1080,nom:"Écran 1920×1080",court:"1920×1080"}, banniere:{w:1200,h:480,nom:"Bannière 1200×480",court:"1200×480"},
-  panneau:{w:320,h:160,nom:"Panneau 320×160",court:"320×160"}, alerte:{w:800,h:300,nom:"Alerte 800×300",court:"800×300"} };
+  panneau:{w:320,h:160,nom:"Panneau 320×160",court:"320×160"}, alerte:{w:800,h:300,nom:"Alerte 800×300",court:"800×300"},
+  yt:{w:1280,h:720,nom:"YouTube 1280×720",court:"1280×720"}, bx:{w:1500,h:500,nom:"X 1500×500",court:"X"}, bdiscord:{w:960,h:540,nom:"Discord 960×540",court:"Discord"} };
 
 const MODELES = [
 {
@@ -800,6 +838,143 @@ const MODELES = [
     if(v.cta) pilule(ctx,v.cta.toUpperCase(),cx,H-(story?230:150)*u,u,{size:story?40:30,ls:.04,maxW:W-200*u});
   }
 },
+{
+  id:"defaite", nom:"Défaite", desc:"Sobre et digne, tourné vers le prochain match.", formats:["post","story","x"],
+  champs:[
+    {k:"adversaire",label:"Adversaire",type:"text",def:"Adversaire"},
+    {duo:[{k:"sm",label:"Score MANSUR",type:"number",def:"1"},{k:"sa",label:"Score adverse",type:"number",def:"2"}]},
+    {k:"competition",label:"Compétition",type:"text",def:"Premier · Semaine 5"},
+    {k:"maps",label:"Détail des maps",type:"textarea",def:"Lotus  13-11\nAscent  9-13\nBind  10-13",aide:"Une map par ligne (3 au maximum)."},
+    {k:"phrase",label:"Phrase",type:"text",def:"On revient plus forts."},
+    {k:"prochain",label:"Prochain rendez-vous",type:"text",def:"Prochain match samedi · 20h",aide:"Facultatif."}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, land=W>H, story=H/W>1.5, cx=W/2;
+    fond(ctx,W,H,u); cadre(ctx,W,H,u,{droite:v.competition});
+    const L= story? {sur:300,mot:560,ms:200,sc:900,ss:290,nm:985,mp:1110,pas:56,ph:1500,phs:72,pr:1625}
+           : land? {sur:205,mot:360,ms:150,sc:600,ss:230,nm:670,mp:760,pas:42,ph:900,phs:52,pr:975}
+           : {sur:230,mot:420,ms:170,sc:700,ss:250,nm:775,mp:880,pas:48,ph:1110,phs:58,pr:1195};
+    T(ctx,"RÉSULTAT",cx,L.sur*u,{size:24*u,fam:SANS,w:600,ls:.45,fill:C.or});
+    T(ctx,"DÉFAITE",cx,L.mot*u,{size:L.ms*u,fill:C.creme,ls:.06,ombre:true});
+    const sm=parseInt(v.sm)||0, sa=parseInt(v.sa)||0, e=(land?230:190)*u;
+    T(ctx,String(sm),cx-e,L.sc*u,{size:L.ss*u,fill:C.creme,ombre:true});
+    T(ctx,String(sa),cx+e,L.sc*u,{size:L.ss*u,fill:C.creme,alpha:.6,ombre:true});
+    T(ctx,"–",cx,L.sc*u-L.ss*u*.22,{size:L.ss*u*.4,fill:C.or});
+    T(ctx,"MANSUR",cx-e,L.nm*u,{size:36*u,fam:LOGO,w:400,ls:.08,maxW:360*u});
+    T(ctx,(v.adversaire||"").toUpperCase(),cx+e,L.nm*u,{size:36*u,fam:SANS,w:700,ls:.06,maxW:360*u,alpha:.8});
+    let my=L.mp*u; const mps=String(v.maps||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,3);
+    (land? [mps.join("   ·   ")] : mps).forEach(l=>{ T(ctx,l.toUpperCase(),cx,my,{size:(story?36:land?28:30)*u,fam:SANS,w:600,ls:.12,fill:C.blanc,alpha:.75}); my+=L.pas*u; });
+    ctx.save(); ctx.fillStyle=C.or; ctx.fillRect(cx-60*u,L.ph*u-L.phs*u-40*u,120*u,3*u); ctx.restore();
+    if(v.phrase) T(ctx,v.phrase.toUpperCase(),cx,L.ph*u,{size:L.phs*u,fill:"or",ls:.03,maxW:W-200*u});
+    if(v.prochain) T(ctx,v.prochain.toUpperCase(),cx,L.pr*u,{size:(story?26:22)*u,fam:SANS,w:600,ls:.32,fill:C.blanc,alpha:.85,maxW:W-200*u});
+  }
+},
+{
+  id:"miniature", nom:"Miniature YouTube", desc:"Titre percutant et joueur détouré.", formats:["yt"],
+  champs:[
+    {k:"preset",label:"Joueur",type:"joueur"},
+    {k:"photo",label:"Photo",type:"image",aide:"Idéal : PNG détouré."},
+    {k:"sur",label:"Étiquette",type:"text",def:"Vlog"},
+    {k:"titre",label:"Titre",type:"textarea",def:"On a gagné\nla LAN ?",aide:"2 lignes au maximum. La dernière passe en or."}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=H/720; const photo=await chargerImg(v.photo);
+    fond(ctx,W,H,u,{filigrane:false});
+    let g=ctx.createRadialGradient(W*.74,H*.55,0,W*.74,H*.55,H*.8); g.addColorStop(0,"rgba(201,164,92,.28)"); g.addColorStop(1,"rgba(201,164,92,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    if(photo){ const h=H*1.02, w=photo.width*h/photo.height; ctx.save(); ctx.shadowColor="rgba(0,0,0,.7)"; ctx.shadowBlur=40*u; ctx.drawImage(photo,W*.74-w/2,H-h+40*u,w,h); ctx.restore(); }
+    else if(RES.or){ const s=460*u; ctx.drawImage(RES.or,W*.74-s/2,H/2-s/2,s,s); }
+    g=ctx.createLinearGradient(0,0,W*.62,0); g.addColorStop(0,`rgba(${DA.fondu},.92)`); g.addColorStop(.75,`rgba(${DA.fondu},.55)`); g.addColorStop(1,`rgba(${DA.fondu},0)`); ctx.fillStyle=g; ctx.fillRect(0,0,W*.62,H);
+    if(RES.or) ctx.drawImage(RES.or,48*u,44*u,64*u,64*u);
+    T(ctx,"MANSUR",126*u,88*u,{size:26*u,fam:LOGO,w:400,ls:.12,align:"left"});
+    if(v.sur) pilule(ctx,v.sur.toUpperCase(),48*u+ (ctx.font=`800 30px ${TITRE}`, (largeur(ctx,v.sur.toUpperCase(),30*u,.06)+54*u)/2),205*u,u,{size:30,ls:.06,plein:true});
+    const tl=String(v.titre||"").split("\n").filter(s=>s.trim()).slice(0,2), ts=(tl.length>1?150:180)*u; let y=250*u+ts*.95;
+    tl.forEach((l,i)=>{ T(ctx,l.toUpperCase(),50*u,y,{size:ts,align:"left",fill:i===tl.length-1&&tl.length>1?"or":C.creme,maxW:W*.6,ombre:true,contour:null}); y+=ts*.92; });
+  }
+},
+{
+  id:"bannieres", nom:"Bannières réseaux", desc:"Bannière X et bannière de serveur Discord.", formats:["bx","bdiscord"],
+  champs:[
+    {k:"slogan",label:"Slogan",type:"text",def:"Le nom est une promesse."},
+    {k:"sous",label:"Sous-titre",type:"text",def:"Esport · Valorant · Premier"},
+    {k:"reseaux",label:"Réseaux",type:"text",def:"@mansuresport"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=H/540, x= W>1200? W*.58 : W/2;
+    fond(ctx,W,H,u*.8); ctx.save(); ctx.strokeStyle=DA.cadre; ctx.lineWidth=2*u; ctx.strokeRect(18*u,18*u,W-36*u,H-36*u); ctx.restore();
+    if(RES.or){ const s=170*u; ctx.save(); ctx.shadowColor="rgba(242,220,138,.45)"; ctx.shadowBlur=50*u; ctx.drawImage(RES.or,x-s/2,70*u,s,s); ctx.restore(); }
+    T(ctx,"MANSUR ESPORT",x,322*u,{size:54*u,fam:LOGO,w:400,ls:.14,fill:C.creme,maxW:Math.min(W-120*u,900*u),ombre:true});
+    if(v.slogan) T(ctx,v.slogan.toUpperCase(),x,390*u,{size:40*u,fill:"or",ls:.03,maxW:W-160*u});
+    T(ctx,[v.sous,v.reseaux].filter(Boolean).join("  ·  ").toUpperCase(),x,446*u,{size:18*u,fam:SANS,w:600,ls:.32,fill:C.blanc,alpha:.8,maxW:W-160*u});
+  }
+},
+{
+  id:"recrutement", nom:"Recrutement", desc:"Postes ouverts et conditions.", formats:["post","story"],
+  champs:[
+    {k:"titre",label:"Titre",type:"textarea",def:"MANSUR\nrecrute"},
+    {k:"postes",label:"Postes",type:"textarea",def:"Duelliste\nCoach\nMonteur vidéo",aide:"Un poste par ligne (5 au maximum)."},
+    {k:"conditions",label:"Conditions",type:"text",def:"Rang [à confirmer] · Disponible le soir"},
+    {k:"cta",label:"Bouton",type:"text",def:"Candidature sur le Discord"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, story=H/W>1.5, cx=W/2; fond(ctx,W,H,u); cadre(ctx,W,H,u,{droite:"Recrutement"});
+    const tl=String(v.titre||"").split("\n").filter(s=>s.trim()), ts=(story?210:175)*u; let y=(story?360:220)*u+ts*.9;
+    tl.forEach((l,i)=>{ T(ctx,l.toUpperCase(),cx,y,{size:ts,fill:i===tl.length-1&&tl.length>1?"or":C.creme,maxW:W-170*u,ombre:true}); y+=ts*.9; });
+    y+=(story?60:20)*u; T(ctx,"POSTES OUVERTS",cx,y,{size:22*u,fam:SANS,w:600,ls:.45,fill:C.or}); y+=(story?50:36)*u;
+    const ps=String(v.postes||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,5), bh=(story?96:78)*u, bw=W-300*u;
+    ps.forEach(p=>{ ctx.save(); rr(ctx,cx-bw/2,y,bw,bh,bh/2); ctx.fillStyle=DA.pilule; ctx.fill(); ctx.lineWidth=2*u; ctx.strokeStyle="rgba(201,164,92,.55)"; ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.fillStyle=C.or; ctx.beginPath(); ctx.arc(cx-bw/2+bh/2,y+bh/2,7*u,0,Math.PI*2); ctx.fill(); ctx.restore();
+      T(ctx,p.toUpperCase(),cx,y+bh*.66,{size:(story?46:38)*u,fill:DA.pilTexte||C.creme,maxW:bw-160*u}); y+=bh+(story?22:16)*u; });
+    if(v.conditions) T(ctx,v.conditions.toUpperCase(),cx,y+(story?60:44)*u,{size:(story?24:20)*u,fam:SANS,w:600,ls:.24,fill:C.blanc,alpha:.85,maxW:W-200*u});
+    if(v.cta) pilule(ctx,v.cta.toUpperCase(),cx,H-(story?240:150)*u,u,{size:story?40:32,ls:.04,maxW:W-200*u,plein:true});
+  }
+},
+{
+  id:"tournoi", nom:"Annonce de tournoi", desc:"Nom, date, format et inscriptions.", formats:["post","story","x"],
+  champs:[
+    {k:"sur",label:"Surtitre",type:"text",def:"Tournoi communautaire"},
+    {k:"titre",label:"Nom du tournoi",type:"textarea",def:"MANSUR\nCup"},
+    {duo:[{k:"date",label:"Date",type:"text",def:"[à confirmer]"},{k:"format",label:"Format",type:"text",def:"5v5"}]},
+    {k:"places",label:"Places / équipes",type:"text",def:"16 équipes"},
+    {k:"cta",label:"Bouton",type:"text",def:"Inscriptions sur le Discord"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, land=W>H, story=H/W>1.5, cx=W/2; fond(ctx,W,H,u,{filigrane:!land}); cadre(ctx,W,H,u,{droite:"Tournoi"});
+    const tl=String(v.titre||"").split("\n").filter(s=>s.trim());
+    // trophée stylisé : étoile à 8 branches
+    const sy=land? 330*u : story? 470*u : 330*u, sr=(land?120:story?170:130)*u;
+    etoile(ctx,land? W*.78 : cx, land? H/2 : sy, sr);
+    let x=land?150*u:cx, al=land?"left":"center", y= land? 300*u : sy+sr+(story?120:90)*u;
+    T(ctx,(v.sur||"").toUpperCase(),x,y,{size:24*u,fam:SANS,w:600,ls:.42,fill:C.or,align:al,maxW:W-200*u});
+    const ts=(story?190:land?150:150)*u; y+=ts*.95;
+    tl.forEach((l,i)=>{ T(ctx,l.toUpperCase(),x,y,{size:ts,align:al,fill:i===tl.length-1&&tl.length>1?"or":C.creme,maxW:land?1000*u:W-170*u,ombre:true}); y+=ts*.88; });
+    y+=(story?50:20)*u; const blocs=[["Date",v.date],["Format",v.format],["Places",v.places]], gap=(land?330:300)*u;
+    blocs.forEach(([l,val],i)=>{ const bx= land? x+i*gap : cx+(i-1)*gap; bloc(ctx,l,val,bx,y,u*.9,land?"left":"center",story); });
+    if(v.cta) pilule(ctx,v.cta.toUpperCase(),land? x+ (ctx.font=`800 30px ${TITRE}`, (largeur(ctx,v.cta.toUpperCase(),30*u,.04)+54*u)/2) : cx, H-(story?230:land?140:150)*u,u,{size:30,ls:.04,maxW:W-200*u,plein:true});
+  }
+},
+{
+  id:"planning", nom:"Planning de la semaine", desc:"Scrims, matchs et lives, jour par jour.", formats:["post","story"],
+  champs:[
+    {k:"semaine",label:"Semaine",type:"text",def:"Semaine du 15 décembre"},
+    {k:"lignes",label:"Programme",type:"textarea",def:"Lundi · Scrim · 20h\nMercredi · Entraînement · 20h\nVendredi · Live Twitch · 21h\nSamedi · Premier · 20h",aide:"Une ligne par rendez-vous : Jour · Activité · Heure (7 au maximum)."},
+    {k:"cta",label:"Bas du visuel",type:"text",def:"Suis-nous sur Twitch"}
+  ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080, story=H/W>1.5, cx=W/2; fond(ctx,W,H,u); cadre(ctx,W,H,u,{droite:v.semaine});
+    let y=(story?330:215)*u; T(ctx,(v.semaine||"").toUpperCase(),cx,y,{size:24*u,fam:SANS,w:600,ls:.42,fill:C.or,maxW:W-200*u});
+    y+=(story?190:150)*u; T2(ctx,"PLANNING","",cx,y,{size:(story?200:160)*u,maxW:W-200*u});
+    const rows=String(v.lignes||"").split("\n").map(s=>s.split(/\s*[·|-]\s*/)).filter(r=>r[0]&&r[0].trim()).slice(0,7);
+    const bw=W-180*u, bh=Math.min((story?130:100)*u, ((H-(story?430:260)*u)-y-60*u)/Math.max(rows.length,1)-14*u); y+=(story?70:50)*u;
+    rows.forEach(r=>{ const [jour,act,heure]=[r[0],r[1]||"",r[2]||""];
+      ctx.save(); rr(ctx,cx-bw/2,y,bw,bh,20*u); ctx.fillStyle=DA.pilule; ctx.fill(); ctx.lineWidth=1.5*u; ctx.strokeStyle="rgba(201,164,92,.4)"; ctx.stroke(); ctx.restore();
+      const ty=y+bh*.64, fs=Math.min(bh*.42,46*u), tc=DA.pilTexte||C.creme;
+      T(ctx,jour.toUpperCase(),cx-bw/2+34*u,ty,{size:fs,align:"left",fill:C.or,maxW:bw*.3});
+      T(ctx,act.toUpperCase(),cx-bw/2+bw*.36,ty,{size:fs,align:"left",fill:tc,maxW:bw*.42});
+      T(ctx,heure.toUpperCase(),cx+bw/2-34*u,ty,{size:fs,align:"right",fill:tc,maxW:bw*.18});
+      y+=bh+14*u; });
+    if(v.cta) T(ctx,v.cta.toUpperCase(),cx,H-(story?150:115)*u,{size:(story?26:22)*u,fam:SANS,w:600,ls:.34,fill:C.or,maxW:W-200*u});
+  }
+},
 
 /* ======================= TWITCH ======================= */
 {
@@ -903,6 +1078,17 @@ const MODELES = [
   }
 }
 ];
+/* Étoile à 8 branches (l'étoile du logo) : deux carrés croisés, arrondis */
+function cheminEtoile(ctx,x,y,r,rot=0){
+  ctx.beginPath();
+  for(let i=0;i<16;i++){ const a=rot+i*Math.PI/8-Math.PI/2, rr_=i%2? r*.74 : r; const px=x+Math.cos(a)*rr_, py=y+Math.sin(a)*rr_; i? ctx.lineTo(px,py) : ctx.moveTo(px,py); }
+  ctx.closePath();
+}
+function etoile(ctx,x,y,r,o={}){
+  ctx.save(); ctx.shadowColor=o.lueur||"rgba(242,220,138,.45)"; ctx.shadowBlur=r*.6;
+  cheminEtoile(ctx,x,y,r,o.rot||0); ctx.fillStyle=o.fill||degradeOr(ctx,y-r,y+r); ctx.fill(); ctx.restore();
+  if(o.trou!==false){ ctx.save(); ctx.beginPath(); ctx.arc(x,y,r*.3,0,Math.PI*2); ctx.fillStyle=o.trouFill||"#0A0A0F"; ctx.fill(); ctx.restore(); }
+}
 function bloc(ctx,label,val,x,y,u,align,grand){
   T(ctx,label.toUpperCase(),x,y,{size:17*u*(grand?1.2:1),fam:SANS,w:600,ls:.38,fill:C.or,align});
   T(ctx,(val||"").toUpperCase(),x,y+56*u*(grand?1.25:1),{size:48*u*(grand?1.3:1),fill:C.creme,align,maxW:400*u});
@@ -917,7 +1103,7 @@ function rendre(canvas, modele, fmt, valeurs, echelle=1){
     try{ await modele.dessin(ctx,F.w,F.h,valeurs); } finally { appliquerDA("nuit"); }
   });
 }
-function valeursParDefaut(m){ const v={da:m.da||"nuit"}; const tous=m.champs.flatMap(c=>c.duo||[c]); tous.forEach(c=>{ if(c.def!==undefined) v[c.k]=c.def; }); if(m.id==="joueur"){ v.photo=REGLAGES.joueurs[0].photo; v.preset="0"; } return v; }
+function valeursParDefaut(m){ const v={da:m.da||"nuit"}; const tous=m.champs.flatMap(c=>c.duo||[c]); tous.forEach(c=>{ if(c.def!==undefined) v[c.k]=c.def; }); if(m.champs.some(c=>c.type==="joueur")){ v.photo=REGLAGES.joueurs[0].photo; v.preset="0"; } return v; }
 
 /* =====================================================================
    NAVIGATION
@@ -1156,6 +1342,180 @@ async function dessinerQR(canvas, mode){
 }
 
 /* =====================================================================
+   TWITCH : EMOJIS
+   ===================================================================== */
+const EMOJIS=[
+  {id:"gg",nom:"GG",texte:"GG"}, {id:"w",nom:"W",texte:"W"}, {id:"gl",nom:"GL",texte:"GL",violet:true},
+  {id:"clutch",nom:"CLUTCH",texte:"1V5",violet:true}, {id:"hype",nom:"HYPE",visage:"hype"}, {id:"rage",nom:"RAGE",visage:"rage"},
+  {id:"love",nom:"LOVE",coeur:true}, {id:"logo",nom:"MANSUR",logo:true}
+];
+function dessinerEmoji(ctx,s,e){
+  ctx.clearRect(0,0,s,s); const c=s/2, r=s*.47, lw=Math.max(1,s*.045);
+  const or=()=>{ const g=ctx.createLinearGradient(0,0,0,s); g.addColorStop(0,"#F8EBB8"); g.addColorStop(.5,"#E2C47A"); g.addColorStop(1,"#A87F35"); return g; };
+  if(e.logo){ ctx.beginPath(); ctx.arc(c,c,r,0,Math.PI*2); ctx.fillStyle="#1D1930"; ctx.fill(); ctx.lineWidth=lw; ctx.strokeStyle=or(); ctx.stroke(); if(RES.or) ctx.drawImage(RES.or,c-r*.72,c-r*.72,r*1.44,r*1.44); return; }
+  if(e.coeur){
+    const p=new Path2D(); p.moveTo(c,s*.88);
+    p.bezierCurveTo(s*.38,s*.74,s*.05,s*.54,s*.05,s*.34); p.bezierCurveTo(s*.05,s*.16,s*.19,s*.07,s*.32,s*.07); p.bezierCurveTo(s*.42,s*.07,s*.48,s*.13,c,s*.21);
+    p.bezierCurveTo(s*.52,s*.13,s*.58,s*.07,s*.68,s*.07); p.bezierCurveTo(s*.81,s*.07,s*.95,s*.16,s*.95,s*.34); p.bezierCurveTo(s*.95,s*.54,s*.62,s*.74,c,s*.88); p.closePath();
+    ctx.fillStyle=or(); ctx.fill(p); ctx.lineWidth=lw; ctx.lineJoin="round"; ctx.strokeStyle="#0A0A0F"; ctx.stroke(p);
+    cheminEtoile(ctx,c,s*.43,s*.15); ctx.fillStyle="#0A0A0F"; ctx.fill(); return;
+  }
+  const fondE= e.visage==="rage"? (()=>{ const g=ctx.createLinearGradient(0,0,0,s); g.addColorStop(0,"#E2735F"); g.addColorStop(1,"#8E2A22"); return g; })()
+             : e.violet||e.visage==="hype"? (()=>{ const g=ctx.createLinearGradient(0,0,0,s); g.addColorStop(0,"#9B6BDB"); g.addColorStop(1,"#4A2A7A"); return g; })() : or();
+  cheminEtoile(ctx,c,c,r); ctx.fillStyle=fondE; ctx.fill(); ctx.lineWidth=lw; ctx.strokeStyle="#0A0A0F"; ctx.lineJoin="round"; ctx.stroke();
+  const encre= e.violet||e.visage? "#F8EBB8" : "#0A0A0F";
+  if(e.texte){
+    let fs=s*.5; ctx.font=`900 ${fs}px ${TITRE}`; const w=ctx.measureText(e.texte).width, mx=s*.56; if(w>mx){ fs*=mx/w; ctx.font=`900 ${fs}px ${TITRE}`; }
+    ctx.fillStyle=encre; ctx.textAlign="center"; ctx.textBaseline="alphabetic"; ctx.fillText(e.texte,c,c+fs*.36); ctx.textAlign="left"; return;
+  }
+  ctx.strokeStyle=encre; ctx.fillStyle=encre; ctx.lineCap="round"; ctx.lineWidth=Math.max(1.2,s*.06);
+  if(e.visage==="hype"){
+    [[c-s*.12],[c+s*.12]].forEach(([x])=>{ ctx.beginPath(); ctx.arc(x,c-s*.02,s*.06,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); });
+    ctx.beginPath(); ctx.arc(c,c+s*.06,s*.13,0,Math.PI); ctx.closePath(); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.moveTo(c-s*.2,c-s*.13); ctx.lineTo(c-s*.06,c-s*.06); ctx.moveTo(c+s*.2,c-s*.13); ctx.lineTo(c+s*.06,c-s*.06); ctx.stroke();
+    [c-s*.11,c+s*.11].forEach(x=>{ ctx.beginPath(); ctx.arc(x,c+s*.02,s*.04,0,Math.PI*2); ctx.fill(); });
+    ctx.beginPath(); ctx.arc(c,c+s*.22,s*.1,Math.PI*1.15,Math.PI*1.85); ctx.stroke();
+  }
+}
+function emojiBlob(e,s){ const cv=document.createElement("canvas"); cv.width=cv.height=s; dessinerEmoji(cv.getContext("2d"),s,e); return new Promise(r=>cv.toBlob(r,"image/png")); }
+async function zipEmojis(liste,nom){
+  if(!window.JSZip){ toast("Connexion nécessaire"); return; }
+  const zip=new JSZip();
+  for(const e of liste) for(const s of [28,56,112,128]){ const d= s===128? zip.folder("discord") : zip.folder("twitch"); d.file(`mansur_${e.id}_${s}.png`, await emojiBlob(e,s)); }
+  telecharger(await zip.generateAsync({type:"blob"}),nom); toast("Emojis téléchargés");
+}
+function construireEmojis(){
+  $("#emojis").innerHTML=EMOJIS.map((e,i)=>`<div class="emoji carte"><div class="tailles">${[112,56,28].map(s=>`<canvas width="${s*2}" height="${s*2}" style="width:${s}px;height:${s}px" data-e="${i}" data-s="${s}"></canvas>`).join("")}</div>
+    <div class="nom">${e.nom}</div><button class="btn or petit" data-zip-emoji="${i}">Télécharger</button></div>`).join("");
+  $$("#emojis canvas").forEach(cv=>dessinerEmoji(cv.getContext("2d"),cv.width,EMOJIS[+cv.dataset.e]));
+  $("#emojis").addEventListener("click",e=>{ const b=e.target.closest("[data-zip-emoji]"); if(!b) return; const em=EMOJIS[+b.dataset.zipEmoji]; zipEmojis([em],`mansur_emoji-${em.id}.zip`); });
+  $("#tous-emojis").addEventListener("click",()=>zipEmojis(EMOJIS,"mansur_emojis.zip"));
+}
+
+/* =====================================================================
+   TWITCH : BRUITAGES (synthèse, créés pour MANSUR)
+   ===================================================================== */
+function noteS(ac,dest,type,f,t0,len,g,att=.005){
+  const o=ac.createOscillator(), e=ac.createGain(); o.type=type; o.frequency.value=f;
+  e.gain.setValueAtTime(0,t0); e.gain.linearRampToValueAtTime(g,t0+att); e.gain.exponentialRampToValueAtTime(.0001,t0+len);
+  o.connect(e); e.connect(dest); o.start(t0); o.stop(t0+len+.05);
+}
+const SONS=[
+  {id:"etoile",nom:"Étoile",d:"Carillon lumineux : nouveau follow.",dur:1.4,f(ac,m){ [1046.5,1318.5,1568,2093].forEach((f,i)=>{ noteS(ac,m,"triangle",f,i*.08,.9,.35); noteS(ac,m,"sine",f*2,i*.08,.5,.06); }); noteS(ac,m,"sine",4186,.32,.7,.05); }},
+  {id:"victoire",nom:"Victoire",d:"Petite fanfare : abonnement.",dur:1.9,f(ac,m){ const lp=ac.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2400; lp.connect(m);
+     [392,523.25,659.25].forEach(f=>noteS(ac,lp,"sawtooth",f,0,.26,.12,.01)); [523.25,659.25,783.99,1046.5].forEach(f=>noteS(ac,lp,"sawtooth",f,.28,1.5,.11,.02)); noteS(ac,m,"sine",130.8,.28,1.4,.25); }},
+  {id:"gong",nom:"Gong",d:"Grave et solennel : raid.",dur:3.2,f(ac,m){ [[110,1,3],[110*2.76,.45,1.8],[110*5.4,.25,1.1],[110*8.93,.12,.6]].forEach(([f,g,l])=>noteS(ac,m,"sine",f,0,l,g*.5,.004)); }},
+  {id:"swoosh",nom:"Swoosh",d:"Souffle rapide : transition.",dur:.9,f(ac,m){ const n=ac.createBuffer(1,ac.sampleRate*.9,ac.sampleRate), d=n.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+     const s=ac.createBufferSource(); s.buffer=n; const bp=ac.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=1.4; bp.frequency.setValueAtTime(300,0); bp.frequency.exponentialRampToValueAtTime(5000,.6);
+     const g=ac.createGain(); g.gain.setValueAtTime(0,0); g.gain.linearRampToValueAtTime(.9,.28); g.gain.exponentialRampToValueAtTime(.001,.8); s.connect(bp); bp.connect(g); g.connect(m); s.start(0); }},
+  {id:"piece",nom:"Pièce d'or",d:"Bip court : message ou bits.",dur:.6,f(ac,m){ noteS(ac,m,"square",987.8,0,.08,.16); noteS(ac,m,"square",1318.5,.08,.4,.14); }}
+];
+const cacheSon={};
+async function rendreSon(s){
+  if(cacheSon[s.id]) return cacheSon[s.id];
+  const ac=new OfflineAudioContext(1,Math.ceil(44100*s.dur),44100), m=ac.createGain(); m.gain.value=.8; m.connect(ac.destination); s.f(ac,m);
+  return cacheSon[s.id]=await ac.startRendering();
+}
+function enWav(buf){
+  const d=buf.getChannelData(0), n=d.length, ab=new ArrayBuffer(44+n*2), v=new DataView(ab), w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,44100,true); v.setUint32(28,88200,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){ const x=Math.max(-1,Math.min(1,d[i])); v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true); }
+  return new Blob([ab],{type:"audio/wav"});
+}
+let audio=null;
+function construireSons(){
+  const play='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  $("#sons").innerHTML=SONS.map((s,i)=>`<div class="son carte"><div class="ligne"><button class="jouer" data-jouer="${i}" aria-label="Écouter ${s.nom}">${play}</button><div><div class="nom">${s.nom}</div><div class="d">${s.d}</div></div></div><button class="btn ligne petit" data-wav="${i}">Télécharger le WAV</button></div>`).join("");
+  $("#sons").addEventListener("click",async e=>{
+    const j=e.target.closest("[data-jouer]"), w=e.target.closest("[data-wav]");
+    if(j){ const b=await rendreSon(SONS[+j.dataset.jouer]); audio=audio||new AudioContext(); const src=audio.createBufferSource(); src.buffer=b; src.connect(audio.destination); src.start(); }
+    if(w){ const s=SONS[+w.dataset.wav]; telecharger(enWav(await rendreSon(s)),`mansur_son-${s.id}.wav`); toast("Son téléchargé"); }
+  });
+}
+
+/* =====================================================================
+   TWITCH : ANIMATIONS (aperçu en boucle + export WebM)
+   ===================================================================== */
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), easeOut=t=>1-Math.pow(1-t,3), easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeBack=t=>{ const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2); };
+function alea(i){ const x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+function particulesOr(ctx,W,H,t,n,u){
+  for(let i=0;i<n;i++){ const sp=(40+alea(i)*90)*u, x=alea(i+7)*W, y=((alea(i+3)*H - t*sp) % H + H) % H, r=(1.2+alea(i+9)*2.6)*u, a=.35+.5*Math.abs(Math.sin(t*1.5+i));
+    ctx.save(); ctx.globalAlpha=a; ctx.fillStyle="#F2DC8A"; ctx.shadowColor="rgba(242,220,138,.9)"; ctx.shadowBlur=10*u; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+}
+const ANIMS=[
+  {id:"logo",nom:"Logo animé",d:"Étoile qui tourne, logos violets, particules or. 5 s, 1920×1080.",W:1920,H:1080,dur:5,fond:true,
+   draw(ctx,W,H,t,o){
+     const u=H/1080, cx=W/2, cy=H*.44; ctx.clearRect(0,0,W,H);
+     const sortie=clamp((t-4.4)/.6); ctx.save(); ctx.globalAlpha=1-sortie;
+     if(o.fond){ fond(ctx,W,H,u,{filigrane:false}); if(RES.violet){ [[-.1,.35,1.1,.08],[.62,-.15,.75,-.06]].forEach(([fx,fy,fs,sp],i)=>{ const s=W*fs*.6; ctx.save(); ctx.globalAlpha=.55; ctx.drawImage(RES.violet,W*fx+Math.sin(t*.6+i)*30*u,H*fy+Math.cos(t*.5+i)*24*u,s,s); ctx.restore(); }); } }
+     [[H*.42,t*.25,.28],[H*.3,-t*.35,.18]].forEach(([r,rot,a])=>{ ctx.save(); cheminEtoile(ctx,cx,cy,r,rot); ctx.lineWidth=3*u; ctx.strokeStyle=`rgba(201,164,92,${a})`; ctx.stroke(); ctx.restore(); });
+     particulesOr(ctx,W,H,t,46,u);
+     const e=easeBack(clamp(t/1.1)), s=400*u*e, glow=.45+.25*Math.sin(t*2.4);
+     if(RES.or && s>0){ ctx.save(); ctx.shadowColor=`rgba(242,220,138,${glow})`; ctx.shadowBlur=90*u; ctx.drawImage(RES.or,cx-s/2,cy-s/2,s,s); ctx.restore(); }
+     const a1=easeOut(clamp((t-1)/.6)), a2=easeOut(clamp((t-1.6)/.6));
+     ctx.save(); ctx.globalAlpha*=a1; T(ctx,"MANSUR ESPORT",cx,H*.8+(1-a1)*30*u,{size:76*u,fam:LOGO,w:400,ls:.16,fill:C.creme}); ctx.restore();
+     ctx.save(); ctx.globalAlpha*=a2; T(ctx,"PROGRESS · HAVE FUN · WIN",cx,H*.88,{size:24*u,fam:SANS,w:600,ls:.45,fill:C.or}); ctx.restore();
+     ctx.restore();
+   }},
+  {id:"alerte",nom:"Alerte animée",d:"Entrée, reflet doré, sortie. 4 s, 800×300, transparente.",W:800,H:300,dur:4,fond:false,sansFond:true,
+   draw(ctx,W,H,t,o){
+     const u=H/300; ctx.clearRect(0,0,W,H);
+     const ent=easeOut(clamp(t/.55)), sor=easeInOut(clamp((t-3.4)/.55)), dx=(1-ent)*-W*1.1+sor*W*1.1;
+     const x=20*u+dx, y=40*u, w=W-40*u, h=220*u;
+     ctx.save(); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=30*u; rr(ctx,x,y,w,h,28*u); const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,"#1D1930"); g.addColorStop(1,"#09080D"); ctx.fillStyle=g; ctx.fill(); ctx.restore();
+     ctx.save(); rr(ctx,x,y,w,h,28*u); ctx.clip();
+     const sh=clamp((t-.9)/.7); if(sh>0&&sh<1){ const sx=x-200*u+sh*(w+400*u); const gs=ctx.createLinearGradient(sx-120*u,0,sx+120*u,0); gs.addColorStop(0,"rgba(242,220,138,0)"); gs.addColorStop(.5,"rgba(242,220,138,.35)"); gs.addColorStop(1,"rgba(242,220,138,0)"); ctx.fillStyle=gs; ctx.fillRect(x,y,w,h); }
+     ctx.restore();
+     ctx.save(); rr(ctx,x,y,w,h,28*u); ctx.lineWidth=4*u; ctx.strokeStyle=degradeOr(ctx,y,y+h); ctx.stroke(); ctx.restore();
+     etoile(ctx,x+110*u,y+h/2,62*u,{rot:t*1.2});
+     const p=easeBack(clamp((t-.35)/.5));
+     ctx.save(); ctx.globalAlpha=clamp(p); T(ctx,(o.type||"NOUVEAU FOLLOW").toUpperCase(),x+210*u,y+82*u,{size:26*u,fam:SANS,w:700,ls:.34,fill:C0.or,align:"left",maxW:w-240*u}); ctx.restore();
+     ctx.save(); ctx.globalAlpha=clamp(p); T(ctx,(o.nom||"{name}").toUpperCase(),x+208*u,y+172*u,{size:84*u*(.8+.2*p),fill:C0.creme,align:"left",maxW:w-240*u}); ctx.restore();
+   }},
+  {id:"transition",nom:"Transition",d:"Volet violet et logo, pour changer de scène. 1,6 s, 1920×1080, transparente.",W:1920,H:1080,dur:1.6,fond:false,sansFond:true,
+   draw(ctx,W,H,t){
+     const u=H/1080; ctx.clearRect(0,0,W,H);
+     const pin=easeInOut(clamp(t/.55)), pout=easeInOut(clamp((t-.95)/.55)), off=W*.35;
+     const x0=-W-off+(W+off)*pin + (W+off)*pout;
+     ctx.save(); ctx.beginPath(); ctx.moveTo(x0,0); ctx.lineTo(x0+W+off,0); ctx.lineTo(x0+W,H); ctx.lineTo(x0-off,H); ctx.closePath(); ctx.clip();
+     const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,"#2A1B4A"); g.addColorStop(.5,"#1D1930"); g.addColorStop(1,"#09080D"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+     ctx.globalAlpha=.9; ctx.fillStyle=ctx.createPattern(tuileMotif(u),"repeat"); ctx.fillRect(0,0,W,H); ctx.restore();
+     ctx.save(); ctx.lineWidth=8*u; ctx.strokeStyle=degradeOr(ctx,0,H); ctx.beginPath(); ctx.moveTo(x0+W+off,0); ctx.lineTo(x0+W,H); ctx.moveTo(x0,0); ctx.lineTo(x0-off,H); ctx.stroke(); ctx.restore();
+     const lp=clamp((t-.4)/.35), lo=clamp((t-.95)/.25), s=360*u*easeBack(lp)*(1-lo);
+     if(RES.or && s>1){ ctx.save(); ctx.shadowColor="rgba(242,220,138,.6)"; ctx.shadowBlur=80*u; ctx.drawImage(RES.or,W/2-s/2,H/2-s/2,s,s); ctx.restore(); }
+   }}
+];
+const OPT_ANIM={logo:{fond:true}, alerte:{type:"Nouveau follow",nom:"{name}"}, transition:{}};
+function construireAnims(){
+  $("#anims").innerHTML=ANIMS.map((a,i)=>`<div class="anim carte"><div class="ecran${a.sansFond?" damier":""}"><canvas width="${a.W/4}" height="${a.H/4}" data-anim="${i}"${a.sansFond?' class="transparent"':""}></canvas></div>
+    <div class="nom">${a.nom}</div><div class="d">${a.d}</div>
+    <div class="opts">${a.id==="logo"?`<label><input type="checkbox" data-fond checked>Fond violet</label>`:a.id==="alerte"?`<span style="opacity:.7">Texte : « {name} »</span>`:"<span></span>"}
+      <button class="btn or petit" data-webm="${i}">Exporter en WebM</button></div></div>`).join("");
+  $("#anims").addEventListener("change",e=>{ if(e.target.matches("[data-fond]")) OPT_ANIM.logo.fond=e.target.checked; });
+  $("#anims").addEventListener("click",async e=>{ const b=e.target.closest("[data-webm]"); if(!b) return; const a=ANIMS[+b.dataset.webm]; b.disabled=true; const t0=b.textContent; b.textContent="Enregistrement…";
+    try{ const blob=await enregistrerAnim(a); telecharger(blob,`mansur_anim-${a.id}${a.id==="logo"&&!OPT_ANIM.logo.fond?"-transparent":""}.webm`); toast("Animation exportée"); }catch(err){ toast("Export impossible sur ce navigateur"); }
+    b.disabled=false; b.textContent=t0; });
+  let t0=performance.now();
+  const boucle=now=>{ if($("#v-twitch").classList.contains("active") && !document.hidden){ $$("#anims canvas").forEach(cv=>{ const a=ANIMS[+cv.dataset.anim], ctx=cv.getContext("2d"), t=((now-t0)/1000)%(a.dur+.6);
+      ctx.setTransform(cv.width/a.W,0,0,cv.width/a.W,0,0); a.draw(ctx,a.W,a.H,Math.min(t,a.dur),OPT_ANIM[a.id]); }); } requestAnimationFrame(boucle); };
+  requestAnimationFrame(boucle);
+}
+function enregistrerAnim(a){
+  return new Promise((ok,ko)=>{
+    if(!window.MediaRecorder) return ko(new Error("MediaRecorder"));
+    const cv=document.createElement("canvas"); cv.width=a.W; cv.height=a.H; const ctx=cv.getContext("2d");
+    const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m)); if(!mime) return ko(new Error("webm"));
+    const flux=cv.captureStream(30), rec=new MediaRecorder(flux,{mimeType:mime,videoBitsPerSecond:12e6}), morceaux=[];
+    rec.ondataavailable=e=>e.data.size&&morceaux.push(e.data); rec.onstop=()=>ok(new Blob(morceaux,{type:"video/webm"}));
+    a.draw(ctx,a.W,a.H,0,OPT_ANIM[a.id]); rec.start(); const debut=performance.now();
+    const pas=now=>{ const t=(now-debut)/1000; a.draw(ctx,a.W,a.H,Math.min(t,a.dur),OPT_ANIM[a.id]); if(t<a.dur+.1) requestAnimationFrame(pas); else rec.stop(); };
+    requestAnimationFrame(pas);
+  });
+}
+
+/* =====================================================================
    DEMANDE
    ===================================================================== */
 function construireDemande(){
@@ -1179,6 +1539,7 @@ function particules(){
     document.fonts.load(`800 60px ${TITRE}`), document.fonts.load(`900 60px ${TITRE}`), document.fonts.load(`60px ${LOGO}`),
     document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`600 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]), new Promise(r=>setTimeout(r,4000))]); }catch(e){}
   await chargerRessources();
+  construireEmojis(); construireSons(); construireAnims();
   const h=location.hash.slice(1); aller(h && h!=="editeur"? h : "creer", true);
   $("#chargement").classList.add("fini");
   await construireGalerie();
