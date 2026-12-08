@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAJM Lab · OBS</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Michroma&family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Fond transparent : à utiliser comme « Source navigateur » dans OBS */
+  html,body{margin:0;padding:0;background:transparent;overflow:hidden;width:100%;height:100%}
+  canvas{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+  #aide{display:none;font:15px system-ui,sans-serif;color:#F3EBD9;background:#0A0A0F;padding:24px;max-width:640px;line-height:1.5}
+  #aide b{color:#C9A45C}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="aide"></div>
+<script src="moteur.js"></script>
+<script>
+"use strict";
+/* Paramètres d'adresse :
+   ?a=stinger | ecran | alerte | moment | bandeau | webcam | score
+   + les réglages de l'animation (ex. &etat=pause&min=5, &type=raid&nom=Sami&m=faucon, &texte=Un|Deux)
+   &son=0 coupe le son · &repeter=20 rejoue toutes les 20 s (alertes, moments) */
+(async()=>{
+  const q=Object.fromEntries(new URLSearchParams(location.search));
+  const a=ANIMS_OBS.find(x=>x.id===q.a);
+  const cv=document.getElementById("c"), ctx=cv.getContext("2d");
+  if(!a){ cv.style.display="none"; const d=document.getElementById("aide"); d.style.display="block";
+    d.innerHTML="<b>NAJM Lab · OBS</b><br>Ajoute <b>?a=</b> suivi d'une animation : "+ANIMS_OBS.map(x=>`<b>${x.id}</b>`).join(", ")+".<br>Les liens prêts à copier sont dans NAJM Lab, onglet Twitch."; return; }
+  const p={...paramsDefaut(a),...q};
+  cv.width=a.W; cv.height=a.H;
+  try{ await Promise.race([Promise.all([document.fonts.load(`800 60px ${TITRE}`),document.fonts.load(`60px ${LOGO}`),document.fonts.load(`700 40px ${SANS}`)]),new Promise(r=>setTimeout(r,3000))]); }catch(e){}
+  await chargerRessources();
+  // Son de la banque de synthèse
+  let ac=null;
+  async function jouerSon(){ if(!a.son||q.son==="0") return; try{ const b=await rendreSon(SONS.find(s=>s.id===a.son(p))); ac=ac||new AudioContext(); if(ac.state==="suspended") await ac.resume(); const s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(); }catch(e){} }
+  // Score : clic gauche = +1 équipe 1, clic droit de l'image = +1 équipe 2 (Maj + clic = -1). Utiliser « Interagir » dans OBS.
+  if(a.id==="score") addEventListener("pointerdown",e=>{ const k=e.clientX<innerWidth/2?"sa":"sb"; p[k]=Math.max(0,(parseInt(p[k])||0)+(e.shiftKey?-1:1)); });
+  let debut=performance.now(); const repeter=parseFloat(q.repeter)||0, depart=performance.now();
+  jouerSon();
+  const boucle=now=>{
+    let t=(now-debut)/1000;
+    if(a.boucle) t=t%a.dur;
+    else if(repeter && t>repeter){ debut=now; t=0; jouerSon(); }
+    p._ecoule=(now-depart)/1000;
+    if(!a.boucle && t>a.dur) ctx.clearRect(0,0,cv.width,cv.height); else a.draw(ctx,a.W,a.H,t,p);
+    requestAnimationFrame(boucle);
+  };
+  requestAnimationFrame(boucle);
+})();
+</script>
+</body>
+</html>
