@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NAJM Lab · BETA</title>
+<title>NAJM Lab · BETA v2.5</title>
 <meta name="description" content="NAJM Lab, l'outil graphique du staff MANSUR : visuels, Twitch, kit de marque et QR codes aux couleurs du club.">
 <meta name="theme-color" content="#0A0A0F">
 <link rel="manifest" href="manifest.webmanifest">
@@ -316,6 +316,66 @@ body:not(.edition) .barre-mobile{display:none!important}
 .regles b{display:block;margin-bottom:2px}
 .regles span.t{font-size:14px;opacity:.78}
 
+
+/* ---------- v2.5 : accueil, sommaire, version, réseaux ---------- */
+.taches{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tache{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px 20px 18px;border-radius:22px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.tache:hover{transform:translateY(-3px);border-color:var(--trait-fort);box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.tache .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(201,164,92,.12);color:var(--or-clair);margin-bottom:6px}
+.tache .ic svg{width:24px;height:24px}
+.tache .tt{font-family:var(--titre);font-weight:800;text-transform:uppercase;font-size:25px;line-height:1}
+.tache .td{font-size:14px;opacity:.72}
+.tache .fl{position:absolute;right:18px;top:18px;color:var(--or);font-size:22px;transition:transform .2s}
+.tache:hover .fl{transform:translateX(4px)}
+.tache .neuf{position:absolute;right:46px;top:20px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;border-radius:999px;color:var(--noir);background:var(--or-degrade)}
+.accueil-nv{margin-top:22px;padding:14px 18px;border-radius:16px;font-size:14px;line-height:1.5}
+.accueil-nv b{color:var(--or-clair)}
+.lien-nv,.version-pied{color:var(--or-clair);text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.version-pied{opacity:.7;font-size:12px;letter-spacing:.08em;margin-top:6px}
+.beta{cursor:pointer}
+.nouveautes{margin:auto;max-width:560px;width:calc(100% - 32px);max-height:85vh;overflow:auto;padding:22px;color:var(--creme);background:#141120;border:1px solid var(--trait-fort)}
+.nouveautes::backdrop{background:rgba(5,4,8,.7);backdrop-filter:blur(4px)}
+.nv-tete{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:8px}
+.nv-bloc{padding:12px 0;border-top:1px solid var(--trait)}
+.nv-bloc span{opacity:.6;font-size:13px}
+.nv-bloc ul{margin:8px 0 0 18px;font-size:15px}
+.nv-bloc li{margin:4px 0}
+.nv-bloc.ancien{opacity:.65;font-size:14px}
+.sommaire{position:sticky;top:72px;z-index:10;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 0 12px;margin:-8px 0 18px;
+  background:linear-gradient(180deg,rgba(9,8,13,.95) 70%,rgba(9,8,13,0))}
+.sommaire::-webkit-scrollbar{display:none}
+.sommaire a{flex-shrink:0;padding:8px 14px;border-radius:999px;border:1px solid var(--trait);font-size:14px;font-weight:600;text-decoration:none;background:rgba(9,8,13,.6);white-space:nowrap}
+.sommaire a:hover{border-color:var(--or);color:var(--or-clair)}
+.section-kit{scroll-margin-top:140px}
+.recherche{display:flex;align-items:center;gap:10px;max-width:520px;margin:-6px 0 22px;padding:0 16px;min-height:50px;border-radius:999px;border:1.5px solid rgba(201,164,92,.25);background:rgba(9,8,13,.7)}
+.recherche input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px}
+.recherche svg{width:20px;height:20px;opacity:.6}
+.reseaux{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start}
+.rs-carte{padding:14px;border-radius:20px;display:flex;flex-direction:column;gap:10px}
+.rs-tete{display:flex;align-items:center;gap:12px}
+.rs-tete b{display:block;font-size:18px}
+.rs-tete span{font-size:13px;opacity:.65}
+.rs-av{width:64px!important;height:64px!important;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px rgba(201,164,92,.35)}
+.rs-ban{width:100%;height:auto;border-radius:10px;display:block}
+.rs-unes{display:flex;gap:6px}.rs-unes canvas{flex:1;min-width:0;width:100%;height:auto;border-radius:8px}
+.rs-ligne{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin-top:-4px}
+.rs-ligne .t{opacity:.75}.rs-ligne .btn{min-height:34px;padding:0 12px;font-size:13px}
+.rs-note{font-size:13px;opacity:.7;margin:0}
+.rs-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.rs-actions .btn{flex:1 1 auto;min-height:38px;padding:0 12px;font-size:13px}
+.res-gen{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;padding:18px;align-items:start}
+.res-gen-apercu{position:sticky;top:140px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.res-gen-apercu canvas{max-width:100%;height:auto;border-radius:12px;display:block}
+.res-gen-apercu canvas.rond{border-radius:50%;box-shadow:0 0 0 3px rgba(201,164,92,.35)}
+.rs-dim{font-size:13px;opacity:.7;text-align:center}
+.rs-styles{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+.mini-lbl{display:block;font-size:12px;opacity:.65;margin-bottom:6px}
+#rs-textes input{margin-bottom:8px}
+.res-gen .bascule{margin:6px 0 10px}
+.res-gen [hidden]{display:none!important}
+.res-gen .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:520px){.logos{grid-template-columns:1fr 1fr;gap:10px}.logo-carte .dl{flex-direction:column}.dock button{flex-basis:58px;font-size:11px}}
+@media (max-width:820px){.res-gen{grid-template-columns:1fr}.res-gen-apercu{position:static}.sommaire{top:0}.reseaux{grid-template-columns:1fr}}
+
 /* ---------- QR ---------- */
 .qr-grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:28px;align-items:start}
 .qr-scene{display:flex;align-items:center;justify-content:center;padding:22px;border-radius:20px;background:rgba(10,10,15,.55);border:1px solid var(--trait)}
@@ -371,7 +431,7 @@ body:not(.edition) .barre-mobile{display:none!important}
 
 <div class="app">
   <header class="haut">
-    <a class="marque" href="#creer" data-aller="creer">
+    <a class="marque" href="#accueil" data-aller="accueil">
       <img src="assets/logos/logo-mansur_or.svg" alt="">
       <div><div class="n1">MANSUR</div><div class="n2">NAJM Lab<span class="beta">BETA</span></div></div>
     </a>
@@ -379,13 +439,26 @@ body:not(.edition) .barre-mobile{display:none!important}
   </header>
 
   <main>
+    <!-- ACCUEIL -->
+    <section class="vue" id="v-accueil">
+      <div class="tete">
+        <div class="sur">NAJM Lab · l'outil du staff</div>
+        <h1>Que veux-tu <span class="or">faire</span> ?</h1>
+        <p class="intro">Choisis ton besoin : NAJM Lab t'emmène au bon outil. Tout est déjà aux couleurs de MANSUR.</p>
+      </div>
+      <div class="taches" id="taches"></div>
+      <div class="accueil-nv carte" id="accueil-nv"></div>
+    </section>
+
     <!-- CRÉER -->
     <section class="vue" id="v-creer">
       <div class="tete">
         <div class="sur">Studio du staff</div>
         <h1>Crée un visuel <span class="or">MANSUR</span></h1>
-        <p class="intro">Choisis un modèle, remplis les infos, télécharge. Les couleurs, les polices et le logo sont déjà réglés.</p>
+        <p class="intro">1. Choisis un modèle. 2. Remplis les infos. 3. Télécharge. Les couleurs, les polices et le logo sont déjà réglés.</p>
       </div>
+      <label class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="recherche-modele" placeholder="Chercher un modèle : résultat, MVP, planning…" aria-label="Chercher un modèle"></label>
+      <p id="recherche-vide" hidden style="opacity:.7;margin-bottom:16px">Aucun modèle ne correspond. Essaie un autre mot, ou fais une demande sur-mesure.</p>
       <div class="modeles" id="modeles"></div>
     </section>
 
@@ -536,11 +609,20 @@ body:not(.edition) .barre-mobile{display:none!important}
       <div class="tete">
         <div class="sur">Identité</div>
         <h1>Kit de <span class="or">marque</span></h1>
-        <p class="intro">Les logos officiels, les couleurs et les polices. Un clic pour télécharger ou copier.</p>
+        <p class="intro">Les logos officiels, le kit réseaux sociaux, les couleurs et les polices. Un clic pour télécharger ou copier.</p>
       </div>
       <div class="section-kit">
         <div class="ligne-titre"><h2>Logos</h2><button class="btn ligne petit" id="tout-kit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Tout le kit (.zip)</button></div>
         <div class="logos" id="logos"></div>
+      </div>
+      <div class="section-kit" id="kit-reseaux">
+        <div class="ligne-titre"><h2>Réseaux sociaux</h2><button class="btn or petit" id="reseaux-tout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Tout le kit réseaux (.zip)</button></div>
+        <p style="opacity:.72;font-size:14px;margin:-6px 0 14px;max-width:780px">Photo de profil et bannières de chaque réseau, aux dimensions exactes. Les hachures rouges montrent ce que la plateforme cache (photo de profil, bords coupés sur téléphone) : rien d'important n'y est placé.</p>
+        <div class="reseaux" id="reseaux"></div>
+      </div>
+      <div class="section-kit" id="kit-generateur-reseaux">
+        <div class="ligne-titre"><h2>Générateur réseaux</h2><span style="opacity:.6;font-size:14px">Logo et bannières sur-mesure, réseau par réseau.</span></div>
+        <div class="res-gen carte" id="res-gen"></div>
       </div>
       <div class="section-kit">
         <div class="ligne-titre"><h2>Logo DA VCT</h2><button class="btn ligne petit" id="vct-planche">Planche 4×3 (.png)</button></div>
@@ -631,8 +713,8 @@ body:not(.edition) .barre-mobile{display:none!important}
 
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.qrPret&&qrPret()"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="moteur.js?v=9"></script>
-<script src="creature.js?v=9"></script>
+<script src="moteur.js?v=10"></script>
+<script src="creature.js?v=10"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1611,24 +1693,27 @@ function valeursParDefaut(m){ const v={da:m.da||"noir"}; const tous=m.champs.fla
 /* =====================================================================
    NAVIGATION
    ===================================================================== */
-const SECTIONS=[{id:"creer",nom:"Créer"},{id:"twitch",nom:"Twitch"},{id:"mascotte",nom:"Mascotte"},{id:"evenements",nom:"Événements"},{id:"kit",nom:"Kit"},{id:"qr",nom:"QR code"},{id:"demande",nom:"Demande"}];
+ICONES.accueil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
+ICONES.reseaux='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg>';
+const SECTIONS=[{id:"accueil",nom:"Accueil"},{id:"creer",nom:"Visuels"},{id:"twitch",nom:"Twitch"},{id:"mascotte",nom:"Mascotte"},{id:"evenements",nom:"Événements"},{id:"kit",nom:"Marque"},{id:"qr",nom:"QR code"},{id:"demande",nom:"Demander"}];
 function construireNav(){
   const html=SECTIONS.map(s=>`<button data-aller="${s.id}">${ICONES[s.id]}<span>${s.nom}</span></button>`).join("");
   $("#onglets").innerHTML=html; $("#dock").innerHTML=html;
   document.addEventListener("click",e=>{ const b=e.target.closest("[data-aller]"); if(!b) return; e.preventDefault(); aller(b.dataset.aller); });
 }
 function aller(id, sansHistorique){
-  const vue = id==="editeur"? "editeur" : (SECTIONS.find(s=>s.id===id)? id : "creer");
+  const vue = id==="editeur"? "editeur" : (SECTIONS.find(s=>s.id===id)? id : "accueil");
   $$(".vue").forEach(v=>v.classList.toggle("active", v.id==="v-"+vue));
   const onglet = vue==="editeur"? ((ED.modele&&ED.modele.cat)||"creer") : vue;
   $$("[data-aller]").forEach(b=>{ if(b.closest(".onglets,.dock")) b.setAttribute("aria-current", b.dataset.aller===onglet); });
   document.body.classList.toggle("edition", vue==="editeur");
+  const actif=$("#dock [aria-current=\"true\"]"); if(actif&&actif.scrollIntoView) try{ actif.scrollIntoView({inline:"center",block:"nearest"}); }catch(e){}
   if(!sansHistorique && location.hash!=="#"+vue) history.pushState(null,"","#"+vue);
   window.scrollTo({top:0,behavior:"instant"});
   if(vue==="qr") dessinerQR();
   if(typeof construireOnglet==="function") construireOnglet(vue==="editeur"? "" : vue);
 }
-window.addEventListener("popstate",()=>{ const h=location.hash.slice(1); aller(h==="editeur" && !ED.modele? "creer" : h||"creer", true); });
+window.addEventListener("popstate",()=>{ const h=location.hash.slice(1); aller(h==="editeur" && !ED.modele? "creer" : h||"accueil", true); });
 
 /* =====================================================================
    CRÉER : galerie + éditeur
@@ -1931,6 +2016,250 @@ function construireVct(){
   $("#vct-planche").addEventListener("click",async()=>{ const t=512, cv=document.createElement("canvas"); cv.width=4*t; cv.height=3*t; const ctx=cv.getContext("2d"); ctx.fillStyle="#0A0A0F"; ctx.fillRect(0,0,cv.width,cv.height);
     VCT.forEach((v,i)=>{ const c=document.createElement("canvas"); c.width=c.height=t; dessinerTuile(c.getContext("2d"),t,PAL_VCT[v.fond][1]? v : {...v,fond:"nuit"}); ctx.drawImage(c,(i%4)*t,(i/4|0)*t); });
     telecharger(await new Promise(r=>cv.toBlob(r,"image/png")),"mansur_logo-da-vct_planche-4x3.png"); toast("Planche téléchargée"); });
+}
+
+
+/* =====================================================================
+   VERSION + NOUVEAUTÉS
+   ===================================================================== */
+const VERSION={num:"2.5", date:"09/12/2026"};
+const NOUVEAUTES=[
+  {v:"2.5", date:"09/12/2026", l:[
+    "Accueil « Que veux-tu faire ? » : chaque besoin mène au bon outil en un clic.",
+    "Kit de marque : photo de profil et bannières aux bonnes dimensions pour X, Twitch, Instagram, TikTok, Discord, YouTube, Facebook, LinkedIn et Bluesky.",
+    "Générateur réseaux : choisis le réseau, le fond, le logo et les textes, avec les zones masquées par la plateforme affichées.",
+    "Couvertures « À la une » Instagram et écran hors ligne Twitch.",
+    "Sommaire en haut des pages longues et recherche dans les modèles.",
+    "Numéro de version visible : touche le badge pour voir les nouveautés."]},
+  {v:"2.4", date:"08/12/2026", l:["Atelier mascotte : crée ta mascotte de A à Z.","Démarrage fiable : la page ne reste plus bloquée au chargement."]},
+  {v:"2.3", date:"08/12/2026", l:["Studio Twitch, animations OBS, générateurs d'emoji et de mascotte, QR PayPal."]},
+  {v:"2.0", date:"08/12/2026", l:["NAJM Lab V2 : sons, Twitch complet, événements, logo DA VCT."]}
+];
+function construireVersion(){
+  $$(".beta").forEach(b=>{ b.textContent="BETA · v"+VERSION.num; b.title="Voir les nouveautés"; b.setAttribute("role","button"); b.tabIndex=0;
+    b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); ouvrirNouveautes(); }); });
+  const p=$(".pied"); if(p) p.innerHTML=`Progress · Have fun · Win<br><button class="version-pied" type="button">NAJM Lab BETA v${VERSION.num} · mise à jour du ${VERSION.date}</button>`;
+  const vp=$(".version-pied"); if(vp) vp.addEventListener("click",ouvrirNouveautes);
+}
+function ouvrirNouveautes(){
+  let d=$("#nouveautes"); if(!d){ d=document.createElement("dialog"); d.id="nouveautes"; d.className="carte nouveautes"; document.body.appendChild(d);
+    d.addEventListener("click",e=>{ if(e.target===d||e.target.closest("[data-fermer]")) d.close(); }); }
+  d.innerHTML=`<div class="nv-tete"><div><div class="sur">Nouveautés</div><h2>NAJM Lab <span class="or">v${VERSION.num}</span></h2></div><button class="btn ligne petit" data-fermer>Fermer</button></div>`
+    +NOUVEAUTES.map((n,i)=>`<div class="nv-bloc${i?" ancien":""}"><b>v${n.v}</b> <span>${n.date}</span><ul>${n.l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
+  d.showModal? d.showModal() : d.setAttribute("open","");
+}
+
+/* =====================================================================
+   ACCUEIL : « Que veux-tu faire ? »
+   ===================================================================== */
+const TACHES=[
+  {aller:"creer", ic:"creer", t:"Un post ou une story", d:"Match day, résultat, MVP, planning, recrutement… en 3 étapes."},
+  {aller:"kit", ancre:"kit-reseaux", ic:"reseaux", t:"Logo et bannières réseaux", d:"Photo de profil et bannière pour X, Twitch, Insta, TikTok, Discord…", neuf:true},
+  {aller:"twitch", ic:"twitch", t:"Préparer un live Twitch", d:"Écrans, overlay, alertes, animations OBS, emojis et badges."},
+  {aller:"mascotte", ic:"mascotte", t:"Créer une mascotte", d:"Pars de zéro ou d'un modèle, exporte en PNG, SVG, emojis."},
+  {aller:"evenements", ic:"evenements", t:"Organiser un événement", d:"Affiches, badges, signalétique et tableau de suivi KPI."},
+  {aller:"kit", ic:"kit", t:"Logos et couleurs officiels", d:"Télécharger le logo, copier une couleur, voir les règles."},
+  {aller:"qr", ic:"qr", t:"Un QR code", d:"Discord, Insta, TikTok, dons… prêt à imprimer."},
+  {aller:"demande", ic:"demande", t:"Un visuel sur-mesure", d:"Ce n'est pas dans les modèles ? Le studio s'en charge."}
+];
+function construireAccueil(){
+  $("#taches").innerHTML=TACHES.map((t,i)=>`<button class="tache carte" data-tache="${i}">${t.neuf?'<span class="neuf">Nouveau</span>':""}<span class="ic">${ICONES[t.ic]||ICONES.kit}</span><span class="tt">${t.t}</span><span class="td">${t.d}</span><span class="fl">→</span></button>`).join("");
+  $("#taches").addEventListener("click",e=>{ const b=e.target.closest("[data-tache]"); if(!b) return; const t=TACHES[+b.dataset.tache]; aller(t.aller);
+    if(t.ancre) setTimeout(()=>{ const el=document.getElementById(t.ancre); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },120); });
+  $("#accueil-nv").innerHTML=`<b>Nouveau dans la v${VERSION.num}</b> · ${NOUVEAUTES[0].l.slice(0,2).map(x=>x.split(" : ")[0].replace(/\.$/,"")).join(" · ")} <button class="lien-nv" type="button">Tout voir</button>`;
+  $("#accueil-nv .lien-nv").addEventListener("click",ouvrirNouveautes);
+}
+
+/* =====================================================================
+   SOMMAIRE (pages longues) + RECHERCHE DE MODÈLES
+   ===================================================================== */
+function construireSommaires(){
+  $$(".vue").forEach(v=>{
+    const secs=[...v.querySelectorAll(":scope > .section-kit")].filter(s=>s.querySelector(".ligne-titre h2")); if(secs.length<3) return;
+    const nav=document.createElement("nav"); nav.className="sommaire"; nav.setAttribute("aria-label","Sommaire");
+    nav.innerHTML=secs.map((s,i)=>{ if(!s.id) s.id=v.id+"-s"+i; return `<a href="#${s.id}" data-ancre="${s.id}">${s.querySelector(".ligne-titre h2").textContent}</a>`; }).join("");
+    nav.addEventListener("click",e=>{ const a=e.target.closest("[data-ancre]"); if(!a) return; e.preventDefault(); document.getElementById(a.dataset.ancre).scrollIntoView({behavior:"smooth",block:"start"}); });
+    v.querySelector(".tete").after(nav);
+  });
+}
+function construireRecherche(){
+  const f=$("#recherche-modele"); if(!f) return;
+  f.addEventListener("input",()=>{ const q=f.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); let n=0;
+    $$("#modeles .modele").forEach(b=>{ const ok=!q||b.textContent.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q); b.hidden=!ok; if(ok) n++; });
+    $$("#modeles .groupe-titre").forEach(h=>{ let x=h.nextElementSibling, vis=false; while(x&&!x.classList.contains("groupe-titre")){ if(!x.hidden) vis=true; x=x.nextElementSibling; } h.hidden=!vis; });
+    $("#recherche-vide").hidden=n>0; });
+}
+
+/* =====================================================================
+   KIT : RÉSEAUX SOCIAUX (photo de profil + bannières) et générateur
+   Zones « sur » : partie toujours visible. Zones « cache » : masquées par la plateforme.
+   ===================================================================== */
+const RS=[
+  {id:"x",nom:"X (Twitter)",av:400,items:[{id:"banniere",nom:"Bannière",w:1500,h:500,sur:{x:420,y:70,w:1020,h:340},cache:[{cx:205,cy:500,r:180}],note:"Photo de profil en bas à gauche"}]},
+  {id:"twitch",nom:"Twitch",av:256,items:[{id:"banniere",nom:"Bannière de chaîne",w:1200,h:480,sur:{x:90,y:60,w:1020,h:360}},{id:"hors-ligne",nom:"Écran hors ligne",w:1920,h:1080,sur:{x:200,y:150,w:1520,h:780},bandeau:"Hors ligne · on revient vite"}]},
+  {id:"instagram",nom:"Instagram",av:1080,avNote:"recadrée en rond",items:[{id:"une",nom:"Couvertures « À la une »",w:1080,h:1920,une:true,mots:["MATCHS","ÉQUIPE","LIVES","EVENTS","COULISSES"]}]},
+  {id:"tiktok",nom:"TikTok",av:1080,avNote:"recadrée en rond",items:[],note:"TikTok n'a pas de bannière : seule la photo de profil compte."},
+  {id:"discord",nom:"Discord",av:512,avNom:"Icône du serveur",items:[{id:"banniere-serveur",nom:"Bannière du serveur",w:960,h:540,sur:{x:60,y:50,w:840,h:440}},{id:"banniere-profil",nom:"Bannière de profil",w:680,h:240,sur:{x:230,y:24,w:420,h:170},cache:[{cx:112,cy:240,r:96}]}]},
+  {id:"youtube",nom:"YouTube",av:800,items:[{id:"banniere",nom:"Bannière de chaîne",w:2560,h:1440,sur:{x:507,y:508,w:1546,h:423},hors:true,note:"Seul le centre est visible sur téléphone"}]},
+  {id:"facebook",nom:"Facebook",av:720,items:[{id:"couverture",nom:"Photo de couverture",w:1640,h:624,sur:{x:420,y:80,w:1100,h:440},cache:[{cx:210,cy:624,r:190}]}]},
+  {id:"linkedin",nom:"LinkedIn",av:400,items:[{id:"couverture",nom:"Couverture de page",w:1128,h:191,sur:{x:250,y:18,w:850,h:155},cache:[{cx:110,cy:191,r:95}]}]},
+  {id:"bluesky",nom:"Bluesky",av:1000,items:[{id:"banniere",nom:"Bannière",w:1500,h:500,sur:{x:420,y:70,w:1020,h:340},cache:[{cx:205,cy:500,r:180}]}]}
+];
+const RS_FONDS={nuit:"Nuit étoilée",violet:"Violet",noir:"Noir uni",or:"Or"};
+const RS_LOGOS={or:{n:"Or",corps:"or",etoile:"or"},bicolore:{n:"Crème et or",corps:"creme",etoile:"or"},blanc:{n:"Blanc",corps:"blanc",etoile:"blanc"},noir:{n:"Noir",corps:"noir",etoile:"noir"}};
+const RS_DEF={fond:"nuit",logo:"or",anneau:true,cadre:true,slogan:"Le nom est une promesse.",sous:"Esport · Valorant · Premier",pseudo:"@mansuresport",mot:"MATCHS",bandeau:"Hors ligne · on revient vite"};
+/* La DA du Studio est globale : on dessine toujours le kit en DA noire puis on la remet */
+function avecDaNoire(fn){ const d=DA, c={...C}; try{ appliquerDA("noir"); return fn(); } finally{ DA=d; Object.assign(C,c); } }
+function fondRS(ctx,W,H,o){
+  const u=Math.max(.35,Math.min(W,H)/1080);
+  if(o.fond==="nuit"){ fond(ctx,W,H,u,{filigrane:W/H>1.2}); return; }
+  if(o.fond==="or"){ ctx.fillStyle=couleurCanvas(ctx,"or",Math.max(W,H)); ctx.fillRect(0,0,W,H); return; }
+  ctx.fillStyle= o.fond==="violet"? "#1D1930" : "#0A0A0F"; ctx.fillRect(0,0,W,H);
+  if(o.fond==="violet" && RES.motif){ ctx.save(); ctx.globalAlpha=.45; ctx.fillStyle=ctx.createPattern(tuileMotif(u),"repeat"); ctx.fillRect(0,0,W,H); ctx.restore(); }
+  const g=ctx.createRadialGradient(W/2,H*.45,0,W/2,H*.45,Math.max(W,H)*.6); g.addColorStop(0,"rgba(201,164,92,.13)"); g.addColorStop(1,"rgba(201,164,92,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function logoRS(ctx,x,y,L,o){
+  if(!RES.or||!RES.violet||L<2) return; const lg=RS_LOGOS[o.fond==="or"&&o.logo==="or"?"noir":o.logo]||RS_LOGOS.or, S=Math.round(L);
+  ctx.save(); if(o.fond!=="or"){ ctx.shadowColor="rgba(242,220,138,.35)"; ctx.shadowBlur=L*.18; }
+  ctx.drawImage(calque(RES.or,S,lg.etoile),x,y,L,L); ctx.restore(); ctx.drawImage(calque(RES.violet,S,lg.corps),x,y,L,L);
+}
+const encreRS=o=>o.fond==="or"? "#0A0A0F" : C.creme;
+function dessinerAvatarRS(ctx,S,o){
+  avecDaNoire(()=>{ fondRS(ctx,S,S,o); const L=S*.58; logoRS(ctx,(S-L)/2,(S-L)/2,L,o);
+    if(o.anneau){ ctx.save(); ctx.lineWidth=S*.014; ctx.strokeStyle= o.fond==="or"? "#0A0A0F" : degradeOr(ctx,0,S); ctx.beginPath(); ctx.arc(S/2,S/2,S*.455,0,Math.PI*2); ctx.stroke(); ctx.restore(); } });
+}
+function dessinerBanniereRS(ctx,it,o){
+  const W=it.w,H=it.h; avecDaNoire(()=>{ fondRS(ctx,W,H,o);
+    if(o.cadre){ const m=Math.min(W,H)*.035; ctx.save(); ctx.strokeStyle= o.fond==="or"? "rgba(10,10,15,.45)" : "rgba(201,164,92,.5)"; ctx.lineWidth=Math.max(1,Math.min(W,H)*.004); ctx.strokeRect(m,m,W-2*m,H-2*m); ctx.restore(); }
+    if(it.une){ dessinerUneRS(ctx,W,H,o); return; }
+    const s=it.sur||{x:0,y:0,w:W,h:H}, encre=encreRS(o), orF= o.fond==="or"? "#0A0A0F" : "or";
+    const lignes=[{t:"MANSUR ESPORT",fam:LOGO,w:400,ls:.14,k:.16,fill:encre},{t:(o.slogan||"").toUpperCase(),k:.19,fill:orF,ls:.02},{t:[o.sous,o.pseudo].filter(Boolean).join("  ·  ").toUpperCase(),fam:SANS,w:600,ls:.28,k:.068,fill:encre,alpha:.8}].filter(l=>l.t);
+    if(it.bandeau||o.bandeauForce){ const b=(o.bandeau||it.bandeau||"").toUpperCase(); if(b) lignes.unshift({pil:b,k:.07}); }
+    const ligne=s.w/s.h>2.05;
+    if(ligne){
+      const L=s.h*.78; let k=s.h; const larg=()=>Math.max(...lignes.filter(l=>!l.pil).map(l=>{ ctx.font=`${l.w||800} ${l.k*k}px ${l.fam||TITRE}`; return largeur(ctx,l.t,l.k*k,l.ls||0); }));
+      let tw=larg(), tot=L+s.h*.12+tw; if(tot>s.w*.96){ k*=(s.w*.96-L-s.h*.12)/tw; tw=larg(); tot=L+s.h*.12+tw; }
+      const x0=s.x+(s.w-tot)/2; logoRS(ctx,x0,s.y+(s.h-L)/2,L,o);
+      const tx=x0+L+s.h*.12, hs=lignes.filter(l=>!l.pil).map(l=>l.k*k*1.25), th=hs.reduce((a,b)=>a+b,0); let y=s.y+(s.h-th)/2;
+      lignes.filter(l=>!l.pil).forEach((l,i)=>{ y+=hs[i]; T(ctx,l.t,tx,y-hs[i]*.22,{size:l.k*k,fam:l.fam,w:l.w,ls:l.ls,fill:l.fill,alpha:l.alpha,align:"left",ombre:o.fond!=="or"}); });
+    } else {
+      const cx=s.x+s.w/2, L=Math.min(s.h*.36,s.w*.3); let y=s.y+s.h*.04;
+      const pil=lignes.find(l=>l.pil); if(pil){ pilule(ctx,pil.pil,cx,y+s.h*.04,s.h/540,{size:22,ls:.12,maxW:s.w*.8}); y+=s.h*.13; }
+      logoRS(ctx,cx-L/2,y,L,o); y+=L+s.h*.05;
+      lignes.filter(l=>!l.pil).forEach(l=>{ const sz=l.k*s.h*.62; y+=sz*1.1; T(ctx,l.t,cx,y,{size:sz,fam:l.fam,w:l.w,ls:l.ls,fill:l.fill,alpha:l.alpha,maxW:s.w*.94,ombre:o.fond!=="or"}); y+=sz*.25; });
+    }
+  });
+}
+function dessinerUneRS(ctx,W,H,o){
+  const cx=W/2, cy=H/2, r=W*.36, encre= o.fond==="or"? "#0A0A0F" : null;
+  ctx.save(); ctx.lineWidth=W*.008; ctx.strokeStyle= encre||degradeOr(ctx,cy-r,cy+r); ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke(); ctx.restore();
+  cheminEtoile(ctx,cx,cy-r*.42,r*.2); ctx.fillStyle= encre||degradeOr(ctx,cy-r*.62,cy-r*.22); ctx.fill();
+  T(ctx,(o.mot||"").toUpperCase(),cx,cy+r*.32,{size:r*.42,fill:encre||"or",maxW:r*1.55,ombre:!encre});
+}
+function hachures(ctx,it,k){
+  const W=it.w,H=it.h; ctx.save(); ctx.scale(k,k); ctx.beginPath();
+  if(it.hors||it.une){ ctx.rect(0,0,W,H); if(it.une) ctx.arc(W/2,H/2,W/2,0,Math.PI*2,true); else { const s=it.sur; ctx.rect(s.x+s.w,s.y,-s.w,s.h); } }
+  (it.cache||[]).forEach(c=>{ ctx.moveTo(c.cx+c.r,c.cy); ctx.arc(c.cx,c.cy,c.r,0,Math.PI*2); });
+  ctx.clip("evenodd"); ctx.fillStyle="rgba(10,10,15,.55)"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(224,90,74,.55)"; ctx.lineWidth=3/k; for(let x=-H;x<W;x+=26/k){ ctx.beginPath(); ctx.moveTo(x,H); ctx.lineTo(x+H,0); ctx.stroke(); }
+  ctx.restore();
+}
+function rendreRS(cv,res,it,o,k,montrerCache){
+  const ctx=cv.getContext("2d");
+  if(!it){ cv.width=cv.height=Math.round(res.av*k); ctx.save(); ctx.scale(k,k); dessinerAvatarRS(ctx,res.av,o); ctx.restore(); return; }
+  cv.width=Math.round(it.w*k); cv.height=Math.round(it.h*k); ctx.save(); ctx.scale(k,k); dessinerBanniereRS(ctx,it,o); ctx.restore();
+  if(montrerCache && (it.cache||it.hors||it.une)) hachures(ctx,it,k);
+}
+const blobCv=cv=>new Promise(r=>cv.toBlob(r,"image/png"));
+async function fichiersRS(res,o){
+  const out=[], c=document.createElement("canvas");
+  rendreRS(c,res,null,o,1); out.push([`mansur_${res.id}_photo-profil_${res.av}.png`,await blobCv(c)]);
+  for(const it of res.items){
+    if(it.une){ for(const m of it.mots){ rendreRS(c,res,it,{...o,mot:m},1); out.push([`mansur_${res.id}_a-la-une_${slug(m)}.png`,await blobCv(c)]); } continue; }
+    rendreRS(c,res,it,o,1); out.push([`mansur_${res.id}_${it.id}_${it.w}x${it.h}.png`,await blobCv(c)]);
+  }
+  return out;
+}
+async function zipRS(liste,o,nom){
+  if(!window.JSZip){ toast("Connexion nécessaire"); return; } toast("Préparation…"); const zip=new JSZip();
+  for(const r of liste){ const d= liste.length>1? zip.folder(r.id) : zip; for(const [n,b] of await fichiersRS(r,o)) d.file(n,b); }
+  zip.file("LISEZ-MOI.txt","KIT RÉSEAUX MANSUR\n\nChaque fichier est à la taille demandée par la plateforme.\nPhoto de profil : la plateforme la recadre en rond, le logo est déjà centré.\nBannières : rien d'important n'est placé sous la photo de profil ni dans les zones coupées sur téléphone.\n\nGénéré avec NAJM Lab v"+VERSION.num+".\n");
+  telecharger(await zip.generateAsync({type:"blob"}),nom); toast("Pack téléchargé");
+}
+function construireReseaux(){
+  const o=RS_DEF;
+  $("#reseaux").innerHTML=RS.map((r,i)=>`<div class="rs-carte carte" data-rs="${i}">
+    <div class="rs-tete"><canvas class="rs-av" data-av="${i}"></canvas><div><b>${r.nom}</b><span>${r.avNom||"Photo de profil"} · ${r.av}×${r.av}${r.avNote?" · "+r.avNote:""}</span></div></div>
+    ${r.items.map((it,j)=> it.une? `<div class="rs-unes">${it.mots.map(m=>`<canvas data-une="${i}" data-mot="${m}"></canvas>`).join("")}</div><div class="rs-ligne"><span class="t">${it.nom} · 1080×1920</span></div>`
+      : `<canvas class="rs-ban" data-ban="${i}-${j}"></canvas><div class="rs-ligne"><span class="t">${it.nom} · ${it.w}×${it.h}</span><button class="btn ligne petit" data-dl-ban="${i}-${j}">PNG</button></div>`).join("")}
+    ${r.note?`<p class="rs-note">${r.note}</p>`:""}
+    <div class="rs-actions"><button class="btn ligne petit" data-dl-av="${i}">Photo de profil</button><button class="btn or petit" data-pack="${i}">Pack ${r.nom.split(" ")[0]} (.zip)</button><button class="btn ligne petit" data-perso="${i}">Personnaliser</button></div></div>`).join("");
+  const dessinerTout=()=>{
+    $$("#reseaux [data-av]").forEach(cv=>rendreRS(cv,RS[+cv.dataset.av],null,o,168/RS[+cv.dataset.av].av));
+    $$("#reseaux [data-ban]").forEach(cv=>{ const [i,j]=cv.dataset.ban.split("-").map(Number), it=RS[i].items[j]; rendreRS(cv,RS[i],it,o,Math.min(760/it.w,420/it.h),true); });
+    $$("#reseaux [data-une]").forEach(cv=>{ const r=RS[+cv.dataset.une], it=r.items[0]; rendreRS(cv,r,it,{...o,mot:cv.dataset.mot},320/it.h,false); }); };
+  dessinerTout();
+  /* les polices peuvent arriver après : on redessine une fois qu'elles sont prêtes */
+  if(document.fonts&&document.fonts.ready) Promise.all([document.fonts.load(`800 40px ${TITRE}`),document.fonts.load(`40px ${LOGO}`),document.fonts.load(`600 20px ${SANS}`)]).then(()=>{ dessinerTout(); if($("#rs-toile")) majGenRS(); }).catch(()=>{});
+  $("#reseaux").addEventListener("click",async e=>{
+    const b=e.target.closest("button"); if(!b) return; const c=document.createElement("canvas");
+    if(b.dataset.dlAv){ const r=RS[+b.dataset.dlAv]; rendreRS(c,r,null,o,1); telecharger(await blobCv(c),`mansur_${r.id}_photo-profil_${r.av}.png`); toast("Photo de profil téléchargée"); }
+    if(b.dataset.dlBan){ const [i,j]=b.dataset.dlBan.split("-").map(Number), it=RS[i].items[j]; rendreRS(c,RS[i],it,o,1); telecharger(await blobCv(c),`mansur_${RS[i].id}_${it.id}_${it.w}x${it.h}.png`); toast("Bannière téléchargée"); }
+    if(b.dataset.pack){ const r=RS[+b.dataset.pack]; zipRS([r],o,`mansur_kit-${r.id}.zip`); }
+    if(b.dataset.perso){ GEN_RS.res=+b.dataset.perso; GEN_RS.item=-1; majGenRS(true); $("#res-gen").scrollIntoView({behavior:"smooth",block:"start"}); }
+  });
+  $("#reseaux-tout").addEventListener("click",()=>zipRS(RS,o,"mansur_kit-reseaux.zip"));
+  construireGenRS();
+}
+const GEN_RS={res:0,item:-1,o:{...RS_DEF},cache:true};
+function construireGenRS(){
+  $("#res-gen").innerHTML=`<div class="res-gen-apercu"><canvas id="rs-toile"></canvas><div class="rs-dim" id="rs-dim"></div></div>
+    <div class="res-gen-ctl">
+      <div class="champ"><span class="lbl">1 · Réseau</span><div class="liens" id="rs-res">${RS.map((r,i)=>`<button class="lien-choix" data-rs-res="${i}">${r.nom}</button>`).join("")}</div></div>
+      <div class="champ"><span class="lbl">2 · Élément</span><div class="liens" id="rs-item"></div></div>
+      <div class="champ"><span class="lbl">3 · Style</span><div class="rs-styles">
+        <div><span class="mini-lbl">Fond</span><div class="pal">${Object.entries(RS_FONDS).map(([k,n])=>`<button class="pal-c" data-rs-fond="${k}" title="${n}" style="background:${k==="nuit"?"#0A0A0F url(assets/motif.svg) 0 0/22px":k==="violet"?"#1D1930":k==="noir"?"#0A0A0F":"var(--or-degrade)"}"></button>`).join("")}</div></div>
+        <div><span class="mini-lbl">Logo</span><div class="pal">${Object.entries(RS_LOGOS).map(([k,l])=>`<button class="pal-c" data-rs-logo="${k}" title="${l.n}" style="background:${k==="or"?"var(--or-degrade)":k==="bicolore"?"linear-gradient(135deg,#F3EBD9 50%,#C9A45C 50%)":k==="blanc"?"#fff":"#0A0A0F"}"></button>`).join("")}</div></div></div>
+        </div>
+      <label class="bascule" id="rs-l-anneau">Anneau doré autour du logo<input type="checkbox" id="rs-anneau" checked></label>
+      <label class="bascule" id="rs-l-cadre">Filet doré autour de la bannière<input type="checkbox" id="rs-cadre" checked></label>
+      <div class="champ" id="rs-textes"><span class="lbl">4 · Textes</span>
+        <input type="text" data-rs-t="slogan" placeholder="Slogan"><input type="text" data-rs-t="sous" placeholder="Sous-titre"><input type="text" data-rs-t="pseudo" placeholder="@pseudo">
+        <input type="text" data-rs-t="mot" placeholder="Mot de la couverture (MATCHS…)"><input type="text" data-rs-t="bandeau" placeholder="Bandeau (écran hors ligne)"></div>
+      <label class="bascule">Montrer les zones masquées par la plateforme<input type="checkbox" id="rs-cache" checked></label>
+      <div class="actions"><button class="btn or" id="rs-png">Télécharger le PNG</button><button class="btn ligne" id="rs-pack">Pack du réseau (.zip)</button><button class="btn ligne petit" id="rs-reset">Réinitialiser</button></div>
+    </div>`;
+  $$("#rs-textes [data-rs-t]").forEach(i=>{ i.value=GEN_RS.o[i.dataset.rsT]; i.addEventListener("input",()=>{ GEN_RS.o[i.dataset.rsT]=i.value; majGenRS(); }); });
+  $("#res-gen").addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.rsRes){ GEN_RS.res=+b.dataset.rsRes; GEN_RS.item=-1; majGenRS(true); }
+    if(b.dataset.rsItem){ GEN_RS.item=+b.dataset.rsItem; majGenRS(true); }
+    if(b.dataset.rsFond){ GEN_RS.o.fond=b.dataset.rsFond; if(b.dataset.rsFond==="or"&&GEN_RS.o.logo==="or") GEN_RS.o.logo="noir"; if(b.dataset.rsFond!=="or"&&GEN_RS.o.logo==="noir") GEN_RS.o.logo="or"; majGenRS(true); }
+    if(b.dataset.rsLogo){ GEN_RS.o.logo=b.dataset.rsLogo; majGenRS(true); }
+    if(b.id==="rs-png"){ const r=RS[GEN_RS.res], {it,o}=itemGen(), c=document.createElement("canvas"); rendreRS(c,r,it,o,1);
+      telecharger(await blobCv(c), it? `mansur_${r.id}_${it.une?"a-la-une_"+slug(o.mot):it.id+"_"+it.w+"x"+it.h}.png` : `mansur_${r.id}_photo-profil_${r.av}.png`); toast("PNG téléchargé"); }
+    if(b.id==="rs-pack"){ const r=RS[GEN_RS.res]; zipRS([r],GEN_RS.o,`mansur_kit-${r.id}_perso.zip`); }
+    if(b.id==="rs-reset"){ GEN_RS.o={...RS_DEF}; $$("#rs-textes [data-rs-t]").forEach(i=>i.value=GEN_RS.o[i.dataset.rsT]); $("#rs-anneau").checked=$("#rs-cadre").checked=true; majGenRS(true); }
+  });
+  $("#rs-anneau").addEventListener("change",e=>{ GEN_RS.o.anneau=e.target.checked; majGenRS(); });
+  $("#rs-cadre").addEventListener("change",e=>{ GEN_RS.o.cadre=e.target.checked; majGenRS(); });
+  $("#rs-cache").addEventListener("change",e=>{ GEN_RS.cache=e.target.checked; majGenRS(); });
+  majGenRS(true);
+}
+function itemGen(){ const r=RS[GEN_RS.res], it= GEN_RS.item>=0? r.items[GEN_RS.item] : null; return {it, o:{...GEN_RS.o, bandeauForce:false}}; }
+function majGenRS(boutons){
+  const r=RS[GEN_RS.res], {it,o}=itemGen();
+  if(boutons){
+    $$("[data-rs-res]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.rsRes===GEN_RS.res));
+    $("#rs-item").innerHTML=`<button class="lien-choix" data-rs-item="-1" aria-pressed="${GEN_RS.item<0}">${r.avNom||"Photo de profil"}</button>`+r.items.map((x,j)=>`<button class="lien-choix" data-rs-item="${j}" aria-pressed="${GEN_RS.item===j}">${x.nom}</button>`).join("");
+    $$("[data-rs-fond]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rsFond===GEN_RS.o.fond));
+    $$("[data-rs-logo]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rsLogo===GEN_RS.o.logo));
+    const vis=(k,ok)=>{ const i=$(`[data-rs-t="${k}"]`); if(i) i.hidden=!ok; };
+    vis("slogan",it&&!it.une); vis("sous",it&&!it.une); vis("pseudo",it&&!it.une); vis("mot",it&&it.une); vis("bandeau",it&&!!it.bandeau);
+    $("#rs-textes").hidden=!it; $("#rs-l-anneau").hidden=!!it; $("#rs-l-cadre").hidden=!it;
+  }
+  const cv=$("#rs-toile"), w= it? it.w : r.av, h= it? it.h : r.av, k=Math.min(640/w, 520/h);
+  rendreRS(cv,r,it,o,k,GEN_RS.cache); cv.classList.toggle("rond",!it);
+  $("#rs-dim").textContent= it? `${it.nom} · ${it.w}×${it.h} px${it.note?" · "+it.note:""}${(it.cache||it.hors||it.une)&&GEN_RS.cache?" · hachures : partie masquée":""}` : `${r.avNom||"Photo de profil"} · ${r.av}×${r.av} px · affichée en rond`;
 }
 
 /* =====================================================================
@@ -2359,18 +2688,18 @@ async function reparer(){ try{ if(window.caches){ for(const n of await caches.ke
 const sur=(nom,fn)=>{ try{ const r=fn(); if(r&&r.catch) r.catch(e=>signaler(nom,e)); return r; }catch(e){ signaler(nom,e); } };
 const PARESSEUX={twitch:[["Animations",()=>construireAnims()],["Animations OBS",()=>construireObs()],["Studio",()=>construireStudio()],["Sons",()=>construireSons()],["Emojis",()=>construireEmojis()],["Badges",()=>construireBadges()],["Générateur d'emoji",()=>construireGenEmoji()]],
   mascotte:[["Atelier mascotte",()=>construireAtelierMascotte()],["Mascottes",()=>construireMascottes()],["Générateur de mascotte",()=>construireGenMascotte()]],
-  kit:[["Logo DA VCT",async()=>{ await chargerSvgLogo(); construireVct(); }]]};
+  kit:[["Réseaux sociaux",()=>construireReseaux()],["Logo DA VCT",async()=>{ await chargerSvgLogo(); construireVct(); }]]};
 const FAIT={};
 function construireOnglet(id){ if(FAIT[id]||!PARESSEUX[id]) return; FAIT[id]=true; PARESSEUX[id].forEach(([n,f])=>sur(n,f)); }
 window.addEventListener("error",e=>signaler("Erreur",e.error||e.message));
 setTimeout(lever,6000);
 (async function(){
-  sur("Navigation",construireNav); sur("Décor",particules); sur("Kit",construireKit); sur("QR",construireQR); sur("Demande",construireDemande);
+  sur("Navigation",construireNav); sur("Version",construireVersion); sur("Accueil",construireAccueil); sur("Sommaire",construireSommaires); sur("Recherche",construireRecherche); sur("Décor",particules); sur("Kit",construireKit); sur("QR",construireQR); sur("Demande",construireDemande);
   try{ await Promise.race([Promise.all([
     document.fonts.load(`800 60px ${TITRE}`), document.fonts.load(`900 60px ${TITRE}`), document.fonts.load(`60px ${LOGO}`),
     document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`600 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]), new Promise(r=>setTimeout(r,3000))]); }catch(e){}
   try{ await Promise.race([chargerRessources(), new Promise(r=>setTimeout(r,4000))]); }catch(e){ signaler("Logos",e); }
-  const h=location.hash.slice(1).split("?")[0], dep= h && h!=="editeur"? h : "creer";
+  const h=location.hash.slice(1).split("?")[0], dep= h && h!=="editeur"? h : "accueil";
   construireOnglet(dep); sur("Ouverture",()=>aller(dep,true));
   lever();
   await sur("Galerie",construireGalerie);
