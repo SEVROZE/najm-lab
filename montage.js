@@ -10,10 +10,10 @@ const MT_ENCRES={or:"Or",argent:"Argent",creme:"Crème"};
 const MT_VITESSES={.75:"Lente",1:"Normale",1.35:"Rapide"};
 /* Chaque modèle : durée (s), sons [id, instant], textes par défaut, dessin(ctx,W,H,t,o) */
 const MT_MODELES=[
- {id:"etoile",cat:"Intros",nom:"Étoile animée",d:3,t1:"MANSUR ESPORT",t2:"VOUS PRÉSENTE",sons:[["whoosh",0],["impact",1.05],["etoile",1.1]],dessin:mtEtoile},
- {id:"noir",cat:"Intros",nom:"Écran noir",d:4.4,t1:"MANSUR ESPORT",t2:"VOUS PRÉSENTE",sons:[["whoosh",.9],["etoile",2]],dessin:mtNoir},
- {id:"cine",cat:"Intros",nom:"Cinématique",d:4.4,t1:"MANSUR",t2:"ESPORT",t3:"VOUS PRÉSENTE",fond:"noirpur",encre:"argent",sons:[["impact",.25],["whoosh",.2],["ding",1.9],["whoosh",3.5]],dessin:mtCine},
- {id:"fixe",cat:"Intros",nom:"Logo fixe",d:2.5,t1:"MANSUR ESPORT",t2:"VOUS PRÉSENTE",sons:[],dessin:mtFixe},
+ {id:"etoile",cat:"Intros",nom:"Étoile animée",d:3,t1:"MANSUR ESPORT",t2:"PRÉSENTE",sons:[["whoosh",0],["impact",1.05],["etoile",1.1]],dessin:mtEtoile},
+ {id:"noir",cat:"Intros",nom:"Écran noir",d:4.4,t1:"MANSUR ESPORT",t2:"PRÉSENTE",sons:[["whoosh",.9],["etoile",2]],dessin:mtNoir},
+ {id:"cine",cat:"Intros",nom:"Cinématique",d:4.4,t1:"MANSUR",t2:"ESPORT",t3:"PRÉSENTE",fond:"noirpur",encre:"argent",sons:[["impact",.25],["whoosh",.2],["ding",1.9],["whoosh",3.5]],dessin:mtCine},
+ {id:"fixe",cat:"Intros",nom:"Logo fixe",d:2.5,t1:"MANSUR ESPORT",t2:"PRÉSENTE",sons:[],dessin:mtFixe},
  {id:"merci",cat:"Outros",nom:"Merci d'avoir regardé",d:4,t1:"MERCI D'AVOIR REGARDÉ",t2:"REJOINS LE DISCORD MANSUR",sons:[["whoosh",0],["etoile",.55]],dessin:mtMerci},
  {id:"abonne",cat:"Outros",nom:"Abonne-toi",d:3.5,t1:"ABONNE-TOI",t2:"LIKE · COMMENTE · PARTAGE",sons:[["impact",.35],["level-up",.45]],dessin:mtAbonne},
  {id:"t-etoile",cat:"Transitions",nom:"Étoile",d:1.1,fond:"transparent",sons:[["whoosh",0]],dessin:mtTEtoile},
