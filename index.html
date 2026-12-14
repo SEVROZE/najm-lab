@@ -161,6 +161,12 @@ h3{font-size:24px}
 .studio-fx input{accent-color:var(--or)}
 .studio input[type=range]{width:100%;accent-color:var(--or)}
 .studio-info{font-size:13px;opacity:.65;margin-top:10px}
+#mt-scene{aspect-ratio:9/16;max-height:72vh;margin:0 auto;width:100%;background:#000}
+#mt-scene canvas{width:100%;height:100%;object-fit:contain}
+.mt-biblio{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.mt-biblio .carte{padding:10px}.mt-biblio video{width:100%;aspect-ratio:9/16;border-radius:10px;background:#000;display:block}
+.mt-biblio b{display:block;margin:10px 0 2px;font-size:14px}.mt-biblio span{display:block;font-size:12px;opacity:.65;margin-bottom:8px}
+.mt-biblio .btn{min-height:36px;font-size:13px;padding:0 14px}
 #studio-params .reglages{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 #studio-params label{min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--or)}
 #studio-params input,#studio-params select{width:100%;min-width:0;min-height:42px;padding:8px 12px;border-radius:12px;border:1.5px solid rgba(201,164,92,.25);background:rgba(9,8,13,.7);color:var(--creme);font-size:15px;text-transform:none;letter-spacing:0;font-weight:500}
@@ -558,6 +564,52 @@ body:not(.edition) .barre-mobile{display:none!important}
       </div>
     </section>
 
+    <!-- OUTIL MONTAGE -->
+    <section class="vue" id="v-montage">
+      <div class="tete">
+        <div class="sur">TikTok · Reels · Shorts · YouTube</div>
+        <h1>Outil <span class="or">montage</span></h1>
+        <p class="intro">Intros, outros et transitions aux couleurs de MANSUR. Choisis un modèle, change le fond, les textes, la couleur, le format et la vitesse, puis exporte la vidéo avec son son, prête à poser dans CapCut ou ton logiciel de montage.</p>
+      </div>
+      <div class="studio carte">
+        <div class="studio-scene" id="mt-scene"><canvas id="mt-toile"></canvas></div>
+        <div class="studio-panneau">
+          <div class="sur">Éditeur</div>
+          <h2 style="margin:4px 0 12px">Crée ton <span class="or">intro</span></h2>
+          <div id="mt-modeles"></div>
+          <div class="champ"><span class="lbl">Fond</span><div class="choix" id="mt-fonds"></div>
+            <label class="btn ligne petit" id="mt-photo" hidden style="margin-top:6px;width:max-content">Changer de photo<input type="file" id="mt-fichier" accept="image/*" hidden></label></div>
+          <div id="mt-textes"></div>
+          <div class="champ"><span class="lbl">Couleur du texte</span><div class="choix" id="mt-encres"></div></div>
+          <div class="champ"><span class="lbl">Format</span><div class="choix" id="mt-formats"></div></div>
+          <div class="champ"><span class="lbl">Vitesse</span><div class="choix" id="mt-vitesses"></div></div>
+          <label class="bascule">Logo MANSUR<input type="checkbox" id="mt-logo" checked></label>
+          <label class="bascule">Son (synthétisé, libre de droits)<input type="checkbox" id="mt-son" checked></label>
+          <div class="actions"><button class="btn ligne" id="mt-jouer">Rejouer</button><button class="btn or" id="mt-export">Exporter la vidéo</button><button class="btn ligne" id="mt-png">PNG</button></div>
+          <p class="studio-info" id="mt-info"></p>
+        </div>
+      </div>
+      <div class="section-kit">
+        <div class="ligne-titre"><h2>Intros prêtes</h2><span style="opacity:.6;font-size:14px">MP4 vertical 1080×1920, 60 i/s, son compris. Les versions 3D sont rendues dans Blender.</span></div>
+        <div class="mt-biblio">
+          <div class="carte"><video src="intros/intro_mansur_v6_3d-cinema-noir_9x16.mp4#t=4.6" controls playsinline preload="metadata"></video><b>3D cinéma · fond noir</b><span>Gros plans sur le métal, recul, lueur dorée. 5 s.</span><a class="btn or" href="intros/intro_mansur_v6_3d-cinema-noir_9x16.mp4" download>Télécharger</a></div>
+          <div class="carte"><video src="intros/intro_mansur_v5_cinematique_9x16.mp4#t=2.5" controls playsinline preload="metadata"></video><b>Cinématique</b><span>Texte argent révélé en diagonale. 4,4 s.</span><a class="btn or" href="intros/intro_mansur_v5_cinematique_9x16.mp4" download>Télécharger</a></div>
+          <div class="carte"><video src="intros/intro_mansur_v2_logo-3d_9x16.mp4#t=2.4" controls playsinline preload="metadata"></video><b>Logo 3D · décor néon</b><span>Le logo en or tourne sur le décor néon. 2,8 s.</span><a class="btn or" href="intros/intro_mansur_v2_logo-3d_9x16.mp4" download>Télécharger</a></div>
+          <div class="carte"><video src="intros/intro_mansur_v1_etoile-animee_9x16.mp4#t=2.2" controls playsinline preload="metadata"></video><b>Étoile animée</b><span>L'étoile tourne puis s'arrête. 3 s.</span><a class="btn or" href="intros/intro_mansur_v1_etoile-animee_9x16.mp4" download>Télécharger</a></div>
+          <div class="carte"><video src="intros/intro_mansur_v4_ecran-noir_9x16.mp4#t=3.6" controls playsinline preload="metadata"></video><b>Écran noir</b><span>Apparition progressive. 4,4 s.</span><a class="btn or" href="intros/intro_mansur_v4_ecran-noir_9x16.mp4" download>Télécharger</a></div>
+          <div class="carte"><video src="intros/intro_mansur_v3_photo_9x16.mp4" controls playsinline preload="metadata" poster="intros/intro_mansur_v3_photo_9x16.png"></video><b>Logo fixe</b><span>Image fixe, 2,5 s.</span><a class="btn or" href="intros/intro_mansur_v3_photo_9x16.mp4" download>MP4</a> <a class="btn ligne" href="intros/intro_mansur_v3_photo_9x16.png" download>PNG</a></div>
+        </div>
+      </div>
+      <div class="section-kit">
+        <div class="ligne-titre"><h2>Bien les utiliser</h2></div>
+        <ul class="regles">
+          <li class="carte"><i class="ok">✓</i><div><b>Intro courte</b><span class="t">2 à 4 s maximum : sur TikTok, tout se joue dans les premières secondes. Garde la meilleure action juste après.</span></div></li>
+          <li class="carte"><i class="ok">✓</i><div><b>Transitions</b><span class="t">Exporte-les en fond transparent (WebM) et pose-les sur une piste au-dessus de la coupe, dans CapCut ou Premiere.</span></div></li>
+          <li class="carte"><i class="ok">✓</i><div><b>Son</b><span class="t">Les bruitages sont synthétisés pour MANSUR et libres d'utilisation. Coupe-les si tu poses une musique tendance.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
     <!-- ÉVÉNEMENTS -->
     <section class="vue" id="v-evenements">
       <div class="tete">
@@ -714,8 +766,9 @@ body:not(.edition) .barre-mobile{display:none!important}
 
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.qrPret&&qrPret()"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="moteur.js?v=13"></script>
-<script src="creature.js?v=13"></script>
+<script src="moteur.js?v=14"></script>
+<script src="creature.js?v=14"></script>
+<script src="montage.js?v=14"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1696,7 +1749,8 @@ function valeursParDefaut(m){ const v={da:m.da||"noir"}; const tous=m.champs.fla
    ===================================================================== */
 ICONES.accueil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
 ICONES.reseaux='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg>';
-const SECTIONS=[{id:"accueil",nom:"Accueil"},{id:"creer",nom:"Visuels"},{id:"twitch",nom:"Twitch"},{id:"mascotte",nom:"Mascotte"},{id:"evenements",nom:"Événements"},{id:"kit",nom:"Marque"},{id:"qr",nom:"QR code"},{id:"demande",nom:"Demander"}];
+ICONES.montage='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5l2 4M12 5l2 4M17 5l2 4"/><path d="m10.5 12.5 4 2-4 2z" fill="currentColor"/></svg>';
+const SECTIONS=[{id:"accueil",nom:"Accueil"},{id:"creer",nom:"Visuels"},{id:"twitch",nom:"Twitch"},{id:"montage",nom:"Montage"},{id:"mascotte",nom:"Mascotte"},{id:"evenements",nom:"Événements"},{id:"kit",nom:"Marque"},{id:"qr",nom:"QR code"},{id:"demande",nom:"Demander"}];
 function construireNav(){
   const html=SECTIONS.map(s=>`<button data-aller="${s.id}">${ICONES[s.id]}<span>${s.nom}</span></button>`).join("");
   $("#onglets").innerHTML=html; $("#dock").innerHTML=html;
@@ -2025,7 +2079,7 @@ function construireVct(){
    ===================================================================== */
 const VERSION={num:"2.8", date:"14/12/2026"};
 const NOUVEAUTES=[
-  {v:"2.8", date:"14/12/2026", l:["Intros vidéo : 4 intros « MANSUR ESPORT vous présente » à coller au début d'un TikTok ou d'un Reel (étoile animée avec son, logo 3D, image fixe, écran noir puis apparition).","Chaque intro se télécharge en MP4 vertical 1080×1920 depuis l'accueil."]},
+  {v:"2.8", date:"14/12/2026", l:["Outil montage : nouvelle section pour créer des intros, des outros et des transitions aux couleurs de MANSUR (fond, textes, couleur, format 9:16, 16:9 ou 1:1, vitesse, son), exportées en vidéo.","Intros prêtes à télécharger : 3D cinéma sur fond noir, cinématique (texte argent en diagonale), logo 3D néon, étoile animée, écran noir et logo fixe.","Transitions à fond transparent (étoile, flash or, diagonale) à poser entre deux plans."]},
   {v:"2.7", date:"09/12/2026", l:["Discord : bannière du serveur recadrée (logo plus grand, visible sous le nom du serveur) et nouveau fond d'invitation 1920×1080.","Bannières : ligne « Esport · Valorant · Premier · @ » retirée par défaut, plus d'espace sous MANSUR ESPORT, réglage de la taille du logo."]},
   {v:"2.6", date:"09/12/2026", l:[
     "Générateur réseaux : option Animation. Noël (bonnet de Noël sur le logo + neige qui tombe), paillettes dorées, reflet doré, lueur qui respire, pluie d'étoiles.",
@@ -2059,7 +2113,7 @@ function ouvrirNouveautes(){
    ACCUEIL : « Que veux-tu faire ? »
    ===================================================================== */
 const TACHES=[
-  {lien:"intros/", ic:"twitch", t:"Une intro vidéo", d:"« MANSUR ESPORT vous présente » en 4 versions, à mettre avant ta vidéo TikTok ou Insta.", neuf:true},
+  {aller:"montage", ic:"montage", t:"Une intro, une outro, une transition", d:"Outil montage : intros « MANSUR ESPORT vous présente », outros et transitions à personnaliser.", neuf:true},
   {aller:"creer", ic:"creer", t:"Un post ou une story", d:"Match day, résultat, MVP, planning, recrutement… en 3 étapes."},
   {aller:"kit", ancre:"kit-reseaux", ic:"reseaux", t:"Logo et bannières réseaux", d:"Photo de profil et bannière pour X, Twitch, Insta, TikTok, Discord…"},
   {aller:"twitch", ic:"twitch", t:"Préparer un live Twitch", d:"Écrans, overlay, alertes, animations OBS, emojis et badges."},
@@ -2784,7 +2838,7 @@ function signaler(nom,e){ ERREURS_DEMARRAGE.push(nom+" : "+(e&&e.message||e)); c
 async function reparer(){ try{ if(window.caches){ for(const n of await caches.keys()) await caches.delete(n); } if(navigator.serviceWorker){ for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } }catch(e){}
   location.replace(location.pathname+"?maj="+Date.now()+location.hash); }
 const sur=(nom,fn)=>{ try{ const r=fn(); if(r&&r.catch) r.catch(e=>signaler(nom,e)); return r; }catch(e){ signaler(nom,e); } };
-const PARESSEUX={twitch:[["Animations",()=>construireAnims()],["Animations OBS",()=>construireObs()],["Studio",()=>construireStudio()],["Sons",()=>construireSons()],["Emojis",()=>construireEmojis()],["Badges",()=>construireBadges()],["Générateur d'emoji",()=>construireGenEmoji()]],
+const PARESSEUX={montage:[["Outil montage",()=>construireMontage()]],twitch:[["Animations",()=>construireAnims()],["Animations OBS",()=>construireObs()],["Studio",()=>construireStudio()],["Sons",()=>construireSons()],["Emojis",()=>construireEmojis()],["Badges",()=>construireBadges()],["Générateur d'emoji",()=>construireGenEmoji()]],
   mascotte:[["Atelier mascotte",()=>construireAtelierMascotte()],["Mascottes",()=>construireMascottes()],["Générateur de mascotte",()=>construireGenMascotte()]],
   kit:[["Réseaux sociaux",()=>construireReseaux()],["Logo DA VCT",async()=>{ await chargerSvgLogo(); construireVct(); }]]};
 const FAIT={};
