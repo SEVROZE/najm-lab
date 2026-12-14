@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NAJM Lab · BETA v2.7</title>
+<title>NAJM Lab · BETA v2.8</title>
 <meta name="description" content="NAJM Lab, l'outil graphique du staff MANSUR : visuels, Twitch, kit de marque et QR codes aux couleurs du club.">
 <meta name="theme-color" content="#0A0A0F">
 <link rel="manifest" href="manifest.webmanifest">
@@ -714,8 +714,8 @@ body:not(.edition) .barre-mobile{display:none!important}
 
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.qrPret&&qrPret()"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="moteur.js?v=12"></script>
-<script src="creature.js?v=12"></script>
+<script src="moteur.js?v=13"></script>
+<script src="creature.js?v=13"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2023,8 +2023,9 @@ function construireVct(){
 /* =====================================================================
    VERSION + NOUVEAUTÉS
    ===================================================================== */
-const VERSION={num:"2.7", date:"09/12/2026"};
+const VERSION={num:"2.8", date:"14/12/2026"};
 const NOUVEAUTES=[
+  {v:"2.8", date:"14/12/2026", l:["Intros vidéo : 4 intros « MANSUR ESPORT vous présente » à coller au début d'un TikTok ou d'un Reel (étoile animée avec son, logo 3D, image fixe, écran noir puis apparition).","Chaque intro se télécharge en MP4 vertical 1080×1920 depuis l'accueil."]},
   {v:"2.7", date:"09/12/2026", l:["Discord : bannière du serveur recadrée (logo plus grand, visible sous le nom du serveur) et nouveau fond d'invitation 1920×1080.","Bannières : ligne « Esport · Valorant · Premier · @ » retirée par défaut, plus d'espace sous MANSUR ESPORT, réglage de la taille du logo."]},
   {v:"2.6", date:"09/12/2026", l:[
     "Générateur réseaux : option Animation. Noël (bonnet de Noël sur le logo + neige qui tombe), paillettes dorées, reflet doré, lueur qui respire, pluie d'étoiles.",
@@ -2058,8 +2059,9 @@ function ouvrirNouveautes(){
    ACCUEIL : « Que veux-tu faire ? »
    ===================================================================== */
 const TACHES=[
+  {lien:"intros/", ic:"twitch", t:"Une intro vidéo", d:"« MANSUR ESPORT vous présente » en 4 versions, à mettre avant ta vidéo TikTok ou Insta.", neuf:true},
   {aller:"creer", ic:"creer", t:"Un post ou une story", d:"Match day, résultat, MVP, planning, recrutement… en 3 étapes."},
-  {aller:"kit", ancre:"kit-reseaux", ic:"reseaux", t:"Logo et bannières réseaux", d:"Photo de profil et bannière pour X, Twitch, Insta, TikTok, Discord…", neuf:true},
+  {aller:"kit", ancre:"kit-reseaux", ic:"reseaux", t:"Logo et bannières réseaux", d:"Photo de profil et bannière pour X, Twitch, Insta, TikTok, Discord…"},
   {aller:"twitch", ic:"twitch", t:"Préparer un live Twitch", d:"Écrans, overlay, alertes, animations OBS, emojis et badges."},
   {aller:"mascotte", ic:"mascotte", t:"Créer une mascotte", d:"Pars de zéro ou d'un modèle, exporte en PNG, SVG, emojis."},
   {aller:"evenements", ic:"evenements", t:"Organiser un événement", d:"Affiches, badges, signalétique et tableau de suivi KPI."},
@@ -2069,7 +2071,7 @@ const TACHES=[
 ];
 function construireAccueil(){
   $("#taches").innerHTML=TACHES.map((t,i)=>`<button class="tache carte" data-tache="${i}">${t.neuf?'<span class="neuf">Nouveau</span>':""}<span class="ic">${ICONES[t.ic]||ICONES.kit}</span><span class="tt">${t.t}</span><span class="td">${t.d}</span><span class="fl">→</span></button>`).join("");
-  $("#taches").addEventListener("click",e=>{ const b=e.target.closest("[data-tache]"); if(!b) return; const t=TACHES[+b.dataset.tache]; aller(t.aller);
+  $("#taches").addEventListener("click",e=>{ const b=e.target.closest("[data-tache]"); if(!b) return; const t=TACHES[+b.dataset.tache]; if(t.lien){ location.href=t.lien; return; } aller(t.aller);
     if(t.ancre) setTimeout(()=>{ const el=document.getElementById(t.ancre); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },120); });
   $("#accueil-nv").innerHTML=`<b>Nouveau dans la v${VERSION.num}</b> · ${NOUVEAUTES[0].l.slice(0,2).map(x=>x.split(" : ")[0].replace(/\.$/,"")).join(" · ")} <button class="lien-nv" type="button">Tout voir</button>`;
   $("#accueil-nv .lien-nv").addEventListener("click",ouvrirNouveautes);
