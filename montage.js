@@ -10,17 +10,22 @@ const MT_ENCRES={or:"Or",argent:"Argent",creme:"Crème"};
 const MT_VITESSES={.75:"Lente",1:"Normale",1.35:"Rapide"};
 /* Chaque modèle : durée (s), sons [id, instant], textes par défaut, dessin(ctx,W,H,t,o) */
 const MT_MODELES=[
- {id:"etoile",cat:"Intros",nom:"Étoile animée",d:3,t1:"MANSUR ESPORT",t2:"PRÉSENTE",sons:[["whoosh",0],["impact",1.05],["etoile",1.1]],dessin:mtEtoile},
- {id:"noir",cat:"Intros",nom:"Écran noir",d:4.4,t1:"MANSUR ESPORT",t2:"PRÉSENTE",sons:[["whoosh",.9],["etoile",2]],dessin:mtNoir},
- {id:"cine",cat:"Intros",nom:"Cinématique",d:4.4,t1:"MANSUR",t2:"ESPORT",t3:"PRÉSENTE",fond:"noirpur",encre:"argent",sons:[["impact",.25],["whoosh",.2],["ding",1.9],["whoosh",3.5]],dessin:mtCine},
+ {id:"etoile",bande:[{f:"riser_1",fin:1.11,g:.75},{f:"impact_3",t:1.09,g:.9},{f:"ding_1",t:1.1,g:.45},{f:"whoosh_2",t:1.24,g:.3}],cat:"Intros",nom:"Étoile animée",d:3,t1:"MANSUR ESPORT",t2:"PRÉSENTE",sons:[["whoosh",0],["impact",1.05],["etoile",1.1]],dessin:mtEtoile},
+ {id:"noir",bande:[{f:"riser_2",fin:2.0,g:.45},{f:"impact_2",t:1.98,g:.65},{f:"ding_2",t:2.5,g:.35}],cat:"Intros",nom:"Écran noir",d:4.4,t1:"MANSUR ESPORT",t2:"PRÉSENTE",sons:[["whoosh",.9],["etoile",2]],dessin:mtNoir},
+ {id:"cine",bande:[{f:"bass_1",t:.2,g:.7},{f:"whoosh_5",t:.1,g:.4},{f:"impact_3",t:.24,g:.85},{f:"ding_3",t:1.9,g:.28},{f:"whoosh_2",t:3.5,g:.4},{f:"riser_2",fin:3.55,g:.22}],cat:"Intros",nom:"Cinématique",d:4.4,t1:"MANSUR",t2:"ESPORT",t3:"PRÉSENTE",fond:"noirpur",encre:"argent",sons:[["impact",.25],["whoosh",.2],["ding",1.9],["whoosh",3.5]],dessin:mtCine},
  {id:"fixe",cat:"Intros",nom:"Logo fixe",d:2.5,t1:"MANSUR ESPORT",t2:"PRÉSENTE",sons:[],dessin:mtFixe},
- {id:"merci",cat:"Outros",nom:"Merci d'avoir regardé",d:4,t1:"MERCI D'AVOIR REGARDÉ",t2:"REJOINS LE DISCORD MANSUR",sons:[["whoosh",0],["etoile",.55]],dessin:mtMerci},
- {id:"abonne",cat:"Outros",nom:"Abonne-toi",d:3.5,t1:"ABONNE-TOI",t2:"LIKE · COMMENTE · PARTAGE",sons:[["impact",.35],["level-up",.45]],dessin:mtAbonne},
- {id:"t-etoile",cat:"Transitions",nom:"Étoile",d:1.1,fond:"transparent",sons:[["whoosh",0]],dessin:mtTEtoile},
- {id:"t-flash",cat:"Transitions",nom:"Flash or",d:.7,fond:"transparent",sons:[["impact",.2]],dessin:mtTFlash},
- {id:"t-diag",cat:"Transitions",nom:"Diagonale",d:.9,fond:"transparent",sons:[["whoosh",0]],dessin:mtTDiag}
+ {id:"merci",bande:[{f:"whoosh_1",t:0,g:.55},{f:"ding_1",t:.55,g:.45},{f:"pop_1",t:.9,g:.45}],cat:"Outros",nom:"Merci d'avoir regardé",d:4,t1:"MERCI D'AVOIR REGARDÉ",t2:"REJOINS LE DISCORD MANSUR",sons:[["whoosh",0],["etoile",.55]],dessin:mtMerci},
+ {id:"abonne",bande:[{f:"impact_2",t:.28,g:.55},{f:"pop_3",t:.33,g:.7},{f:"clic_2",t:.9,g:.45}],cat:"Outros",nom:"Abonne-toi",d:3.5,t1:"ABONNE-TOI",t2:"LIKE · COMMENTE · PARTAGE",sons:[["impact",.35],["level-up",.45]],dessin:mtAbonne},
+ {id:"t-etoile",bande:[{f:"whoosh_6",t:.1,g:.7},{f:"whoosh_4",t:.55,g:.45}],cat:"Transitions",nom:"Étoile",d:1.1,fond:"transparent",sons:[["whoosh",0]],dessin:mtTEtoile},
+ {id:"t-flash",bande:[{f:"impact_3",t:.18,g:.7}],cat:"Transitions",nom:"Flash or",d:.7,fond:"transparent",sons:[["impact",.2]],dessin:mtTFlash},
+ {id:"t-diag",bande:[{f:"whoosh_5",t:0,g:.6}],cat:"Transitions",nom:"Diagonale",d:.9,fond:"transparent",sons:[["whoosh",0]],dessin:mtTDiag}
 ];
-let MT={modele:"etoile",format:"v",fond:"nuit",encre:"or",vitesse:1,son:true,logo:true,t1:"",t2:"",t3:"",image:null};
+/* ---------- banque de vrais bruitages (CC0, enregistrés) ---------- */
+let MT_SONS=null; const MT_SON_REEL={whoosh:"whoosh",impact:"impact",etoile:"ding",ding:"ding","level-up":"pop"}; const MT_BUF={};
+async function mtChargerSons(){ if(MT_SONS) return MT_SONS; try{ MT_SONS=await (await fetch("sons/sons.json",{cache:"no-cache"})).json(); }catch(e){ MT_SONS=[]; } return MT_SONS; }
+async function mtTampon(ac,url){ if(!MT_BUF[url]){ const ab=await (await fetch(url)).arrayBuffer(); MT_BUF[url]=await ac.decodeAudioData(ab); } return MT_BUF[url]; }
+async function mtSonDe(id){ const cat=MT_SON_REEL[id]; const l=(await mtChargerSons()).filter(x=>x.categorie===cat); return l.length? "sons/"+l[0].fichier : null; }
+let MT={modele:"etoile",format:"v",fond:"nuit",encre:"or",vitesse:1,son:true,reel:true,logo:true,t1:"",t2:"",t3:"",image:null};
 let MT_ETOILE=null, MT_CENTRE=[.38,.38];
 const MT_CACHE=new Map();
 function mtCalque(img,S,k){ const c=img===RES.or?"o":img===RES.violet?"v":"e", cle=c+S+k; let r=MT_CACHE.get(cle); if(!r){ if(MT_CACHE.size>40) MT_CACHE.clear(); r=calque(img,S,k); MT_CACHE.set(cle,r); } return r; }
@@ -151,16 +156,25 @@ function mtTDiag(ctx,W,H,t,o,d){ mtFond(ctx,W,H,o); const u=easeInOut(t/d), D=W+
 const mtModele=()=>MT_MODELES.find(m=>m.id===MT.modele);
 const mtDuree=()=>mtModele().d/MT.vitesse;
 function mtDessiner(ctx,W,H,t){ const m=mtModele(); avecDaNoire(()=>m.dessin(ctx,W,H,Math.min(t*MT.vitesse,m.d),MT,m.d)); }
+function mtNorm(b){ let pk=0; for(let c=0;c<b.numberOfChannels;c++){ const d=b.getChannelData(c); for(let i=0;i<d.length;i++) pk=Math.max(pk,Math.abs(d[i])); } const g=pk>.84? .84/pk : 1; if(g<1) for(let c=0;c<b.numberOfChannels;c++){ const d=b.getChannelData(c); for(let i=0;i<d.length;i++) d[i]*=g; } return b; }
 async function mtMixSon(){
-  const m=mtModele(), d=mtDuree(), sr=44100, out=new OfflineAudioContext(1,Math.ceil(sr*(d+.05)),sr);
-  for(const [id,t] of m.sons){ const s=SONS.find(x=>x.id===id); if(!s) continue; const b=await rendreSon(s), src=out.createBufferSource(), g=out.createGain(); g.gain.value=.8; src.buffer=b; src.connect(g); g.connect(out.destination); src.start(t/MT.vitesse); }
-  return out.startRendering();
+  const m=mtModele(), d=mtDuree(), sr=44100, out=new OfflineAudioContext(2,Math.ceil(sr*(d+.05)),sr);
+  const maitre=out.createGain(); maitre.connect(out.destination); maitre.gain.setValueAtTime(1,Math.max(0,d-.18)); maitre.gain.linearRampToValueAtTime(0,d);
+  if(MT.reel!==false&&m.bande){ let ok=0;
+    for(const q of m.bande){ try{ const b=await mtTampon(out,"sons/mansur-son_"+q.f+".mp3"); let t0=(q.fin!=null? q.fin-b.duration : q.t)/MT.vitesse, off=0; if(t0<0){ off=-t0; t0=0; }
+      const src=out.createBufferSource(), g=out.createGain(); g.gain.value=q.g??.7; src.buffer=b; src.connect(g); g.connect(maitre); src.start(t0,off); ok++; }catch(e){} }
+    if(ok) return mtNorm(await out.startRendering()); }
+  for(const [id,t] of m.sons){ let b=null; const url=MT.reel!==false? await mtSonDe(id) : null;
+    if(url){ try{ b=await mtTampon(out,url); }catch(e){ b=null; } }
+    if(!b){ const s=SONS.find(x=>x.id===id); if(!s) continue; b=await rendreSon(s); }
+    const src=out.createBufferSource(), g=out.createGain(); g.gain.value=url? .9 : .8; src.buffer=b; src.connect(g); g.connect(maitre); src.start(t/MT.vitesse); }
+  return mtNorm(await out.startRendering());
 }
-async function mtJouerSon(){ if(!MT.son||!mtModele().sons.length) return; try{ const b=await mtMixSon(); mtJouerSon.ac=mtJouerSon.ac||new AudioContext(); const ac=mtJouerSon.ac; if(ac.state==="suspended") await ac.resume(); const s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(); }catch(e){} }
+async function mtJouerSon(){ if(!MT.son||!(mtModele().sons.length||mtModele().bande)) return; try{ const b=await mtMixSon(); mtJouerSon.ac=mtJouerSon.ac||new AudioContext(); const ac=mtJouerSon.ac; if(ac.state==="suspended") await ac.resume(); const s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(); }catch(e){} }
 async function mtExporter(){
   const b=$("#mt-export"); if(!window.MediaRecorder){ toast("Export impossible sur ce navigateur : essaie Chrome"); return; }
   const f=MT_FORMATS[MT.format], cv=document.createElement("canvas"); cv.width=f.W; cv.height=f.H; const ctx=cv.getContext("2d");
-  const transp=MT.fond==="transparent", avecSon=MT.son&&mtModele().sons.length;
+  const transp=MT.fond==="transparent", avecSon=MT.son&&(mtModele().sons.length||mtModele().bande);
   const types= transp? ["video/webm;codecs=vp9"+(avecSon?",opus":""),"video/webm;codecs=vp8"+(avecSon?",opus":""),"video/webm"]
                      : ["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm"];
   const mime=types.find(x=>MediaRecorder.isTypeSupported(x)); if(!mime){ toast("Export impossible sur ce navigateur"); return; }
@@ -179,6 +193,20 @@ async function mtExporter(){
 function mtPng(){ const f=MT_FORMATS[MT.format], cv=document.createElement("canvas"); cv.width=f.W; cv.height=f.H; mtDessiner(cv.getContext("2d"),f.W,f.H,mtDuree()*.85);
   cv.toBlob(b=>{ telecharger(b,`mansur_${MT.modele}.png`); toast("Image exportée"); },"image/png"); }
 
+/* ---------- banque de sons : écoute et téléchargement ---------- */
+const MT_NOM_SON={whoosh:"Whoosh",impact:"Impact",riser:"Montée",clic:"Clic",pop:"Pop",glitch:"Glitch",ding:"Ding",bass:"Basse",foule:"Foule",photo:"Photo",clavier:"Clavier"};
+const mtTitre=x=>{ const t=String(x.titre).replace(/\.(wav|mp3|aiff?|flac|ogg)$/i,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim(); const d=Math.max(.1,x.duree_s).toFixed(1).replace(".",","); return `${d} s · ${t.length>24? t.slice(0,23)+"…" : t}`; };
+async function construireBanqueSons(){
+  const box=$("#mt-sons"); if(!box) return; const l=await mtChargerSons(); if(!l.length){ box.innerHTML='<p class="studio-info">Banque de sons indisponible.</p>'; return; }
+  const cats=[...new Map(l.map(x=>[x.categorie,x.categorie_nom])).entries()];
+  const play='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>', stop='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="6" width="3.5" height="12" rx="1"/><rect x="13.5" y="6" width="3.5" height="12" rx="1"/></svg>';
+  box.innerHTML=cats.map(([c,n])=>`<div class="sons-cat"><div class="lbl-m" style="margin:6px 0 10px">${n}</div><div class="sons-grille">${l.filter(x=>x.categorie===c).map(x=>`<div class="son carte"><button class="jouer" data-ecoute="sons/${x.fichier}" aria-label="Écouter ${x.titre}">${play}</button><div class="son-txt"><div class="nom">${MT_NOM_SON[c]||n} ${x.fichier.match(/_(\d+)\.mp3$/)[1]}</div><div class="d">${mtTitre(x)}</div></div><a class="wav" href="sons/${x.fichier}" download aria-label="Télécharger le son">MP3</a></div>`).join("")}</div></div>`).join("");
+  let audio=null, actif=null;
+  box.addEventListener("click",e=>{ const b=e.target.closest("[data-ecoute]"); if(!b) return;
+    if(actif===b){ audio.pause(); b.innerHTML=play; actif=null; return; }
+    if(audio){ audio.pause(); if(actif) actif.innerHTML=play; }
+    audio=new Audio(b.dataset.ecoute); audio.play(); actif=b; b.innerHTML=stop; audio.onended=()=>{ b.innerHTML=play; actif=null; }; });
+}
 /* ---------- interface ---------- */
 function mtChoisirModele(id){ const m=MT_MODELES.find(x=>x.id===id); MT.modele=id; MT.t1=m.t1||""; MT.t2=m.t2||""; MT.t3=m.t3||""; MT.fond=m.fond||(MT.fond==="transparent"||MT.fond==="noirpur"?"nuit":MT.fond); MT.encre=m.encre||(MT.encre==="argent"?"or":MT.encre); mtInterface(); mtRejouer(); }
 function mtInterface(){
@@ -190,7 +218,7 @@ function mtInterface(){
   const tr=m.cat==="Transitions";
   $("#mt-textes").innerHTML= tr? `<p class="studio-info" style="margin:0 0 14px">Transition : fond transparent conseillé, à poser entre deux plans de ta vidéo (export WebM).</p>` : champ("t1","Texte 1")+champ("t2","Texte 2")+(m.t3!==undefined?champ("t3","Texte 3"):"");
   $("#mt-photo").style.display= MT.fond==="image"? "" : "none";
-  $("#mt-son").checked=MT.son; $("#mt-logo").checked=MT.logo;
+  $("#mt-son").checked=MT.son; $("#mt-logo").checked=MT.logo; if($("#mt-reel")) $("#mt-reel").checked=MT.reel;
   const f=MT_FORMATS[MT.format], cv=$("#mt-toile"); cv.width=Math.round(f.W/2); cv.height=Math.round(f.H/2);
   cv.classList.toggle("transparent",MT.fond==="transparent"); $("#mt-scene").style.aspectRatio=`${f.W}/${f.H}`;
   $("#mt-info").textContent=`${m.nom} · ${mtDuree().toFixed(1).replace(".",",")} s · ${f.W}×${f.H} · ${MT.fond==="transparent"?"WebM transparent":"MP4 (ou WebM selon le navigateur)"}${MT.son&&m.sons.length?" · avec son":""}`;
@@ -198,7 +226,7 @@ function mtInterface(){
 let MT_T0=performance.now();
 function mtRejouer(){ MT_T0=performance.now(); mtJouerSon(); }
 function construireMontage(){
-  mtChoisirModele("etoile");
+  mtChoisirModele("etoile"); construireBanqueSons();
   $("#v-montage").addEventListener("click",e=>{
     const a=e.target.closest("[data-mtm]"); if(a){ mtChoisirModele(a.dataset.mtm); return; }
     const b=e.target.closest("[data-mt]"); if(b){ const k=b.dataset.mt; MT[k]= k==="vitesse"? +b.dataset.v : b.dataset.v; if(k==="fond"&&MT.fond==="image"&&!MT.image) $("#mt-fichier").click(); mtInterface(); mtRejouer(); }
@@ -206,6 +234,7 @@ function construireMontage(){
   $("#v-montage").addEventListener("input",e=>{ const k=e.target.dataset&&e.target.dataset.mtt; if(k){ MT[k]=e.target.value.toUpperCase(); } });
   $("#mt-son").addEventListener("change",e=>{ MT.son=e.target.checked; mtInterface(); });
   $("#mt-logo").addEventListener("change",e=>{ MT.logo=e.target.checked; });
+  const rl=$("#mt-reel"); if(rl) rl.addEventListener("change",e=>{ MT.reel=e.target.checked; mtRejouer(); });
   $("#mt-fichier").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ MT.image=im; MT.fond="image"; mtInterface(); mtRejouer(); }; im.src=URL.createObjectURL(f); });
   $("#mt-jouer").addEventListener("click",mtRejouer); $("#mt-export").addEventListener("click",mtExporter); $("#mt-png").addEventListener("click",mtPng);
   const boucle=now=>{ if($("#v-montage").classList.contains("active")&&!document.hidden){ const cv=$("#mt-toile"), ctx=cv.getContext("2d"), D=mtDuree(), t=((now-MT_T0)/1000)%(D+.8);

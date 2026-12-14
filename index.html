@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NAJM Lab · BETA v2.8</title>
+<title>NAJM Lab · v3.0 · MANSUR Studio</title>
 <meta name="description" content="NAJM Lab, l'outil graphique du staff MANSUR : visuels, Twitch, kit de marque et QR codes aux couleurs du club.">
 <meta name="theme-color" content="#0A0A0F">
 <link rel="manifest" href="manifest.webmanifest">
@@ -430,6 +430,203 @@ body:not(.edition) .barre-mobile{display:none!important}
 .chargement{animation:auto-fin .5s 7s forwards}
 @keyframes auto-fin{to{opacity:0;visibility:hidden;pointer-events:none}}
 :focus-visible{outline:2px solid var(--or-clair);outline-offset:3px}
+
+/* ---------- Studio 3D (V3) ---------- */
+.s3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:20px;padding:18px;align-items:start}
+.s3-vue{position:sticky;top:90px}
+.s3-cadre{position:relative;width:100%;max-height:70vh;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid var(--trait);
+  background:repeating-conic-gradient(#15121d 0 25%,#0d0b13 0 50%) 0 0/24px 24px}
+.s3-cadre canvas{display:block;width:100%;height:100%}
+.s3-charge{position:absolute;inset:0;display:grid;place-items:center;color:var(--or);font-weight:700;letter-spacing:.1em;text-align:center;padding:20px}
+.s3-charge[hidden]{display:none}
+.s3-lecture{display:flex;align-items:center;gap:12px;margin:12px 0}
+.s3-lecture input{flex:1;accent-color:var(--or)}
+.s3-lecture span{font-variant-numeric:tabular-nums;font-size:14px;opacity:.8;min-width:92px;text-align:right}
+.s3-exports{display:flex;flex-wrap:wrap;gap:8px}
+#s3-etat{margin-top:8px;font-size:14px;color:var(--or-clair);min-height:20px}
+.s3-ctl{max-height:calc(100dvh - 140px);overflow:auto;padding-right:4px}
+.s3-ctl .champ{margin-bottom:14px}
+.s3-objet{border:1px solid var(--trait);border-radius:14px;padding:12px 12px 2px;margin-bottom:16px;background:rgba(9,8,13,.35)}
+.s3-objet .ligne-titre{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.s3-duo{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.s3-gl input{accent-color:var(--or);width:100%}
+.s3-gl label b{color:var(--creme);letter-spacing:0;font-weight:600;margin-left:4px}
+.s3-ctl input[type=color]{width:100%;height:40px;border-radius:10px;border:1.5px solid var(--trait);background:none}
+.s3-aide{font-size:14px;opacity:.8;margin-bottom:12px}
+.s3-rec{margin-bottom:16px}
+.s3-forge{margin-top:14px;font-size:14px;opacity:.75}
+@media (max-width:900px){.s3{grid-template-columns:1fr}.s3-vue{position:relative;top:0}.s3-ctl{max-height:none}}
+
+/* =====================================================================
+   REFONTE V3.0 · « MANSUR Studio donne vie à tes projets »
+   Principes : immersif mais lisible, une action claire par écran, cibles 44 px,
+   apparitions au défilement, aucune animation si « réduire les animations ».
+   ===================================================================== */
+:root{--verre:rgba(22,19,34,.58);--verre-fort:rgba(26,22,40,.82);--lueur:0 0 0 1px rgba(201,164,92,.14),0 18px 50px rgba(0,0,0,.45);--ease:cubic-bezier(.22,1,.36,1)}
+.decor{background:radial-gradient(ellipse 70% 50% at 78% -5%,rgba(106,62,161,.22),transparent 60%),radial-gradient(ellipse 60% 45% at 10% 0%,rgba(201,164,92,.10),transparent 60%),radial-gradient(ellipse 80% 70% at 50% 110%,rgba(20,18,26,.95),transparent 70%),var(--noir)}
+.decor::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--px,50%) var(--py,30%),rgba(242,220,138,.07),transparent 38%);transition:background .2s}
+/* en-tête */
+.haut{gap:18px}
+.marque .n1{display:block;white-space:nowrap}
+.marque .nom-studio{font-family:var(--sans);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--blanc);opacity:.55}
+.version{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 8px 3px;border-radius:999px;color:var(--or-clair);-webkit-text-fill-color:var(--or-clair);
+  border:1px solid rgba(242,220,138,.45);background:rgba(201,164,92,.08);line-height:1;cursor:pointer;transition:background .2s}
+.version:hover{background:rgba(201,164,92,.2)}
+.pill-beta{font-family:var(--sans);font-size:9px;font-weight:800;letter-spacing:.14em;padding:3px 6px 2px;border-radius:6px;color:#fff;background:linear-gradient(135deg,#6A3EA1,#8F5BD0);line-height:1;vertical-align:middle}
+.onglets button{position:relative;min-height:44px}
+.onglets button .pill-beta{margin-left:-2px}
+.onglets button::after{content:"";position:absolute;left:18px;right:18px;bottom:6px;height:2px;border-radius:2px;background:var(--or-degrade);transform:scaleX(0);transition:transform .3s var(--ease)}
+.onglets button:not([aria-current="true"]):hover::after{transform:scaleX(1)}
+.btn-plus{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;color:var(--blanc);border:1px solid var(--trait);transition:.2s}
+.btn-plus:hover,.btn-plus[aria-current="true"]{border-color:var(--or);color:var(--or-clair)}
+.btn-plus svg{width:18px;height:18px}
+.marque .nom-studio{margin-left:8px}
+.onglets{gap:2px;flex-wrap:nowrap}
+.onglets button{white-space:nowrap;padding:10px 13px;font-size:14.5px}
+.btn-plus{white-space:nowrap;margin-left:6px}
+@media (max-width:1320px){.onglets button span.lbl-n{display:none}.onglets button{padding:10px 12px}}
+@media (min-width:901px){.taches .tache:nth-last-child(-n+2):nth-child(odd),.taches .tache:nth-last-child(-n+2):nth-child(even){grid-column:span 3}}
+/* menu complet */
+.menu{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:calc(80px + env(safe-area-inset-top)) 16px 120px;background:rgba(6,5,10,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease);overflow:auto}
+.menu.ouvert{opacity:1;pointer-events:auto}
+.menu[hidden]{display:none}
+.menu-boite{width:min(980px,100%);transform:translateY(16px) scale(.98);transition:transform .4s var(--ease)}
+.menu.ouvert .menu-boite{transform:none}
+.menu-titre{display:flex;align-items:end;justify-content:space-between;margin-bottom:16px}
+.menu-titre h2{margin:0}
+.menu-fermer{width:48px;height:48px;border-radius:50%;border:1px solid var(--trait);color:var(--creme);font-size:22px}
+.menu-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.menu-grille button{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:18px;background:var(--verre);border:1px solid var(--trait);min-height:76px;transition:border-color .2s,transform .2s var(--ease)}
+.menu-grille button:hover{border-color:var(--or);transform:translateY(-2px)}
+.menu-grille .ic{width:44px;height:44px;flex-shrink:0;border-radius:13px;display:grid;place-items:center;background:rgba(201,164,92,.12);color:var(--or-clair)}
+.menu-grille .ic svg{width:22px;height:22px}
+.menu-grille b{display:block;font-family:var(--titre);font-size:22px;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.menu-grille small{display:block;font-size:13px;opacity:.68;margin-top:3px}
+/* dock mobile : 5 entrées */
+@media (max-width:820px){
+  .dock{overflow:hidden}
+  .dock button{flex:1 1 0;min-width:0;position:relative}
+  .dock .pill-beta{position:absolute;top:4px;right:6px;font-size:7px;padding:2px 4px}
+  .haut{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
+  .marque .nom-studio{display:none}
+}
+/* vues : transition d'entrée plus douce */
+.vue.active{animation:entre3 .55s var(--ease)}
+@keyframes entre3{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* apparitions au défilement */
+.revele{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.revele.vu{opacity:1;transform:none}
+/* cartes : lueur qui suit le doigt / la souris */
+.carte{position:relative;background:var(--verre);box-shadow:var(--lueur)}
+.carte::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(242,220,138,.10),transparent 45%)}
+.carte:hover::before{opacity:1}
+.btn{position:relative;overflow:hidden;min-height:48px}
+.btn.or::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .7s var(--ease)}
+.btn.or:hover::after{left:120%}
+/* titres de section */
+.tete .sur{display:inline-flex;align-items:center;gap:10px}
+.tete .sur::before{content:"";width:26px;height:1.5px;background:var(--or-degrade)}
+.tete h1{text-wrap:balance}
+.tete .intro{text-wrap:pretty}
+.parcours{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.parcours span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:rgba(201,164,92,.08);border:1px solid var(--trait);font-size:14px;font-weight:600}
+.parcours i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--or-degrade);color:var(--noir);font-size:12px;font-weight:800}
+/* ACCUEIL : héros immersif */
+.heros{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:20px;min-height:min(78vh,720px);margin:-8px 0 30px}
+.heros h1{font-size:clamp(52px,8.4vw,112px);line-height:.88;margin:14px 0 18px}
+.heros h1 .l2{display:block}
+.heros .intro{font-size:19px;max-width:540px}
+.heros .actions{margin-top:26px}
+.heros-scene{position:relative;aspect-ratio:1;max-height:640px;width:100%}
+.heros-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.heros-chiffres{display:flex;gap:26px;margin-top:30px;flex-wrap:wrap}
+.heros-chiffres div{font-size:13px;opacity:.75;letter-spacing:.04em}
+.heros-chiffres b{display:block;font-family:var(--titre);font-size:34px;line-height:1;color:var(--or-clair);opacity:1}
+.defile{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:26px;height:42px;border:1.5px solid var(--trait-fort);border-radius:14px;opacity:.7}
+.defile::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--or-clair);animation:defile 1.8s var(--ease) infinite}
+@keyframes defile{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@media (max-width:900px){.heros{grid-template-columns:1fr;min-height:0;text-align:left;margin-top:-4px}.heros-scene{order:-1;max-width:360px;margin:-10px auto -20px;width:86%}.defile{display:none}.heros .intro{font-size:17px}}
+.bloc-titre{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:10px 0 16px}
+.bloc-titre h2{margin:0}
+/* bento des tâches */
+.taches{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.taches .tache{grid-column:span 2;min-height:170px;padding:22px;border-radius:24px;justify-content:flex-end}
+.taches .tache:nth-child(1),.taches .tache:nth-child(2){grid-column:span 3;min-height:230px}
+.taches .tache:nth-child(1){background:linear-gradient(160deg,rgba(106,62,161,.35),rgba(22,19,34,.7) 60%)}
+.taches .tache:nth-child(2){background:linear-gradient(160deg,rgba(201,164,92,.22),rgba(22,19,34,.7) 60%)}
+.taches .tache .tt{font-size:clamp(24px,2.4vw,32px)}
+.taches .tache .ic{position:absolute;top:20px;left:20px;margin:0}
+.taches .tache:hover{transform:translateY(-4px);border-color:var(--trait-fort);box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 0 1px rgba(242,220,138,.25)}
+.taches .tache:hover .fl{transform:translate(4px,-4px)}
+.taches .neuf{right:52px;top:22px}
+@media (max-width:900px){.taches{grid-template-columns:1fr 1fr}.taches .tache,.taches .tache:nth-child(1),.taches .tache:nth-child(2){grid-column:span 1;min-height:150px;padding:16px}.taches .tache:nth-child(1),.taches .tache:nth-child(2){grid-column:span 2;min-height:170px}.taches .tache .td{font-size:13px}}
+/* comment ça marche */
+.etapes3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:34px 0}
+.etapes3 .carte{padding:22px}
+.etapes3 i{font-style:normal;font-family:var(--titre);font-size:56px;line-height:.9;background:var(--or-degrade);-webkit-background-clip:text;background-clip:text;color:transparent}
+.etapes3 b{display:block;font-family:var(--titre);text-transform:uppercase;font-size:26px;margin:8px 0 4px}
+.etapes3 p{font-size:15px;opacity:.75}
+@media (max-width:820px){.etapes3{grid-template-columns:1fr}}
+/* pied de page */
+.pied{display:block!important;opacity:1;letter-spacing:0;text-transform:none;font-size:14px;padding:30px 20px calc(var(--dock) + 40px);border-top:1px solid var(--trait);margin-top:20px}
+.pied .slogan{font-family:var(--titre);font-size:clamp(28px,4vw,44px);text-transform:uppercase;line-height:1}
+.pied .slogan span{background:var(--or-degrade);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pied .devise{letter-spacing:.32em;text-transform:uppercase;font-size:11px;opacity:.5;margin-top:10px}
+.pied .version-pied{margin-top:10px;font-size:12px;opacity:.6}
+@media (min-width:821px){.pied{padding-bottom:36px}}
+
+/* V3.0 · corrections de l'audit (débordements mobiles, cibles tactiles) */
+@media (max-width:900px){.studio,.gen,.s3,.res-gen,.vct-gen,.demande,.qr-grille{grid-template-columns:minmax(0,1fr)!important}}
+.studio-panneau,.gen-ctl,.s3-ctl,.champ{min-width:0}
+.obs{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+.obs-carte .reglages,#studio-params .reglages{grid-template-columns:repeat(2,minmax(0,1fr))}
+.obs-carte .reglages label{min-width:0}.obs-carte .reglages input,.obs-carte .reglages select{width:100%;min-width:0}
+.champ select,.champ input,.champ textarea{max-width:100%}
+@media (max-width:520px){.emojis{grid-template-columns:repeat(2,minmax(0,1fr))}.emoji{min-width:0;padding:10px}.emoji .tailles{flex-wrap:wrap;justify-content:center;min-height:0}.emoji .tailles canvas[data-s="112"]{width:72px!important;height:72px!important}}
+canvas{max-width:100%}
+.choix button{min-height:38px}
+@media (pointer:coarse){.choix button{min-height:44px;padding:9px 14px}.son .wav,.son .jouer,.logo-carte .dl .btn,.accueil-nv .lien-nv{min-height:44px;min-width:44px}}
+
+/* V3.0 · ANIMATIONS (principes motion-design : entrée ease-out, cascade, sens, sobriété) */
+.heros .sur,.heros h1 .ligne,.heros .intro,.heros .actions,.heros-chiffres{opacity:0;transform:translateY(26px)}
+.pret .heros .sur,.pret .heros h1 .ligne,.pret .heros .intro,.pret .heros .actions,.pret .heros-chiffres{animation:monteTxt .9s var(--ease) forwards}
+.heros h1 .ligne{display:block}
+.pret .heros h1 .ligne:nth-child(1){animation-delay:.08s}.pret .heros h1 .ligne:nth-child(2){animation-delay:.18s}
+.pret .heros .intro{animation-delay:.32s}.pret .heros .actions{animation-delay:.44s}.pret .heros-chiffres{animation-delay:.56s}
+@keyframes monteTxt{to{opacity:1;transform:none}}
+.heros h1 .or{background-size:220% 100%;animation:reflet-or 6s ease-in-out 1.2s infinite}
+@keyframes reflet-or{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+.heros-scene{opacity:0;transform:scale(.92)}
+.pret .heros-scene{animation:apparait-scene 1.4s var(--ease) .15s forwards}
+@keyframes apparait-scene{to{opacity:1;transform:none}}
+/* cartes du bento : légère inclinaison 3D qui suit la souris */
+@media (hover:hover){.taches .tache{transform-style:preserve-3d;transition:transform .35s var(--ease),border-color .2s,box-shadow .3s}
+  .taches .tache.incline{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px)}}
+/* galerie : apparition en cascade */
+.modele.revele{transform:translateY(18px) scale(.98)}
+.modele.revele.vu{transform:none}
+/* menu : éléments en cascade */
+.menu .menu-grille button{opacity:0;transform:translateY(12px);transition:opacity .4s var(--ease),transform .4s var(--ease),border-color .2s}
+.menu.ouvert .menu-grille button{opacity:1;transform:none}
+.menu.ouvert .menu-grille button:nth-child(1){transition-delay:0ms}.menu.ouvert .menu-grille button:nth-child(2){transition-delay:35ms}.menu.ouvert .menu-grille button:nth-child(3){transition-delay:70ms}.menu.ouvert .menu-grille button:nth-child(4){transition-delay:105ms}.menu.ouvert .menu-grille button:nth-child(5){transition-delay:140ms}.menu.ouvert .menu-grille button:nth-child(6){transition-delay:175ms}.menu.ouvert .menu-grille button:nth-child(7){transition-delay:210ms}.menu.ouvert .menu-grille button:nth-child(8){transition-delay:245ms}.menu.ouvert .menu-grille button:nth-child(9){transition-delay:280ms}.menu.ouvert .menu-grille button:nth-child(10){transition-delay:315ms}
+/* retour tactile */
+.btn:active,.tache:active,.dock button:active,.choix button:active{transform:scale(.97)}
+.dock button{transition:background .3s var(--ease),color .3s,opacity .3s,transform .15s}
+.dock button[aria-current="true"] svg{animation:rebond-ic .45s var(--ease)}
+@keyframes rebond-ic{40%{transform:translateY(-3px) scale(1.12)}}
+/* écran de chargement : l'étoile apparaît puis tout s'efface */
+.chargement img{animation:charge-in .9s var(--ease) both,pulse 1.4s ease-in-out .9s infinite}
+@keyframes charge-in{from{opacity:0;transform:scale(.7) rotate(-25deg);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+/* changement de vue : fondu croisé natif quand le navigateur le permet */
+::view-transition-old(root){animation:.25s ease-out both vt-sort}
+::view-transition-new(root){animation:.45s var(--ease) both vt-entre}
+@keyframes vt-sort{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-entre{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.heros .sur,.heros h1 .ligne,.heros .intro,.heros .actions,.heros-chiffres,.heros-scene{opacity:1!important;transform:none!important;animation:none!important}.heros h1 .or{animation:none}.menu .menu-grille button{opacity:1;transform:none;transition:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+.sommaire{background:linear-gradient(180deg,rgba(9,8,13,.94),rgba(9,8,13,.86));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);top:68px;padding:10px 6px;border-radius:0 0 16px 16px}
+.son .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.son-txt{min-width:0}
+@media (prefers-reduced-motion:reduce){.vue.active{animation:none}.revele{opacity:1;transform:none;transition:none}.btn.or::after,.defile::after{display:none}.carte::before{display:none}}
 </style>
 </head>
 <body>
@@ -440,7 +637,7 @@ body:not(.edition) .barre-mobile{display:none!important}
   <header class="haut">
     <a class="marque" href="#accueil" data-aller="accueil">
       <img src="assets/logos/logo-mansur_or.svg" alt="">
-      <div><div class="n1">MANSUR</div><div class="n2">NAJM Lab<span class="beta">BETA</span></div></div>
+      <div><div class="n1">MANSUR <span class="nom-studio">Studio</span></div><div class="n2">NAJM Lab<span class="version" id="badge-version">v3.0</span></div></div>
     </a>
     <nav class="onglets" aria-label="Sections" id="onglets"></nav>
   </header>
@@ -448,13 +645,25 @@ body:not(.edition) .barre-mobile{display:none!important}
   <main>
     <!-- ACCUEIL -->
     <section class="vue" id="v-accueil">
-      <div class="tete">
-        <div class="sur">NAJM Lab · l'outil du staff</div>
-        <h1>Que veux-tu <span class="or">faire</span> ?</h1>
-        <p class="intro">Choisis ton besoin : NAJM Lab t'emmène au bon outil. Tout est déjà aux couleurs de MANSUR.</p>
+      <div class="heros">
+        <div class="heros-txt">
+          <div class="sur">NAJM Lab · par MANSUR Studio</div>
+          <h1><span class="ligne">Donne vie</span><span class="ligne">à tes <span class="or">projets</span></span></h1>
+          <p class="intro">Visuels, vidéos, 3D, live Twitch : tout l'univers MANSUR en quelques clics. Tu choisis, tu personnalises, tu télécharges. Les couleurs, les polices et le logo sont déjà réglés.</p>
+          <div class="actions"><button class="btn or" data-aller="creer">Créer un visuel</button><button class="btn ligne" data-aller="montage">Faire une intro vidéo</button></div>
+          <div class="heros-chiffres"><div><b id="nb-modeles">60+</b>modèles de visuels</div><div><b>9</b>intros, outros et transitions</div><div><b>3D</b>animations en direct</div></div>
+        </div>
+        <div class="heros-scene" aria-hidden="true"><canvas id="heros-toile"></canvas></div>
+        <span class="defile" aria-hidden="true"></span>
       </div>
+      <div class="bloc-titre revele"><div><div class="sur">Par où commencer</div><h2>Que veux-tu <span class="or">faire</span> ?</h2></div></div>
       <div class="taches" id="taches"></div>
-      <div class="accueil-nv carte" id="accueil-nv"></div>
+      <div class="etapes3">
+        <div class="carte revele"><i>01</i><b>Choisis</b><p>Un modèle, une intro vidéo ou une scène 3D. Chaque outil t'explique quoi faire.</p></div>
+        <div class="carte revele"><i>02</i><b>Personnalise</b><p>Change les textes, le fond, les couleurs et le format. Tu vois le résultat en direct.</p></div>
+        <div class="carte revele"><i>03</i><b>Télécharge</b><p>PNG, vidéo MP4 ou WebM, prêts pour Insta, TikTok, Discord, Twitch ou l'impression.</p></div>
+      </div>
+      <div class="accueil-nv carte revele" id="accueil-nv"></div>
     </section>
 
     <!-- CRÉER -->
@@ -567,9 +776,10 @@ body:not(.edition) .barre-mobile{display:none!important}
     <!-- OUTIL MONTAGE -->
     <section class="vue" id="v-montage">
       <div class="tete">
-        <div class="sur">TikTok · Reels · Shorts · YouTube</div>
+        <div class="sur">Vidéo · TikTok · Reels <span class="pill-beta">BETA</span></div>
         <h1>Outil <span class="or">montage</span></h1>
-        <p class="intro">Intros, outros et transitions aux couleurs de MANSUR. Choisis un modèle, change le fond, les textes, la couleur, le format et la vitesse, puis exporte la vidéo avec son son, prête à poser dans CapCut ou ton logiciel de montage.</p>
+        <p class="intro">Intros, outros, transitions et bruitages aux couleurs de MANSUR, prêts à poser dans CapCut, Premiere ou DaVinci.</p>
+        <div class="parcours"><span><i>1</i>Choisis un modèle</span><span><i>2</i>Change fond, textes et format</span><span><i>3</i>Exporte la vidéo avec le son</span></div>
       </div>
       <div class="studio carte">
         <div class="studio-scene" id="mt-scene"><canvas id="mt-toile"></canvas></div>
@@ -584,10 +794,16 @@ body:not(.edition) .barre-mobile{display:none!important}
           <div class="champ"><span class="lbl">Format</span><div class="choix" id="mt-formats"></div></div>
           <div class="champ"><span class="lbl">Vitesse</span><div class="choix" id="mt-vitesses"></div></div>
           <label class="bascule">Logo MANSUR<input type="checkbox" id="mt-logo" checked></label>
-          <label class="bascule">Son (synthétisé, libre de droits)<input type="checkbox" id="mt-son" checked></label>
+          <label class="bascule">Son<input type="checkbox" id="mt-son" checked></label>
+          <label class="bascule">Vrais bruitages (sinon sons synthétisés)<input type="checkbox" id="mt-reel" checked></label>
           <div class="actions"><button class="btn ligne" id="mt-jouer">Rejouer</button><button class="btn or" id="mt-export">Exporter la vidéo</button><button class="btn ligne" id="mt-png">PNG</button></div>
           <p class="studio-info" id="mt-info"></p>
         </div>
+      </div>
+      <div class="section-kit" id="mt-banque">
+        <div class="ligne-titre"><h2>Banque de <span class="or">sons</span></h2><span style="opacity:.6;font-size:14px">Vrais bruitages enregistrés, sous licence CC0 : libres d'utilisation, même sans citer l'auteur. Écoute, puis télécharge en MP3.</span></div>
+        <div class="sons" id="mt-sons"><p class="studio-info">Chargement des sons…</p></div>
+        <p class="studio-info">Sources : Freesound via Openverse, licence CC0 vérifiée son par son. Liste complète avec auteurs et liens : <a href="sons/sons.json" target="_blank" rel="noopener">sons.json</a>.</p>
       </div>
       <div class="section-kit">
         <div class="ligne-titre"><h2>Intros prêtes</h2><span style="opacity:.6;font-size:14px">MP4 vertical 1080×1920, 60 i/s, son compris. Les versions 3D sont rendues dans Blender.</span></div>
@@ -654,6 +870,30 @@ body:not(.edition) .barre-mobile{display:none!important}
         </div>
         <div class="ligne-titre" style="margin-top:18px"><h3>12 propositions</h3><button class="btn ligne petit" id="gm-propositions">Nouvelles propositions</button></div>
         <div class="gen-grille" id="gm-grille"></div>
+      </div>
+    </section>
+
+    <!-- STUDIO 3D (V3, test) -->
+    <section class="vue" id="v-studio3d">
+      <div class="tete">
+        <div class="sur">Animation 3D <span class="pill-beta">BETA</span></div>
+        <h1>Studio <span class="or">3D</span></h1>
+        <p class="intro">Fais tourner le logo, une mascotte, un trophée ou ta carte joueur en 3D, dans le décor néon MANSUR. Pour un rendu cinéma (Blender), envoie le projet à FORGE.</p>
+        <div class="parcours"><span><i>1</i>Choisis une recette</span><span><i>2</i>Règle les objets</span><span><i>3</i>Exporte en vidéo ou en image</span></div>
+      </div>
+      <div class="choix s3-rec" id="s3-recettes"></div>
+      <div class="s3 carte">
+        <div class="s3-vue">
+          <div class="s3-cadre" id="s3-cadre"><canvas id="s3-toile"></canvas><div class="s3-charge" id="s3-charge">Chargement du moteur 3D…</div></div>
+          <div class="s3-lecture"><button class="btn ligne petit" id="s3-play">❚❚ Pause</button><input type="range" id="s3-temps" min="0" max="1000" value="0" aria-label="Temps"><span id="s3-t">0,0 s</span></div>
+          <div class="s3-exports" id="s3-exports">
+            <button class="btn or" data-s3x="video">Vidéo MP4 HD</button><button class="btn ligne" data-s3x="png">Image PNG</button>
+            <button class="btn ligne" data-s3x="forge">Projet pour FORGE</button><button class="btn ligne petit" data-s3x="ouvrir">Ouvrir un projet</button>
+            <input type="file" id="s3-ouvrir" accept="application/json,.json" hidden></div>
+          <div id="s3-etat" aria-live="polite"></div>
+          <p class="s3-forge">Clique un objet dans la scène pour le régler. Le projet (.json) permet à FORGE de refaire la même scène dans Blender, en qualité cinéma.</p>
+        </div>
+        <div class="s3-ctl" id="s3-ctl"></div>
       </div>
     </section>
 
@@ -754,7 +994,7 @@ body:not(.edition) .barre-mobile{display:none!important}
       </div>
     </section>
   </main>
-  <div class="pied">Progress · Have fun · Win</div>
+  <footer class="pied"></footer>
 </div>
 
 <div class="barre-mobile">
@@ -762,13 +1002,18 @@ body:not(.edition) .barre-mobile{display:none!important}
   <button class="btn ligne" data-action="partager" id="btn-partager" hidden>Partager</button>
 </div>
 <nav class="dock" id="dock" aria-label="Sections"></nav>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Toutes les sections" hidden>
+  <div class="menu-boite"><div class="menu-titre"><div><div class="sur">NAJM Lab</div><h2>Tous les <span class="or">outils</span></h2></div><button class="menu-fermer" id="menu-fermer" aria-label="Fermer le menu">✕</button></div>
+  <div class="menu-grille" id="menu-grille"></div></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.qrPret&&qrPret()"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="moteur.js?v=14"></script>
-<script src="creature.js?v=14"></script>
-<script src="montage.js?v=14"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="moteur.js?v=15"></script>
+<script src="creature.js?v=15"></script>
+<script src="montage.js?v=15"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -806,7 +1051,7 @@ const FORMATS = { post:{w:1080,h:1350,nom:"Post 4:5",court:"4:5"}, story:{w:1080
   cv:{w:1004,h:650,nom:"85 × 55 mm (300 dpi)",court:"85×55 mm"}, a6:{w:1240,h:1748,nom:"A6 (300 dpi)",court:"A6"}, a5:{w:1748,h:2480,nom:"A5 (300 dpi)",court:"A5"},
   a4:{w:2480,h:3508,nom:"A4 (300 dpi)",court:"A4"}, a3:{w:2339,h:3307,nom:"A3 (200 dpi)",court:"A3"}, a4p:{w:3508,h:2480,nom:"A4 paysage (300 dpi)",court:"A4 paysage"},
   rollup:{w:1700,h:4000,nom:"Roll-up 85 × 200 cm",court:"85×200 cm"}, sticker:{w:800,h:800,nom:"Sticker 800 px",court:"Sticker"}, pc:{w:472,h:472,nom:"4 × 4 cm (300 dpi)",court:"4×4 cm"},
-  mp:{w:591,h:2480,nom:"5 × 21 cm (300 dpi)",court:"5×21 cm"} };
+  mp:{w:591,h:2480,nom:"5 × 21 cm (300 dpi)",court:"5×21 cm"}, dbot:{w:1100,h:500,nom:"Message de bot 1100×500",court:"1100×500"} };
 
 const LIENS_QR=[["https://multy.me/SEaw6","Lien en bio"],["https://www.instagram.com/mansuresport/","Instagram"],["https://www.tiktok.com/@mansuresport","TikTok"],["https://discord.gg/ZQ3FxUECDw","Discord"],["https://www.twitch.tv/mansuresport","Twitch"],["https://x.com/mansuresport","X"],["https://www.paypal.com/ncp/payment/KYYMZBGLXTUMJ","Dons PayPal"]];
 function motsTitre(t){ const m=String(t||"").trim().toUpperCase().split(/\s+/); return m.length>1? [m[0],m.slice(1).join(" ")] : [m[0]||"",""]; }
@@ -1422,6 +1667,35 @@ const MODELES = [
   }
 },
 {
+  id:"fond-discord", groupe:"Discord", nom:"Fond vide", desc:"Le fond du règlement sans texte, pour les salons et les messages des bots.", formats:["post","story","carre","dbot","x"],
+  champs:[ {k:"droite",label:"Texte en haut à droite",type:"text",def:"Discord MANSUR",aide:"Laisse vide pour ne rien afficher."},
+    {k:"entete",label:"Logo MANSUR ESPORT en haut",type:"select",def:"oui",options:[["oui","Oui"],["non","Non"]]} ],
+  async dessin(ctx,W,H,v){
+    const u=Math.min(W,H)/1080; fond(ctx,W,H,u);
+    if(v.entete==="non"){ ctx.save(); ctx.strokeStyle=DA.cadre; ctx.lineWidth=2*u; ctx.strokeRect(34*u,34*u,W-68*u,H-68*u); ctx.restore(); }
+    else cadre(ctx,W,H,u,{droite:v.droite||""});
+  }
+},
+{
+  id:"bienvenue", groupe:"Discord", nom:"Bienvenue / Départ", desc:"Image du bot quand un membre arrive ou quitte le serveur.", formats:["dbot","bdiscord","x"],
+  champs:[ {k:"sens",label:"Message",type:"select",def:"arrivee",options:[["arrivee","Arrivée : Bienvenue dans la Victorieuse"],["depart","Départ : Merci d'avoir été un Victorieux"]]},
+    {k:"pseudo",label:"Pseudo (facultatif)",type:"text",def:"",aide:"Laisse vide pour une image commune à tous."} ],
+  async dessin(ctx,W,H,v){
+    const u=H/500, dep=v.sens==="depart"; fond(ctx,W,H,u,{filigrane:false});
+    ctx.save(); ctx.strokeStyle=DA.cadre; ctx.lineWidth=2*u; ctx.strokeRect(18*u,18*u,W-36*u,H-36*u); ctx.restore();
+    const lx=W*.2, ly=H/2, ls=250*u;
+    ctx.save(); const g=ctx.createRadialGradient(lx,ly,0,lx,ly,ls*.95); g.addColorStop(0,"rgba(242,220,138,.22)"); g.addColorStop(1,"rgba(242,220,138,0)"); ctx.fillStyle=g; ctx.fillRect(lx-ls,ly-ls,ls*2,ls*2); ctx.restore();
+    if(RES.or){ ctx.save(); ctx.shadowColor="rgba(242,220,138,.45)"; ctx.shadowBlur=36*u; ctx.drawImage(RES.or,lx-ls/2,ly-ls/2,ls,ls); ctx.restore(); }
+    const x0=W*.39, maxW=W-x0-60*u, haut=v.pseudo? 150*u : 175*u;
+    T(ctx,dep?"À BIENTÔT SUR LE SERVEUR":"DISCORD MANSUR ESPORT",x0,haut-58*u,{size:17*u,fam:SANS,w:700,ls:.4,fill:C.or,align:"left",maxW});
+    T(ctx,dep?"MERCI":"BIENVENUE",x0,haut+40*u,{size:104*u,align:"left",fill:C.creme,maxW,ombre:true});
+    T(ctx,dep?"D'AVOIR ÉTÉ":"DANS LA",x0,haut+108*u,{size:52*u,align:"left",fill:C.creme,maxW});
+    T(ctx,dep?"UN VICTORIEUX":"VICTORIEUSE",x0,haut+186*u,{size:78*u,align:"left",fill:"or",maxW,ombre:true});
+    if(v.pseudo) T(ctx,String(v.pseudo).toUpperCase(),x0,haut+252*u,{size:30*u,fam:SANS,w:700,ls:.12,fill:C.blanc,align:"left",maxW});
+    T(ctx,"PROGRESS · HAVE FUN · WIN",x0,H-48*u,{size:15*u,fam:SANS,w:500,ls:.42,fill:C.blanc,alpha:.7,align:"left",maxW});
+  }
+},
+{
   id:"carte-visite", groupe:"Print", nom:"Carte de visite", desc:"85 × 55 mm, recto et verso, 300 dpi.", formats:["cv"],
   champs:[ {k:"face",label:"Face",type:"select",def:"recto",options:[["recto","Recto (logo)"],["verso","Verso (contact)"]]},
     {k:"nom",label:"Nom",type:"text",def:"[Prénom Nom]"}, {k:"role",label:"Rôle",type:"text",def:"[Rôle dans l'asso]"}, {k:"contact",label:"Contact",type:"text",def:"[e-mail ou Discord]"}, {k:"lien",label:"QR vers",type:"select",def:"https://multy.me/SEaw6",options:[["https://multy.me/SEaw6","Lien en bio"],["https://discord.gg/ZQ3FxUECDw","Discord"],["https://www.instagram.com/mansuresport/","Instagram"]]} ],
@@ -1750,10 +2024,19 @@ function valeursParDefaut(m){ const v={da:m.da||"noir"}; const tous=m.champs.fla
 ICONES.accueil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
 ICONES.reseaux='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg>';
 ICONES.montage='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5l2 4M12 5l2 4M17 5l2 4"/><path d="m10.5 12.5 4 2-4 2z" fill="currentColor"/></svg>';
-const SECTIONS=[{id:"accueil",nom:"Accueil"},{id:"creer",nom:"Visuels"},{id:"twitch",nom:"Twitch"},{id:"montage",nom:"Montage"},{id:"mascotte",nom:"Mascotte"},{id:"evenements",nom:"Événements"},{id:"kit",nom:"Marque"},{id:"qr",nom:"QR code"},{id:"demande",nom:"Demander"}];
+ICONES.studio3d='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>';
+const SECTIONS=[{id:"accueil",nom:"Accueil"},{id:"creer",nom:"Visuels"},{id:"montage",nom:"Montage",beta:true},{id:"studio3d",nom:"Studio 3D",beta:true},{id:"twitch",nom:"Twitch"},{id:"mascotte",nom:"Mascotte"},{id:"evenements",nom:"Événements"},{id:"kit",nom:"Marque"},{id:"qr",nom:"QR code"},{id:"demande",nom:"Demander"}];
+const NAV_HAUT=["accueil","creer","montage","studio3d","twitch","kit"], NAV_DOCK=["accueil","creer","montage","studio3d"];
+const DESC_SECTIONS={accueil:"Le point de départ",creer:"Posts, stories, affiches, Discord",montage:"Intros, outros, transitions, sons",studio3d:"Logo, mascottes et trophée en 3D",twitch:"Écrans, overlay, alertes, emojis",mascotte:"Crée ta mascotte de A à Z",evenements:"Affiches, badges, signalétique",kit:"Logos, couleurs, bannières réseaux",qr:"QR codes prêts à imprimer",demande:"Un visuel sur-mesure"};
+const ICONE_MENU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
+function ouvrirMenu(o){ const m=$("#menu"); if(o){ m.hidden=false; requestAnimationFrame(()=>m.classList.add("ouvert")); $("#menu-fermer").focus(); } else { m.classList.remove("ouvert"); setTimeout(()=>{ m.hidden=true; },300); } }
 function construireNav(){
-  const html=SECTIONS.map(s=>`<button data-aller="${s.id}">${ICONES[s.id]}<span>${s.nom}</span></button>`).join("");
-  $("#onglets").innerHTML=html; $("#dock").innerHTML=html;
+  const btn=s=>`<button data-aller="${s.id}">${ICONES[s.id]}<span class="lbl-n">${s.nom}</span>${s.beta?'<span class="pill-beta">BETA</span>':""}</button>`;
+  $("#onglets").innerHTML=SECTIONS.filter(s=>NAV_HAUT.includes(s.id)).map(btn).join("")+`<button class="btn-plus" data-menu="1" aria-label="Tous les outils">${ICONE_MENU}<span>Tout</span></button>`;
+  $("#dock").innerHTML=SECTIONS.filter(s=>NAV_DOCK.includes(s.id)).map(s=>`<button data-aller="${s.id}">${ICONES[s.id]}<span>${s.id==="studio3d"?"3D":s.nom}</span>${s.beta?'<span class="pill-beta">BETA</span>':""}</button>`).join("")+`<button data-menu="1" aria-label="Tous les outils">${ICONE_MENU}<span>Menu</span></button>`;
+  $("#menu-grille").innerHTML=SECTIONS.map(s=>`<button data-aller="${s.id}" data-menu-item="1"><span class="ic">${ICONES[s.id]}</span><span><b>${s.nom} ${s.beta?'<span class="pill-beta">BETA</span>':""}</b><small>${DESC_SECTIONS[s.id]||""}</small></span></button>`).join("");
+  document.addEventListener("click",e=>{ if(e.target.closest("[data-menu]")){ ouvrirMenu(true); return; } if(e.target.closest("#menu-fermer")||e.target===$("#menu")) ouvrirMenu(false); if(e.target.closest("[data-menu-item]")) ouvrirMenu(false); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#menu").hidden) ouvrirMenu(false); });
   document.addEventListener("click",e=>{ const b=e.target.closest("[data-aller]"); if(!b) return; e.preventDefault(); aller(b.dataset.aller); });
 }
 function aller(id, sansHistorique){
@@ -1761,11 +2044,14 @@ function aller(id, sansHistorique){
   $$(".vue").forEach(v=>v.classList.toggle("active", v.id==="v-"+vue));
   const onglet = vue==="editeur"? ((ED.modele&&ED.modele.cat)||"creer") : vue;
   $$("[data-aller]").forEach(b=>{ if(b.closest(".onglets,.dock")) b.setAttribute("aria-current", b.dataset.aller===onglet); });
+  $$(".onglets [data-menu],.dock [data-menu]").forEach(b=>b.setAttribute("aria-current", !NAV_HAUT.includes(onglet)&&b.closest(".onglets")? "true" : (!NAV_DOCK.includes(onglet)&&b.closest(".dock")? "true":"false")));
+  requestAnimationFrame(reveler);
   document.body.classList.toggle("edition", vue==="editeur");
   const actif=$("#dock [aria-current=\"true\"]"); if(actif&&actif.scrollIntoView) try{ actif.scrollIntoView({inline:"center",block:"nearest"}); }catch(e){}
   if(!sansHistorique && location.hash!=="#"+vue) history.pushState(null,"","#"+vue);
   window.scrollTo({top:0,behavior:"instant"});
   if(vue==="qr") dessinerQR();
+  if(vue==="studio3d") import("./studio3d.js?v=15").then(m=>m.demarrer()).catch(e=>{ console.error(e); const c=$("#s3-charge"); if(c) c.textContent="Le Studio 3D n'a pas pu se charger (connexion internet nécessaire)."; });
   if(typeof construireOnglet==="function") construireOnglet(vue==="editeur"? "" : vue);
 }
 window.addEventListener("popstate",()=>{ const h=location.hash.slice(1); aller(h==="editeur" && !ED.modele? "creer" : h||"accueil", true); });
@@ -2077,8 +2363,9 @@ function construireVct(){
 /* =====================================================================
    VERSION + NOUVEAUTÉS
    ===================================================================== */
-const VERSION={num:"2.8", date:"14/12/2026"};
+const VERSION={num:"3.0", date:"14/12/2026"};
 const NOUVEAUTES=[
+  {v:"3.0", date:"14/12/2026", l:["NAJM Lab sort de la BETA : nouvelle version plus belle et plus simple, sur téléphone comme sur ordinateur (accueil animé, menu « Tout », apparitions en douceur).","Studio 3D (BETA) : anime le logo, les mascottes, un trophée ou ta carte joueur en 3D dans le décor néon, puis exporte en vidéo HD ou en PNG.","Outil montage (BETA) : banque de vrais bruitages (whoosh, impacts, montées, clics, foule…) libres de droits, à écouter et télécharger, et utilisés dans les intros.","Discord : fond vide pour les salons et images de bienvenue et de départ pour le bot."]},
   {v:"2.8", date:"14/12/2026", l:["Outil montage : nouvelle section pour créer des intros, des outros et des transitions aux couleurs de MANSUR (fond, textes, couleur, format 9:16, 16:9 ou 1:1, vitesse, son), exportées en vidéo.","Intros prêtes à télécharger : 3D cinéma sur fond noir, cinématique (texte argent en diagonale), logo 3D néon, étoile animée, écran noir et logo fixe.","Transitions à fond transparent (étoile, flash or, diagonale) à poser entre deux plans."]},
   {v:"2.7", date:"09/12/2026", l:["Discord : bannière du serveur recadrée (logo plus grand, visible sous le nom du serveur) et nouveau fond d'invitation 1920×1080.","Bannières : ligne « Esport · Valorant · Premier · @ » retirée par défaut, plus d'espace sous MANSUR ESPORT, réglage de la taille du logo."]},
   {v:"2.6", date:"09/12/2026", l:[
@@ -2096,9 +2383,9 @@ const NOUVEAUTES=[
   {v:"2.0", date:"08/12/2026", l:["NAJM Lab V2 : sons, Twitch complet, événements, logo DA VCT."]}
 ];
 function construireVersion(){
-  $$(".beta").forEach(b=>{ b.textContent="BETA · v"+VERSION.num; b.title="Voir les nouveautés"; b.setAttribute("role","button"); b.tabIndex=0;
+  $$(".version").forEach(b=>{ b.textContent="v"+VERSION.num; b.title="Voir les nouveautés"; b.setAttribute("role","button"); b.tabIndex=0;
     b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); ouvrirNouveautes(); }); });
-  const p=$(".pied"); if(p) p.innerHTML=`Progress · Have fun · Win<br><button class="version-pied" type="button">NAJM Lab BETA v${VERSION.num} · mise à jour du ${VERSION.date}</button>`;
+  const p=$(".pied"); if(p) p.innerHTML=`<div class="slogan">MANSUR Studio <span>donne vie à tes projets</span></div><div class="devise">Progress · Have fun · Win</div><button class="version-pied" type="button">NAJM Lab v${VERSION.num} · mise à jour du ${VERSION.date} · voir les nouveautés</button>`;
   const vp=$(".version-pied"); if(vp) vp.addEventListener("click",ouvrirNouveautes);
 }
 function ouvrirNouveautes(){
@@ -2113,6 +2400,7 @@ function ouvrirNouveautes(){
    ACCUEIL : « Que veux-tu faire ? »
    ===================================================================== */
 const TACHES=[
+  {aller:"studio3d", ic:"studio3d", t:"Une animation 3D", d:"Logo, mascotte, joueur ou trophée en 3D, exporté en vidéo HD.", neuf:true},
   {aller:"montage", ic:"montage", t:"Une intro, une outro, une transition", d:"Outil montage : intros « MANSUR ESPORT présente », outros et transitions à personnaliser.", neuf:true},
   {aller:"creer", ic:"creer", t:"Un post ou une story", d:"Match day, résultat, MVP, planning, recrutement… en 3 étapes."},
   {aller:"kit", ancre:"kit-reseaux", ic:"reseaux", t:"Logo et bannières réseaux", d:"Photo de profil et bannière pour X, Twitch, Insta, TikTok, Discord…"},
@@ -2125,6 +2413,8 @@ const TACHES=[
 ];
 function construireAccueil(){
   $("#taches").innerHTML=TACHES.map((t,i)=>`<button class="tache carte" data-tache="${i}">${t.neuf?'<span class="neuf">Nouveau</span>':""}<span class="ic">${ICONES[t.ic]||ICONES.kit}</span><span class="tt">${t.t}</span><span class="td">${t.d}</span><span class="fl">→</span></button>`).join("");
+  $$("#taches .tache").forEach(t=>t.classList.add("revele"));
+  const nb=$("#nb-modeles"); if(nb&&typeof MODELES!=="undefined") setTimeout(()=>compteur(nb,MODELES.length),900);
   $("#taches").addEventListener("click",e=>{ const b=e.target.closest("[data-tache]"); if(!b) return; const t=TACHES[+b.dataset.tache]; if(t.lien){ location.href=t.lien; return; } aller(t.aller);
     if(t.ancre) setTimeout(()=>{ const el=document.getElementById(t.ancre); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },120); });
   $("#accueil-nv").innerHTML=`<b>Nouveau dans la v${VERSION.num}</b> · ${NOUVEAUTES[0].l.slice(0,2).map(x=>x.split(" : ")[0].replace(/\.$/,"")).join(" · ")} <button class="lien-nv" type="button">Tout voir</button>`;
@@ -2816,6 +3106,55 @@ function construireDemande(){ /* lien en dur dans le HTML : vraie balise <a>, co
 /* =====================================================================
    DÉMARRAGE
    ===================================================================== */
+
+/* =====================================================================
+   V3 · EFFETS : héros animé, apparitions au défilement, lueur des cartes
+   ===================================================================== */
+const MOINS_ANIM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let OBS_REVELE=null;
+function reveler(){
+  $$(".vue.active .modele:not(.revele):not(.vu-carte)").forEach(m=>m.classList.add("revele"));
+  const els=$$(".vue.active .revele:not(.vu), .vue.active .carte:not(.revele):not(.vu-carte)");
+  if(MOINS_ANIM||!("IntersectionObserver" in window)){ els.forEach(e=>e.classList.add("vu")); return; }
+  if(!OBS_REVELE) OBS_REVELE=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("vu"); OBS_REVELE.unobserve(e.target); } }),{rootMargin:"0px 0px -8% 0px"});
+  els.forEach((e,i)=>{ if(!e.classList.contains("revele")){ e.classList.add("vu-carte"); return; } e.style.transitionDelay=Math.min(i%6,5)*60+"ms"; OBS_REVELE.observe(e); });
+}
+
+function compteur(el,fin){ if(!el) return; if(MOINS_ANIM){ el.textContent=fin; return; } const t0=performance.now(), d=1100; const pas=n=>{ const k=Math.min(1,(n-t0)/d), e=1-Math.pow(1-k,3); el.textContent=Math.round(fin*e)+(k<1?"":""); if(k<1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
+function inclinaison(){ if(MOINS_ANIM||!matchMedia("(hover:hover)").matches) return;
+  document.addEventListener("pointermove",e=>{ const c=e.target.closest&&e.target.closest(".taches .tache"); $$(".taches .tache.incline").forEach(x=>{ if(x!==c){ x.classList.remove("incline"); x.style.removeProperty("--rx"); x.style.removeProperty("--ry"); } });
+    if(!c) return; const r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; c.classList.add("incline"); c.style.setProperty("--ry",(x*7).toFixed(2)+"deg"); c.style.setProperty("--rx",(-y*7).toFixed(2)+"deg"); },{passive:true}); }
+function lueurCartes(){
+  document.addEventListener("pointermove",e=>{ const c=e.target.closest&&e.target.closest(".carte"); if(c){ const r=c.getBoundingClientRect(); c.style.setProperty("--mx",(e.clientX-r.left)+"px"); c.style.setProperty("--my",(e.clientY-r.top)+"px"); }
+    const d=$(".decor"); if(d){ d.style.setProperty("--px",(e.clientX/innerWidth*100)+"%"); d.style.setProperty("--py",(e.clientY/innerHeight*100)+"%"); } },{passive:true});
+}
+/* Héros : le logo MANSUR, l'étoile Najm qui tourne, des anneaux d'or en orbite et des étincelles */
+function heros(){
+  const cv=$("#heros-toile"); if(!cv) return; const ctx=cv.getContext("2d"); let W=0,H=0,dpr=1, souris={x:0,y:0}, t0=performance.now();
+  const taille=()=>{ const r=cv.getBoundingClientRect(); dpr=Math.min(2,devicePixelRatio||1); W=r.width; H=r.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); };
+  taille(); addEventListener("resize",taille);
+  cv.parentElement.addEventListener("pointermove",e=>{ const r=cv.getBoundingClientRect(); souris={x:(e.clientX-r.left)/r.width-.5,y:(e.clientY-r.top)/r.height-.5}; },{passive:true});
+  const etincelles=Array.from({length:46},()=>({a:Math.random()*Math.PI*2,r:.28+Math.random()*.24,v:(.04+Math.random()*.08)*(Math.random()<.5?-1:1),s:.6+Math.random()*1.8,p:Math.random()*6}));
+  const dessiner=now=>{
+    const t=MOINS_ANIM? 2 : (now-t0)/1000; if(!W){ taille(); }
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    const cx=W/2+souris.x*W*.04, cy=H/2+souris.y*H*.04+Math.sin(t*.9)*H*.012, L=Math.min(W,H)*.56;
+    // halo
+    let g=ctx.createRadialGradient(cx,cy,0,cx,cy,L*.95); g.addColorStop(0,"rgba(242,214,140,.22)"); g.addColorStop(.45,"rgba(106,62,161,.16)"); g.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // anneaux en orbite (ellipses inclinées)
+    for(let i=0;i<3;i++){ ctx.save(); ctx.translate(cx,cy); ctx.rotate(-.35+i*.42+t*(.05+i*.02)*(i%2?-1:1)); ctx.scale(1,.32+i*.06);
+      const rr=L*(.62+i*.14); const gr=ctx.createLinearGradient(-rr,0,rr,0); gr.addColorStop(0,"rgba(242,220,138,0)"); gr.addColorStop(.5,`rgba(242,220,138,${.55-i*.12})`); gr.addColorStop(1,"rgba(242,220,138,0)");
+      ctx.strokeStyle=gr; ctx.lineWidth=1.4/(.32+i*.06); ctx.beginPath(); ctx.arc(0,0,rr,0,Math.PI*2); ctx.stroke();
+      const a=t*(.6+i*.25)+i*2; ctx.fillStyle="#F2DC8A"; ctx.shadowColor="rgba(242,220,138,.9)"; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr,2.6/(.32+i*.06)*.5,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+    // étincelles
+    etincelles.forEach(p=>{ const a=p.a+t*p.v, x=cx+Math.cos(a)*L*p.r*1.9, y=cy+Math.sin(a)*L*p.r*1.25, al=.35+.45*Math.sin(t*2+p.p)**2;
+      ctx.fillStyle=`rgba(242,220,138,${al})`; ctx.beginPath(); ctx.arc(x,y,p.s,0,Math.PI*2); ctx.fill(); });
+    // logo : corps fixe, étoile qui tourne en continu
+    if(typeof mtLogo==="function"&&RES.or){ ctx.save(); ctx.translate(cx,cy); ctx.rotate(souris.x*.06); mtLogo(ctx,0,0,L,{logo:true,fond:"nuit"},{rot:t*26,halo:.35+.15*Math.sin(t*1.6)}); ctx.restore(); }
+    if(!MOINS_ANIM&&!document.hidden&&$("#v-accueil").classList.contains("active")) requestAnimationFrame(dessiner); else setTimeout(()=>requestAnimationFrame(dessiner),400);
+  };
+  requestAnimationFrame(dessiner);
+}
 function particules(){
   const d=$(".decor"); const n= innerWidth<700? 10 : 18;
   for(let i=0;i<n;i++){ const p=document.createElement("span"); p.className="particule";
@@ -2828,7 +3167,7 @@ function particules(){
 function qrPret(){ if($("#v-qr.active")) dessinerQR(); if(ED.modele && /qr|lien/.test(JSON.stringify(ED.modele.champs))) apercu();
   if($("#modeles .modele")) MODELES.filter(m=>m.champs.some(c=>c.k==="lien")).forEach(m=>{ const cv=$(`[data-modele="${m.id}"] canvas`), F=FORMATS[m.formats[0]]; if(cv) rendre(cv,m,m.formats[0],valeursParDefaut(m),Math.min(480/F.h,640/F.w)); }); }
 const ERREURS_DEMARRAGE=[];
-function lever(){ const c=$("#chargement"); if(c) c.classList.add("fini"); }
+function lever(){ const c=$("#chargement"); if(c) c.classList.add("fini"); document.body.classList.add("pret"); }
 function signaler(nom,e){ ERREURS_DEMARRAGE.push(nom+" : "+(e&&e.message||e)); console.error("NAJM Lab ·",nom,e);
   let b=$("#bandeau-erreur"); if(!b){ b=document.createElement("div"); b.id="bandeau-erreur"; b.style.cssText="position:fixed;z-index:90;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));padding:10px 14px;border-radius:12px;background:#3a1414;border:1px solid #e05a4a;color:#f3ebd9;font:13px system-ui;"; document.body.appendChild(b); }
   b.innerHTML=""; const t=document.createElement("span"); t.textContent="Une partie de NAJM Lab n'a pas pu démarrer, sans doute une mise à jour en cours. Détail : "+ERREURS_DEMARRAGE.join(" · ")+" ";
@@ -2846,13 +3185,13 @@ function construireOnglet(id){ if(FAIT[id]||!PARESSEUX[id]) return; FAIT[id]=tru
 window.addEventListener("error",e=>signaler("Erreur",e.error||e.message));
 setTimeout(lever,6000);
 (async function(){
-  sur("Navigation",construireNav); sur("Version",construireVersion); sur("Accueil",construireAccueil); sur("Sommaire",construireSommaires); sur("Recherche",construireRecherche); sur("Décor",particules); sur("Kit",construireKit); sur("QR",construireQR); sur("Demande",construireDemande);
+  sur("Navigation",construireNav); sur("Lueur",lueurCartes); sur("Inclinaison",inclinaison); sur("Version",construireVersion); sur("Accueil",construireAccueil); sur("Sommaire",construireSommaires); sur("Recherche",construireRecherche); sur("Décor",particules); sur("Kit",construireKit); sur("QR",construireQR); sur("Demande",construireDemande);
   try{ await Promise.race([Promise.all([
     document.fonts.load(`800 60px ${TITRE}`), document.fonts.load(`900 60px ${TITRE}`), document.fonts.load(`60px ${LOGO}`),
     document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`600 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]), new Promise(r=>setTimeout(r,3000))]); }catch(e){}
   try{ await Promise.race([chargerRessources(), new Promise(r=>setTimeout(r,4000))]); }catch(e){ signaler("Logos",e); }
   const h=location.hash.slice(1).split("?")[0], dep= h && h!=="editeur"? h : "accueil";
-  construireOnglet(dep); sur("Ouverture",()=>aller(dep,true));
+  construireOnglet(dep); sur("Ouverture",()=>aller(dep,true)); sur("Héros",heros);
   lever();
   await sur("Galerie",construireGalerie);
   // le reste se prépare en arrière-plan, une partie à la fois
