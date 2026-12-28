@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NAJM Lab · v3.0 · MANSUR Studio</title>
+<title>NAJM Lab · v3.2 · MANSUR Studio</title>
 <meta name="description" content="NAJM Lab, l'outil graphique du staff MANSUR : visuels, Twitch, kit de marque et QR codes aux couleurs du club.">
 <meta name="theme-color" content="#0A0A0F">
 <link rel="manifest" href="manifest.webmanifest">
@@ -628,6 +628,7 @@ canvas{max-width:100%}
 .son .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.son-txt{min-width:0}
 @media (prefers-reduced-motion:reduce){.vue.active{animation:none}.revele{opacity:1;transform:none;transition:none}.btn.or::after,.defile::after{display:none}.carte::before{display:none}}
 </style>
+<link rel="stylesheet" href="libre.css?v=16">
 </head>
 <body>
 <div class="chargement" id="chargement"><img src="assets/logos/logo-mansur_or.svg" alt=""></div>
@@ -637,7 +638,7 @@ canvas{max-width:100%}
   <header class="haut">
     <a class="marque" href="#accueil" data-aller="accueil">
       <img src="assets/logos/logo-mansur_or.svg" alt="">
-      <div><div class="n1">MANSUR <span class="nom-studio">Studio</span></div><div class="n2">NAJM Lab<span class="version" id="badge-version">v3.0</span></div></div>
+      <div><div class="n1">MANSUR <span class="nom-studio">Studio</span></div><div class="n2">NAJM Lab<span class="version" id="badge-version">v3.2</span></div></div>
     </a>
     <nav class="onglets" aria-label="Sections" id="onglets"></nav>
   </header>
@@ -673,6 +674,7 @@ canvas{max-width:100%}
         <h1>Crée un visuel <span class="or">MANSUR</span></h1>
         <p class="intro">1. Choisis un modèle. 2. Remplis les infos. 3. Télécharge. Les couleurs, les polices et le logo sont déjà réglés.</p>
       </div>
+      <div class="lb-actions"><button class="btn ligne" data-aller="creations">Page blanche et mes créations</button></div>
       <label class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="recherche-modele" placeholder="Chercher un modèle : résultat, MVP, planning…" aria-label="Chercher un modèle"></label>
       <p id="recherche-vide" hidden style="opacity:.7;margin-bottom:16px">Aucun modèle ne correspond. Essaie un autre mot, ou fais une demande sur-mesure.</p>
       <div class="modeles" id="modeles"></div>
@@ -690,6 +692,7 @@ canvas{max-width:100%}
         <div class="panneau carte">
           <div class="sur" id="ed-sur">Modèle</div>
           <h2 id="ed-titre">Visuel</h2>
+          <div class="appel-libre"><p>Envie d'aller plus loin ? Déplace, recolore, ajoute ou enlève ce que tu veux. Le modèle d'origine reste intact.</p><button class="btn ligne" id="btn-libre">Personnaliser librement</button></div>
           <div id="champs"></div>
           <div class="actions bureau">
             <button class="btn or" data-action="telecharger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Télécharger le PNG</button>
@@ -697,6 +700,10 @@ canvas{max-width:100%}
         </div>
       </div>
     </section>
+
+    <!-- ÉDITEUR LIBRE + MES CRÉATIONS (v3.2) : contenu construit par libre.js -->
+    <section class="vue" id="v-libre" aria-label="Éditeur libre"></section>
+    <section class="vue" id="v-creations"></section>
 
     <!-- TWITCH -->
     <section class="vue" id="v-twitch">
@@ -1011,9 +1018,11 @@ canvas{max-width:100%}
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.qrPret&&qrPret()"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script src="moteur.js?v=15"></script>
-<script src="creature.js?v=15"></script>
-<script src="montage.js?v=15"></script>
+<script src="moteur.js?v=16"></script>
+<script src="creature.js?v=16"></script>
+<script src="montage.js?v=16"></script>
+<script src="libre-moteur.js?v=16"></script>
+<script src="libre.js?v=16"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2025,9 +2034,10 @@ ICONES.accueil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 ICONES.reseaux='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg>';
 ICONES.montage='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5l2 4M12 5l2 4M17 5l2 4"/><path d="m10.5 12.5 4 2-4 2z" fill="currentColor"/></svg>';
 ICONES.studio3d='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>';
-const SECTIONS=[{id:"accueil",nom:"Accueil"},{id:"creer",nom:"Visuels"},{id:"montage",nom:"Montage",beta:true},{id:"studio3d",nom:"Studio 3D",beta:true},{id:"twitch",nom:"Twitch"},{id:"mascotte",nom:"Mascotte"},{id:"evenements",nom:"Événements"},{id:"kit",nom:"Marque"},{id:"qr",nom:"QR code"},{id:"demande",nom:"Demander"}];
+ICONES.creations='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16l1-3.500L15.500 6 18 8.500 11.500 15z"/></svg>';
+const SECTIONS=[{id:"accueil",nom:"Accueil"},{id:"creer",nom:"Visuels"},{id:"creations",nom:"Mes créations"},{id:"montage",nom:"Montage",beta:true},{id:"studio3d",nom:"Studio 3D",beta:true},{id:"twitch",nom:"Twitch"},{id:"mascotte",nom:"Mascotte"},{id:"evenements",nom:"Événements"},{id:"kit",nom:"Marque"},{id:"qr",nom:"QR code"},{id:"demande",nom:"Demander"}];
 const NAV_HAUT=["accueil","creer","montage","studio3d","twitch","kit"], NAV_DOCK=["accueil","creer","montage","studio3d"];
-const DESC_SECTIONS={accueil:"Le point de départ",creer:"Posts, stories, affiches, Discord",montage:"Intros, outros, transitions, sons",studio3d:"Logo, mascottes et trophée en 3D",twitch:"Écrans, overlay, alertes, emojis",mascotte:"Crée ta mascotte de A à Z",evenements:"Affiches, badges, signalétique",kit:"Logos, couleurs, bannières réseaux",qr:"QR codes prêts à imprimer",demande:"Un visuel sur-mesure"};
+const DESC_SECTIONS={accueil:"Le point de départ",creer:"Posts, stories, affiches, Discord",creations:"Éditeur libre et pages blanches",montage:"Intros, outros, transitions, sons",studio3d:"Logo, mascottes et trophée en 3D",twitch:"Écrans, overlay, alertes, emojis",mascotte:"Crée ta mascotte de A à Z",evenements:"Affiches, badges, signalétique",kit:"Logos, couleurs, bannières réseaux",qr:"QR codes prêts à imprimer",demande:"Un visuel sur-mesure"};
 const ICONE_MENU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
 function ouvrirMenu(o){ const m=$("#menu"); if(o){ m.hidden=false; requestAnimationFrame(()=>m.classList.add("ouvert")); $("#menu-fermer").focus(); } else { m.classList.remove("ouvert"); setTimeout(()=>{ m.hidden=true; },300); } }
 function construireNav(){
@@ -2040,19 +2050,22 @@ function construireNav(){
   document.addEventListener("click",e=>{ const b=e.target.closest("[data-aller]"); if(!b) return; e.preventDefault(); aller(b.dataset.aller); });
 }
 function aller(id, sansHistorique){
-  const vue = id==="editeur"? "editeur" : (SECTIONS.find(s=>s.id===id)? id : "accueil");
+  if(document.body.classList.contains("libre-on") && id!=="libre") quitterLibre();
+  const vue = id==="editeur"||id==="libre"? id : (SECTIONS.find(s=>s.id===id)? id : "accueil");
   $$(".vue").forEach(v=>v.classList.toggle("active", v.id==="v-"+vue));
-  const onglet = vue==="editeur"? ((ED.modele&&ED.modele.cat)||"creer") : vue;
+  const onglet = vue==="editeur"? ((ED.modele&&ED.modele.cat)||"creer") : vue==="libre"? "creations" : vue;
   $$("[data-aller]").forEach(b=>{ if(b.closest(".onglets,.dock")) b.setAttribute("aria-current", b.dataset.aller===onglet); });
   $$(".onglets [data-menu],.dock [data-menu]").forEach(b=>b.setAttribute("aria-current", !NAV_HAUT.includes(onglet)&&b.closest(".onglets")? "true" : (!NAV_DOCK.includes(onglet)&&b.closest(".dock")? "true":"false")));
   requestAnimationFrame(reveler);
-  document.body.classList.toggle("edition", vue==="editeur");
+  document.body.classList.toggle("edition", vue==="editeur"); document.body.classList.toggle("libre-on", vue==="libre");
   const actif=$("#dock [aria-current=\"true\"]"); if(actif&&actif.scrollIntoView) try{ actif.scrollIntoView({inline:"center",block:"nearest"}); }catch(e){}
   if(!sansHistorique && location.hash!=="#"+vue) history.pushState(null,"","#"+vue);
   window.scrollTo({top:0,behavior:"instant"});
   if(vue==="qr") dessinerQR();
-  if(vue==="studio3d") import("./studio3d.js?v=15").then(m=>m.demarrer()).catch(e=>{ console.error(e); const c=$("#s3-charge"); if(c) c.textContent="Le Studio 3D n'a pas pu se charger (connexion internet nécessaire)."; });
-  if(typeof construireOnglet==="function") construireOnglet(vue==="editeur"? "" : vue);
+  if(vue==="libre") montrerLibre();
+  if(vue==="creations") construireCreations();
+  if(vue==="studio3d") import("./studio3d.js?v=16").then(m=>m.demarrer()).catch(e=>{ console.error(e); const c=$("#s3-charge"); if(c) c.textContent="Le Studio 3D n'a pas pu se charger (connexion internet nécessaire)."; });
+  if(typeof construireOnglet==="function") construireOnglet(vue==="editeur"||vue==="libre"? "" : vue);
 }
 window.addEventListener("popstate",()=>{ const h=location.hash.slice(1); aller(h==="editeur" && !ED.modele? "creer" : h||"accueil", true); });
 
@@ -2159,6 +2172,7 @@ async function partager(blob,nom){
   const f=new File([blob],nom,{type:"image/png"});
   try{ await navigator.share({files:[f]}); }catch(e){ if(e.name!=="AbortError") telecharger(blob,nom); }
 }
+$("#btn-libre").addEventListener("click",async e=>{ const b=e.currentTarget; b.disabled=true; try{ await creerDepuisModele(ED.modele,ED.fmt,{...ED.v}); } finally{ b.disabled=false; } });
 const peutPartager = (()=>{ try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(["x"])],"x.png",{type:"image/png"})]})); }catch(e){ return false; } })();
 if(peutPartager && matchMedia("(pointer:coarse)").matches) $("#btn-partager").hidden=false;
 document.addEventListener("click",async e=>{
@@ -2363,8 +2377,9 @@ function construireVct(){
 /* =====================================================================
    VERSION + NOUVEAUTÉS
    ===================================================================== */
-const VERSION={num:"3.0", date:"14/12/2026"};
+const VERSION={num:"3.2", date:"28/12/2026"};
 const NOUVEAUTES=[
+  {v:"3.2", date:"28/12/2026", l:["Personnaliser librement : ouvre n'importe quel modèle et déplace, agrandis, tourne, recolore ou supprime chaque élément. Le modèle d'origine reste intact.","Page blanche : crée ton visuel de A à Z avec textes, formes, images, logos, mascottes et étoile Najm.","Mes créations : ton travail s'enregistre tout seul dans ton navigateur, et tu peux l'exporter pour l'envoyer à quelqu'un.","Annuler et rétablir, repères d'alignement, calques, zoom et raccourcis clavier, sur ordinateur comme sur téléphone."]},
   {v:"3.0", date:"14/12/2026", l:["NAJM Lab sort de la BETA : nouvelle version plus belle et plus simple, sur téléphone comme sur ordinateur (accueil animé, menu « Tout », apparitions en douceur).","Studio 3D (BETA) : anime le logo, les mascottes, un trophée ou ta carte joueur en 3D dans le décor néon, puis exporte en vidéo HD ou en PNG.","Outil montage (BETA) : banque de vrais bruitages (whoosh, impacts, montées, clics, foule…) libres de droits, à écouter et télécharger, et utilisés dans les intros.","Discord : fond vide pour les salons et images de bienvenue et de départ pour le bot."]},
   {v:"2.8", date:"14/12/2026", l:["Outil montage : nouvelle section pour créer des intros, des outros et des transitions aux couleurs de MANSUR (fond, textes, couleur, format 9:16, 16:9 ou 1:1, vitesse, son), exportées en vidéo.","Intros prêtes à télécharger : 3D cinéma sur fond noir, cinématique (texte argent en diagonale), logo 3D néon, étoile animée, écran noir et logo fixe.","Transitions à fond transparent (étoile, flash or, diagonale) à poser entre deux plans."]},
   {v:"2.7", date:"09/12/2026", l:["Discord : bannière du serveur recadrée (logo plus grand, visible sous le nom du serveur) et nouveau fond d'invitation 1920×1080.","Bannières : ligne « Esport · Valorant · Premier · @ » retirée par défaut, plus d'espace sous MANSUR ESPORT, réglage de la taille du logo."]},
@@ -2400,6 +2415,7 @@ function ouvrirNouveautes(){
    ACCUEIL : « Que veux-tu faire ? »
    ===================================================================== */
 const TACHES=[
+  {aller:"creations", ic:"creations", t:"Créer librement", d:"Page blanche ou modèle : bouge tout, change les couleurs et les textes, ajoute tes images.", neuf:true},
   {aller:"studio3d", ic:"studio3d", t:"Une animation 3D", d:"Logo, mascotte, joueur ou trophée en 3D, exporté en vidéo HD.", neuf:true},
   {aller:"montage", ic:"montage", t:"Une intro, une outro, une transition", d:"Outil montage : intros « MANSUR ESPORT présente », outros et transitions à personnaliser.", neuf:true},
   {aller:"creer", ic:"creer", t:"Un post ou une story", d:"Match day, résultat, MVP, planning, recrutement… en 3 étapes."},
