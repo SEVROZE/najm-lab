@@ -750,14 +750,15 @@ canvas{max-width:100%}
           <p class="al-secret"><b>Garde cette clé et ces liens pour toi</b> : ils donnent accès aux notifications de la chaîne. Ne les montre pas en live et ne les poste pas sur Discord.</p>
         </div>
         <div class="carte al-cle" id="al-obs">
-          <h3>Installer dans OBS en un clic</h3>
-          <p class="studio-info" style="margin:6px 0 14px">NAJM Lab crée les sources à ta place, avec tes réglages ci-dessous. OBS doit être ouvert sur cet ordinateur. Rien n'est supprimé dans OBS.</p>
+          <h3>Relier à OBS</h3>
+          <p class="studio-info" style="margin:6px 0 14px">NAJM Lab crée les sources à ta place, puis met OBS à jour dès que tu changes un réglage : plus besoin de recopier les liens. OBS doit être ouvert sur cet ordinateur. Rien n'est supprimé dans OBS.</p>
           <div class="champ"><label for="al-obs-mdp">Mot de passe du serveur OBS</label>
             <input type="password" id="al-obs-mdp" autocomplete="off" spellcheck="false" placeholder="Colle le mot de passe ici">
             <span class="aide">Dans OBS : Outils → Paramètres du serveur WebSocket → coche « Activer le serveur WebSocket » → « Afficher les informations de connexion » → Copier. NAJM Lab ne l'enregistre pas.</span></div>
           <details class="al-port"><summary>Port du serveur</summary><div class="champ"><label for="al-obs-port">Port (4455 si tu n'as rien changé)</label><input type="number" id="al-obs-port" min="1" max="65535" value="4455"></div></details>
           <div class="actions"><button class="btn ligne" id="al-obs-relier">Se connecter à OBS</button></div>
           <div id="al-obs-choix" hidden>
+            <label class="bascule">Appliquer mes réglages dans OBS en direct<input type="checkbox" id="al-obs-direct" checked></label>
             <div class="champ"><span class="lbl">À installer</span><div class="studio-fx" id="al-obs-types"></div></div>
             <div class="champ"><span class="lbl">Les afficher dans ces scènes</span><div class="studio-fx" id="al-obs-scenes"></div></div>
             <div class="actions"><button class="btn or" id="al-obs-installer">Installer les alertes</button></div>
@@ -765,13 +766,13 @@ canvas{max-width:100%}
           <p class="studio-info" id="al-obs-etat" role="status"></p>
         </div>
         <div class="carte al-cle" id="al-mp4">
-          <h3>Version vidéo MP4</h3>
-          <p class="studio-info" style="margin:6px 0 14px">Bouton « MP4 » de chaque alerte : une vidéo de 4,5 s avec le son, sans clé ni lien. Une vidéo ne connaît pas le vrai pseudo : laisse le champ vide et Streamlabs l'écrira par-dessus.</p>
+          <h3>Version vidéo</h3>
+          <p class="studio-info" style="margin:6px 0 14px">Bouton « Vidéo » de chaque alerte : 4,5 s avec le son, sans clé ni lien et <b>sans fond</b>. Mets le fichier tel quel dans l'Alert Box de Streamlabs. Une vidéo ne connaît pas le vrai pseudo : laisse le champ vide et Streamlabs l'écrira par-dessus.</p>
           <div class="duo">
-            <div class="champ"><label for="al-fond">Fond de la vidéo</label><select id="al-fond"><option value="#09080D">Noir MANSUR</option><option value="#00FF00">Vert (à effacer dans OBS)</option></select></div>
+            <div class="champ"><label for="al-fond">Fond de la vidéo</label><select id="al-fond"><option value="">Aucun : transparent (WebM)</option><option value="#00FF00">Vert, à effacer dans OBS (MP4)</option></select></div>
             <div class="champ"><label for="al-pseudo">Texte à la place du pseudo</label><input type="text" id="al-pseudo" maxlength="30" placeholder="Vide : Streamlabs l'écrit"></div>
           </div>
-          <span class="aide" style="font-size:13px;opacity:.7">Le MP4 ne peut pas être transparent. Pour le fond vert : clic droit sur la source dans OBS → Filtres → + → Clé chromatique.</span>
+          <span class="aide" style="font-size:13px;opacity:.7">Un MP4 ne peut pas être transparent, d'où le format WebM. Seulement si ton logiciel refuse le WebM, prends le fond vert : clic droit sur la source dans OBS → Filtres → + → Clé chromatique.</span>
         </div>
         <div class="obs" id="al-liste"></div>
         <div class="ligne-titre" style="margin-top:26px"><h3>Derniers follow, abonné, don et bits</h3><span style="opacity:.6;font-size:14px">Un lien par carte. Le nom change tout seul et reste affiché.</span></div>
@@ -790,6 +791,7 @@ canvas{max-width:100%}
       </div>
       <div class="section-kit">
         <div class="ligne-titre"><h2>Animations OBS</h2><span style="opacity:.6;font-size:14px">WebM transparent 60 i/s, ou lien direct pour une source navigateur.</span></div>
+        <p class="studio-info" style="margin:-4px 0 14px">Déjà un lien dans OBS ? Clique sur « Se connecter à OBS » (carte « Relier à OBS », plus haut) : tes changements s'y appliquent tout seuls.</p>
         <div class="obs" id="obs"></div>
         <div class="fiche-obs carte">
           <h3>Ajouter une animation dans OBS</h3>
@@ -1076,6 +1078,7 @@ canvas{max-width:100%}
 <script src="moteur.js?v=19"></script>
 <script src="alertes.js?v=19"></script>
 <script src="chat.js?v=19"></script>
+<script src="webm-alpha.js?v=19"></script>
 <script src="obs-liaison.js?v=19"></script>
 <script src="creature.js?v=19"></script>
 <script src="montage.js?v=19"></script>
@@ -2437,7 +2440,7 @@ function construireVct(){
    ===================================================================== */
 const VERSION={num:"3.5", date:"30/12/2026"};
 const NOUVEAUTES=[
-  {v:"3.5", date:"30/12/2026", l:["Nouveaux overlays Twitch animés : « Just Chatting » avec le chat de la chaîne affiché tout seul, et « Intermède » avec la mascotte qui fait signe.","Dernier follow, dernier abonné, dernier don et derniers bits : une carte et un lien pour chacun, le nom change tout seul.","La mascotte tireur peut entrer quand quelqu'un écrit !mansur dans le chat.","Écran de début, pause et fin : la vidéo boucle sans saccade, en MP4.","Habillage de score réparé, et il se change depuis le chat avec !score 2 1. Les liens déjà copiés remarchent."]},
+  {v:"3.5", date:"30/12/2026", l:["Nouveaux overlays Twitch animés : « Just Chatting » avec le chat de la chaîne affiché tout seul, et « Intermède » avec la mascotte qui fait signe.","Dernier follow, dernier abonné, dernier don et derniers bits : une carte et un lien pour chacun, le nom change tout seul.","La mascotte tireur peut entrer quand quelqu'un écrit !mansur dans le chat.","Écran de début, pause et fin : la vidéo boucle sans saccade, en MP4.","Tes réglages s'appliquent tout seuls dans OBS une fois NAJM Lab relié : plus besoin de recopier les liens.","Vidéos d'alerte sans fond noir : elles sont transparentes, prêtes pour Streamlabs.","Habillage de score réparé, et il se change depuis le chat avec !score 2 1. Les liens déjà copiés remarchent."]},
   {v:"3.4", date:"30/12/2026", l:["Alertes Twitch en vidéo MP4, avec le son : un bouton sous chaque alerte, sur fond noir MANSUR ou sur fond vert à effacer dans OBS.","Installation dans OBS en un clic : NAJM Lab crée toutes les sources d'alerte à ta place, sans copier les liens un par un."]},
   {v:"3.3", date:"30/12/2026", l:["Alertes Twitch reliées à Streamlabs : le vrai pseudo, le montant du don ou le nombre de viewers du raid s'affichent tout seuls, avec ta mascotte.","Un lien séparé pour chaque alerte : follow, don, raid, abonnement, réabonnement, abonnement offert et bits. Titre, mascotte, couleur et son se règlent un par un."]},
   {v:"3.2", date:"28/12/2026", l:["Personnaliser librement : ouvre n'importe quel modèle et déplace, agrandis, tourne, recolore ou supprime chaque élément. Le modèle d'origine reste intact.","Page blanche : crée ton visuel de A à Z avec textes, formes, images, logos, mascottes et étoile Najm.","Mes créations : ton travail s'enregistre tout seul dans ton navigateur, et tu peux l'exporter pour l'envoyer à quelqu'un.","Annuler et rétablir, repères d'alignement, calques, zoom et raccourcis clavier, sur ordinateur comme sur téléphone."]},
@@ -2966,15 +2969,16 @@ function construireStudio(){
     $("#studio-params").innerHTML= a.params.length? `<div class="reglages">${a.params.map(x=>`<label>${x.label}${x.options?`<select data-sp="${x.k}">${x.options.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select>`:`<input data-sp="${x.k}" value="${esc(x.def)}">`}</label>`).join("")}</div>` : "";
     $("#studio-info").textContent=`${a.W} × ${a.H} px · ${a.boucle?"en boucle":"durée "+dureeObs(a,ST.p).toLocaleString("fr-FR",{maximumFractionDigits:1})+" s"}${a.coupe?" · point de transition "+Math.round(a.coupe/(parseFloat(ST.p.vit)||1))+" ms":""}`;
     ST.t0=performance.now(); };
+  const suivreStudio=(...cles)=>{ const v=k=>k==="acc"||k==="fond"? (ST.p.acc==="#C9A45C"&&ST.p.fond==="#09080D"?undefined:ST.p[k]) : k==="vit"&&ST.p.vit==="1"? undefined : ST.p[k]; suivreObs({a:ST.id},Object.fromEntries(cles.map(k=>[k,v(k)])),ST.p); };
   charger(ST.id); $("#studio-anim").value=ST.id;
-  $("#studio").addEventListener("change",e=>{ if(e.target.id==="studio-anim") charger(e.target.value); if(e.target.id==="studio-son"){ ST.p.sonperso=e.target.value; } });
+  $("#studio").addEventListener("change",e=>{ if(e.target.id==="studio-anim") charger(e.target.value); if(e.target.id==="studio-son"){ ST.p.sonperso=e.target.value; suivreStudio("sonperso"); } });
   $("#studio").addEventListener("input",e=>{ const t=e.target;
-    if(t.dataset.sp) ST.p[t.dataset.sp]=t.value;
-    if(t.dataset.stLibre){ ST.p[t.dataset.stLibre]=t.value; $$(`[data-st="${t.dataset.stLibre}"]`).forEach(x=>x.setAttribute("aria-pressed","false")); }
-    if(t.id==="studio-vit"){ ST.p.vit=t.value; $("#studio-vit-val").textContent=t.value+"×"; charger(ST.id); }
-    if(t.dataset.fx!==undefined){ ST.p.fxoff=$$("[data-fx]").filter(x=>!x.checked).map(x=>x.dataset.fx).join(","); } });
+    if(t.dataset.sp){ ST.p[t.dataset.sp]=t.value; suivreStudio(t.dataset.sp); }
+    if(t.dataset.stLibre){ ST.p[t.dataset.stLibre]=t.value; $$(`[data-st="${t.dataset.stLibre}"]`).forEach(x=>x.setAttribute("aria-pressed","false")); suivreStudio("acc","fond"); }
+    if(t.id==="studio-vit"){ ST.p.vit=t.value; suivreStudio("vit"); $("#studio-vit-val").textContent=t.value+"×"; charger(ST.id); }
+    if(t.dataset.fx!==undefined){ ST.p.fxoff=$$("[data-fx]").filter(x=>!x.checked).map(x=>x.dataset.fx).join(","); suivreStudio("fxoff"); } });
   $("#studio").addEventListener("click",async e=>{
-    const c=e.target.closest("[data-st]"); if(c){ ST.p[c.dataset.st]=c.dataset.c; $$(`[data-st="${c.dataset.st}"]`).forEach(x=>x.setAttribute("aria-pressed",x===c)); $(`[data-st-libre="${c.dataset.st}"]`).value=c.dataset.c; }
+    const c=e.target.closest("[data-st]"); if(c){ ST.p[c.dataset.st]=c.dataset.c; $$(`[data-st="${c.dataset.st}"]`).forEach(x=>x.setAttribute("aria-pressed",x===c)); $(`[data-st-libre="${c.dataset.st}"]`).value=c.dataset.c; suivreStudio("acc","fond"); }
     if(e.target.closest("#studio-jouer")){ ST.t0=performance.now(); const sid=sonObs(ANIMS_OBS.find(x=>x.id===ST.id),ST.p); if(sid){ const b=await rendreSon(SONS.find(x=>x.id===sid)); audio=audio||new AudioContext(); if(audio.state==="suspended") await audio.resume(); const src=audio.createBufferSource(); src.buffer=b; src.connect(audio.destination); src.start(); } }
     if(e.target.closest("#studio-lien")){ const a=ANIMS_OBS.find(x=>x.id===ST.id), p={...ST.p}; ["fxoff","sonperso"].forEach(k=>{ if(!p[k]) delete p[k]; }); if(p.vit==="1") delete p.vit; if(p.acc==="#C9A45C"&&p.fond==="#09080D"){ delete p.acc; delete p.fond; }
       const url=lienObs(a,p,URL_SITE); try{ await navigator.clipboard.writeText(url); toast("Lien OBS copié"); }catch(err){ prompt("Lien à copier :",url); } }
@@ -2992,6 +2996,10 @@ function construireStudio(){
    ===================================================================== */
 const URL_SITE="https://sevroze.github.io/najm-lab/";
 const P_OBS={};
+/* Réglage changé ici → source mise à jour dans OBS, une fois relié (carte « Relier à OBS »). */
+const DIRECT_OBS={o:null,file:new Map(),minuteur:0,dire:()=>{},rater:()=>{}};
+function suivreObs(cible,chg,actuel){ if(!DIRECT_OBS.o||!$("#al-obs-direct").checked) return; const cle=JSON.stringify(cible), d=DIRECT_OBS.file.get(cle)||{cible,chg:{}}; Object.assign(d.chg,chg); d.actuel={...actuel}; DIRECT_OBS.file.set(cle,d);
+  clearTimeout(DIRECT_OBS.minuteur); DIRECT_OBS.minuteur=setTimeout(async()=>{ const l=[...DIRECT_OBS.file.values()]; DIRECT_OBS.file.clear(); try{ let n=0; for(const x of l){ if(!DIRECT_OBS.o) return; n+=await majDansObs(DIRECT_OBS.o,x.cible,x.chg,x.actuel); } if(n){ toast("Mis à jour dans OBS"); DIRECT_OBS.dire(n); } }catch(e){ DIRECT_OBS.rater(e); } },700); }
 function construireObs(){
   ANIMS_OBS.forEach(a=>P_OBS[a.id]=paramsDefaut(a));
   $("#obs").innerHTML=ANIMS_OBS.map((a,i)=>a.direct?"":`<div class="obs-carte carte" data-obs="${i}">
@@ -2999,7 +3007,7 @@ function construireObs(){
     <div class="nom">${a.nom}</div><div class="d">${a.d}</div><div class="taille">${a.W} × ${a.H} px${a.coupe?` · point de transition ${a.coupe} ms`:""}${a.son?" · avec son":""}</div>
     ${a.params.length?`<div class="reglages">${a.params.map(x=>`<label>${x.label}${x.options?`<select data-op="${x.k}">${x.options.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select>`:`<input data-op="${x.k}" value="${esc(x.def)}">`}</label>`).join("")}</div>`:""}
     <div class="actions"><button class="btn or" data-obswebm="${i}">${a.plein?"MP4":"WebM"}</button><button class="btn ligne" data-obslien="${i}">Copier le lien OBS</button></div></div>`).join("");
-  $("#obs").addEventListener("input",e=>{ const c=e.target.closest("[data-obs]"), k=e.target.dataset.op; if(c&&k) P_OBS[ANIMS_OBS[+c.dataset.obs].id][k]=e.target.value; });
+  $("#obs").addEventListener("input",e=>{ const c=e.target.closest("[data-obs]"), k=e.target.dataset.op; if(c&&k){ const id=ANIMS_OBS[+c.dataset.obs].id; P_OBS[id][k]=e.target.value; suivreObs({a:id},{[k]:e.target.value},P_OBS[id]); } });
   $("#obs").addEventListener("click",async e=>{
     const l=e.target.closest("[data-obslien]"), w=e.target.closest("[data-obswebm]");
     if(l){ const a=ANIMS_OBS[+l.dataset.obslien], url=lienObs(a,P_OBS[a.id],URL_SITE); try{ await navigator.clipboard.writeText(url); toast("Lien OBS copié"); }catch(err){ prompt("Lien à copier :",url); } }
@@ -3024,12 +3032,12 @@ function construireAlertes(){
       <div class="nom">${nom}</div><div class="d">${quand}</div>
       <div class="reglages"><label>Titre<input data-alr="titre" maxlength="30" value="${esc(R[t].titre)}"></label><label>Mascotte<select data-alr="m">${masc.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></label><label>Couleur<input type="color" data-alr="acc" value="${R[t].acc}"></label><label>Son<select data-alr="sonperso">${sons}</select></label></div>
       ${ex.message?`<label class="bascule">Afficher le message du viewer<input type="checkbox" data-alr="messages" ${R[t].messages?"checked":""}></label>`:""}
-      <div class="actions"><button class="btn ligne" data-alessai>Essayer</button><button class="btn ligne" data-almp4>MP4</button><button class="btn or" data-allien>Copier le lien</button></div></div>`; }).join("");
+      <div class="actions"><button class="btn ligne" data-alessai>Essayer</button><button class="btn ligne" data-almp4>Vidéo</button><button class="btn or" data-allien>Copier le lien</button></div></div>`; }).join("");
   const jouer=async p=>{ const sid=sonObs(a,p); if(!sid) return; try{ const b=await rendreSon(SONS.find(x=>x.id===sid)); audio=audio||new AudioContext(); if(audio.state==="suspended") await audio.resume(); const src=audio.createBufferSource(); src.buffer=b; src.connect(audio.destination); src.start(); }catch(e){} };
   $$("[data-al]").forEach(c=>{ const t=c.dataset.al, cv=$("canvas",c); $("[data-alr=m]",c).value=R[t].m; $("[data-alr=sonperso]",c).value=R[t].sonperso; const ctx=cv.getContext("2d"); lect[t]={ctx,cv,l:new LecteurAlertes(ctx,R[t],{type:t,son:jouer})}; });
   const exemple=t=>TYPES_ALERTE.find(x=>x[0]===t)[3];
   const reglages=t=>{ const r={...R[t]}; if(r.titre===TXT_ALERTE[t][0]||!r.titre.trim()) delete r.titre; if(r.acc.toUpperCase()==="#C9A45C") delete r.acc; else r.fond="#09080D"; ["sonperso","messages"].forEach(k=>{ if(!r[k]) delete r[k]; }); return r; };
-  const changer=e=>{ const c=e.target.closest("[data-al]"), k=e.target.dataset.alr; if(!c||!k) return; R[c.dataset.al][k]=e.target.type==="checkbox"?(e.target.checked?"1":""):e.target.value; try{ localStorage.setItem(CLE,JSON.stringify(R)); }catch(err){} };
+  const changer=e=>{ const c=e.target.closest("[data-al]"), k=e.target.dataset.alr; if(!c||!k) return; R[c.dataset.al][k]=e.target.type==="checkbox"?(e.target.checked?"1":""):e.target.value; try{ localStorage.setItem(CLE,JSON.stringify(R)); }catch(err){} const r=reglages(c.dataset.al); suivreObs({a:"alerte",direct:1,type:c.dataset.al},Object.fromEntries((k==="acc"?["acc","fond"]:[k]).map(x=>[x,r[x]]))); };
   $("#al-liste").addEventListener("input",changer); $("#al-liste").addEventListener("change",changer);
   // Derniers follow, abonné, don et bits : une carte et un lien par type
   const CLED="najm-derniers", aD=ANIMS_OBS.find(x=>x.id==="dernier"), RD={}, lectD={}; let gardeD={}; try{ gardeD=JSON.parse(localStorage.getItem(CLED))||{}; }catch(e){}
@@ -3038,7 +3046,7 @@ function construireAlertes(){
       <div class="reglages"><label>Nom actuel<input data-derr="nom" maxlength="40" placeholder="${esc(ex.nom)}" value="${esc(RD[t].nom)}"></label>${ex.detail?`<label>${t==="sub"?"Durée":t==="don"?"Montant":"Nombre"}<input data-derr="detail" maxlength="20" placeholder="${esc(ex.detail)}" value="${esc(RD[t].detail)}"></label>`:""}<label>Couleur<input type="color" data-derr="acc" value="${RD[t].acc}"></label></div>
       <div class="actions"><button class="btn ligne" data-deressai>Essayer</button><button class="btn or" data-derlien>Copier le lien</button></div></div>`; }).join("");
   $$("[data-der]").forEach(c=>{ const cv=$("canvas",c), ctx=cv.getContext("2d"); lectD[c.dataset.der]={cv,ctx,l:new LecteurDernier(ctx,{},c.dataset.der)}; });
-  $("#der-liste").addEventListener("input",e=>{ const c=e.target.closest("[data-der]"), k=e.target.dataset.derr; if(!c||!k) return; RD[c.dataset.der][k]=e.target.value; try{ localStorage.setItem(CLED,JSON.stringify(RD)); }catch(err){} });
+  $("#der-liste").addEventListener("input",e=>{ const c=e.target.closest("[data-der]"), k=e.target.dataset.derr; if(!c||!k) return; RD[c.dataset.der][k]=e.target.value; try{ localStorage.setItem(CLED,JSON.stringify(RD)); }catch(err){} const r=reglagesD(c.dataset.der); suivreObs({a:"dernier",type:c.dataset.der},Object.fromEntries((k==="acc"?["acc","fond"]:["nom","detail"]).map(x=>[x,r[x]]))); });
   const reglagesD=t=>{ const r={}, x=RD[t]; if(x.nom.trim()){ r.nom=x.nom.trim(); if(x.detail.trim()) r.detail=x.detail.trim(); } if(x.acc.toUpperCase()!=="#C9A45C"){ r.acc=x.acc; r.fond="#09080D"; } return r; };
   const jeton=()=>$("#al-jeton").value.trim(), etat=x=>{ $("#al-etat").textContent=x; };
   const baseSite=["localhost","127.0.0.1"].includes(location.hostname)?new URL("./",location.href.split("#")[0].split("?")[0]).href:URL_SITE;
@@ -3047,27 +3055,27 @@ function construireAlertes(){
     if(e.target.closest("[data-deressai]")) lectD[t].l.montrer({...TYPES_DERNIER.find(x=>x[0]===t)[3],nom:"Nouveau_"+(1+Math.floor(Math.random()*98)),essai:true});
     if(e.target.closest("[data-derlien]")){ if(!jetonValide(jeton())){ toast("Colle d'abord ta clé Streamlabs"); $("#al-jeton").focus(); return; } const url=lienD(t); try{ await navigator.clipboard.writeText(url); toast("Lien copié : ne le montre pas en live"); }catch(err){ prompt("Lien à copier :",url); } } });
   // Installation automatique dans OBS
-  let obs=null; const etatObs=x=>{ $("#al-obs-etat").textContent=x; }, finObs=()=>{ if(obs) obs.fermer(); obs=null; $("#al-obs-choix").hidden=true; };
+  let obs=null; const etatObs=x=>{ $("#al-obs-etat").textContent=x; }, finObs=()=>{ if(obs) obs.fermer(); obs=DIRECT_OBS.o=null; $("#al-obs-choix").hidden=true; $("#al-obs-relier").textContent="Se connecter à OBS"; };
   const DIT={absent:"OBS ne répond pas. Vérifie qu'il est ouvert et que le serveur WebSocket est activé, puis accepte si le navigateur demande l'accès au réseau local. Avec Safari ou Firefox, essaie plutôt Chrome, Edge ou Brave.",motdepasse:"OBS refuse ce mot de passe. Recopie-le depuis « Afficher les informations de connexion ».",coupee:"OBS a coupé la liaison. Reconnecte-toi.",lent:"OBS met trop de temps à répondre. Réessaie.",nompris:"Ce nom est déjà pris par autre chose dans OBS : "};
   const erreurObs=async e=>{ finObs(); if(e.code==="absent") try{ if((await navigator.permissions.query({name:"local-network-access"})).state==="denied"){ etatObs("Ton navigateur bloque l'accès à OBS. Clique sur l'icône à gauche de l'adresse du site, autorise l'accès au réseau local, puis recharge la page."); return; } }catch(x){} console.warn("OBS :",e.code||e.message); etatObs((DIT[e.code]||"OBS a refusé une étape. ")+(e.code==="nompris"||e.code==="demande"?e.message:"")); };
   const cases=(el,cle,liste,coche)=>{ el.replaceChildren(...liste.map(([v,n])=>{ const l=document.createElement("label"), i=document.createElement("input"); i.type="checkbox"; i.dataset[cle]=v; i.checked=coche; l.append(i,n); return l; })); };
   cases($("#al-obs-types"),"obsType",[...TYPES_ALERTE.map(([t,n])=>[t,n]),...TYPES_DERNIER.map(([t,n])=>["dernier-"+t,n])],true);
-  $("#al-obs-relier").addEventListener("click",async e=>{ const b=e.currentTarget; if(!jetonValide(jeton())){ toast("Colle d'abord ta clé Streamlabs"); $("#al-jeton").focus(); return; }
-    finObs(); b.disabled=true; etatObs("Connexion à OBS… Si ton navigateur demande l'accès au réseau local ou aux appareils, clique sur « Autoriser ».");
-    try{ obs=await relierObs($("#al-obs-mdp").value.trim(),Math.min(65535,Math.max(1,parseInt($("#al-obs-port").value)||4455))); const sc=(await scenesObs(obs)).filter(x=>x!==SCENE_ALERTES&&x!==SCENE_DERNIERS); cases($("#al-obs-scenes"),"obsScene",sc.map(x=>[x,x]),false); $("#al-obs-choix").hidden=false; etatObs("Relié à OBS. Choisis tes scènes de live, puis installe."); }
+  $("#al-obs-relier").addEventListener("click",async e=>{ const b=e.currentTarget; if(obs){ finObs(); etatObs("Déconnecté d'OBS."); return; } b.disabled=true; etatObs("Connexion à OBS… Si ton navigateur demande l'accès au réseau local ou aux appareils, clique sur « Autoriser ».");
+    try{ obs=await relierObs($("#al-obs-mdp").value.trim(),Math.min(65535,Math.max(1,parseInt($("#al-obs-port").value)||4455))); const sc=(await scenesObs(obs)).filter(x=>x!==SCENE_ALERTES&&x!==SCENE_DERNIERS); cases($("#al-obs-scenes"),"obsScene",sc.map(x=>[x,x]),false); $("#al-obs-choix").hidden=false; $("#al-obs-mdp").value=""; b.textContent="Se déconnecter d'OBS"; DIRECT_OBS.o=obs; DIRECT_OBS.rater=erreurObs; DIRECT_OBS.dire=n=>etatObs(`Relié à OBS. ${n} source${n>1?"s":""} mise${n>1?"s":""} à jour à l'instant.`); const deja=(await sourcesNajm(obs)).length; etatObs(`Relié à OBS. ${deja?`${deja} source${deja>1?"s":""} NAJM Lab trouvée${deja>1?"s":""} : tes réglages s'y appliquent tout seuls tant que cette page reste ouverte.`:"Colle ta clé Streamlabs, choisis tes scènes de live, puis installe."}`); }
     catch(err){ erreurObs(err); } b.disabled=false; });
   $("#al-obs-installer").addEventListener("click",async e=>{ const b=e.currentTarget, types=$$("[data-obs-type]").filter(x=>x.checked).map(x=>x.dataset.obsType), sc=$$("[data-obs-scene]").filter(x=>x.checked).map(x=>x.dataset.obsScene);
     if(!obs) return etatObs(DIT.coupee); if(!types.length) return etatObs("Coche au moins une ligne."); if(!jetonValide(jeton())) return etatObs("Colle d'abord ta clé Streamlabs."); b.disabled=true; etatObs("Installation…");
     try{ const al=types.filter(t=>!t.startsWith("dernier-")), de=types.filter(t=>t.startsWith("dernier-")).map(t=>t.slice(8)), x={creees:0,majs:0}, plus=y=>{ x.creees+=y.creees; x.majs+=y.majs; };
       if(al.length) plus(await installerDansObs(obs,al.map(t=>({nom:TYPES_ALERTE.find(y=>y[0]===t)[1],url:lien(t)})),sc));
-      if(de.length) plus(await installerDansObs(obs,de.map(t=>({nom:TYPES_DERNIER.find(y=>y[0]===t)[1],url:lienD(t)})),sc,{W:460,H:120,scene:SCENE_DERNIERS,bas:true})); finObs(); const noms=[al.length&&SCENE_ALERTES,de.length&&SCENE_DERNIERS].filter(Boolean); $("#al-obs-mdp").value="";
-      etatObs(`C'est installé : ${x.creees} source${x.creees>1?"s":""} ajoutée${x.creees>1?"s":""}${x.majs?`, ${x.majs} mise${x.majs>1?"s":""} à jour`:""}. Dans OBS, ouvre ${noms.length>1?"les scènes":"la scène"} « ${noms.join(" » et « ")} » pour les déplacer${sc.length?"":", puis ajoute "+(noms.length>1?"ces scènes comme sources":"cette scène comme source")+" dans ta scène de live"}.`); toast("Installé dans OBS"); }
+      if(de.length) plus(await installerDansObs(obs,de.map(t=>({nom:TYPES_DERNIER.find(y=>y[0]===t)[1],url:lienD(t)})),sc,{W:460,H:120,scene:SCENE_DERNIERS,bas:true})); const noms=[al.length&&SCENE_ALERTES,de.length&&SCENE_DERNIERS].filter(Boolean);
+      etatObs(`C'est installé : ${x.creees} source${x.creees>1?"s":""} ajoutée${x.creees>1?"s":""}${x.majs?`, ${x.majs} mise${x.majs>1?"s":""} à jour`:""}. Dans OBS, ouvre ${noms.length>1?"les scènes":"la scène"} « ${noms.join(" » et « ")} » pour les déplacer${sc.length?"":", puis ajoute "+(noms.length>1?"ces scènes comme sources":"cette scène comme source")+" dans ta scène de live"}. Tes prochains réglages s'appliqueront tout seuls tant que cette page reste ouverte.`); toast("Installé dans OBS"); }
     catch(err){ erreurObs(err); } b.disabled=false; });
   $("#al-liste").addEventListener("click",async e=>{ const c=e.target.closest("[data-al]"); if(!c) return; const t=c.dataset.al;
     if(e.target.closest("[data-alessai]")) lect[t].l.ajouter({type:t,detail:"",message:"",...exemple(t)});
-    const v=e.target.closest("[data-almp4]"); if(v){ if(v.disabled) return; const vert=$("#al-fond").value==="#00FF00"; v.disabled=true; v.textContent="0 %";
-      try{ const p={...lect[t].l.params({type:t,nom:$("#al-pseudo").value.trim()||" "})}; telecharger(await alerteEnMP4(a,p,$("#al-fond").value,x=>{ v.textContent=Math.round(x*100)+" %"; }),`mansur_alerte-${t}_${vert?"fond-vert":"fond-noir"}.mp4`); toast("Vidéo MP4 téléchargée"); }
-      catch(err){ console.warn(err); toast("MP4 impossible sur ce navigateur : essaie Chrome ou Edge sur ordinateur"); } v.disabled=false; v.textContent="MP4"; }
+    const v=e.target.closest("[data-almp4]"); if(v){ if(v.disabled) return; const vert=$("#al-fond").value; v.disabled=true; v.textContent="0 %"; EXPORT_VIDEO=true;
+      try{ const p={...lect[t].l.params({type:t,nom:$("#al-pseudo").value.trim()||" "})}, nom=`mansur_alerte-${t}_`;
+        if(vert) telecharger(await alerteEnMP4(a,p,vert,x=>{ v.textContent=Math.round(x*100)+" %"; }),nom+"fond-vert.mp4"); else telecharger(await alerteTransparente(a,p,x=>{ v.textContent=Math.round(x*100)+" %"; }).catch(e=>{ console.warn(e); v.textContent="5 s…"; return enregistrerObs(a,p); }),nom+"transparent.webm"); toast("Vidéo téléchargée"); }
+      catch(err){ console.warn(err); toast("Vidéo impossible sur ce navigateur : essaie Chrome, Edge ou Brave sur ordinateur"); } EXPORT_VIDEO=false; v.disabled=false; v.textContent="Vidéo"; }
     if(e.target.closest("[data-allien]")){ if(!jetonValide(jeton())){ toast("Colle d'abord ta clé Streamlabs"); $("#al-jeton").focus(); return; }
       const url=lien(t); try{ await navigator.clipboard.writeText(url); toast("Lien copié : ne le montre pas en live"); }catch(err){ prompt("Lien à copier :",url); } } });
   let couper=null; const arreter=x=>{ if(couper) couper(); couper=null; $("#al-tester").textContent="Tester la liaison"; if(x) etat(x); };
@@ -3103,6 +3111,25 @@ async function alerteEnMP4(a,p,fond,avance=()=>{}){
     for(let i=0;i<n;i+=pas){ const l=Math.min(pas,n-i), d=new Float32Array(l*can); for(let c=0;c<can;c++) d.set(buf.getChannelData(c).subarray(i,i+l),c*l);
       const ad=new AudioData({format:"f32-planar",sampleRate:buf.sampleRate,numberOfFrames:l,numberOfChannels:can,timestamp:Math.round(i*1e6/buf.sampleRate),data:d}); ae.encode(ad); ad.close(); } await ae.flush(); }
   if(erreur) throw erreur; mux.finalize(); return new Blob([mux.target.buffer],{type:"video/mp4"});
+}
+/* WebM transparent (VP9 + Opus) calculé image par image : l'image et sa transparence sont deux flux VP9 réunis dans le même fichier. */
+async function alerteTransparente(a,p,avance=()=>{}){
+  if(!window.VideoEncoder||!window.AudioEncoder) throw new Error("WebCodecs");
+  const FPS=60, W=a.W, H=a.H, D=dureeObs(a,p), N=Math.round(D*FPS);
+  const cfg=b=>({codec:"vp09.00.31.08",width:W,height:H,bitrate:b,framerate:FPS}); if(!(await VideoEncoder.isConfigSupported(cfg(8e6))).supported) throw new Error("VP9");
+  const sid=sonObs(a,p); let buf=sid?await rendreSon(SONS.find(x=>x.id===sid)):null;
+  if(buf){ const oc=new OfflineAudioContext(2,Math.round(D*48000),48000), n=oc.createBufferSource(); n.buffer=buf; n.connect(oc.destination); n.start(); buf=await oc.startRendering(); }
+  let erreur=null, entete=null; const ko=e=>{ erreur=e; }, coul=[], alph=[], sons=[], copie=ch=>{ const d=new Uint8Array(ch.byteLength); ch.copyTo(d); return d; };
+  const e1=new VideoEncoder({output:ch=>coul.push({t:ch.timestamp,cle:ch.type==="key",d:copie(ch)}),error:ko}), e2=new VideoEncoder({output:ch=>alph.push(copie(ch)),error:ko}); e1.configure(cfg(8e6)); e2.configure(cfg(4e6));
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const ctx=cv.getContext("2d",{willReadFrequently:true}), q=W*H, yuv=new Uint8Array(q+2*Math.ceil(W/2)*Math.ceil(H/2)).fill(128);
+  for(let i=0;i<N&&!erreur;i++){ ctx.clearRect(0,0,W,H); dessinerObs(a,ctx,i/FPS,p); const px=ctx.getImageData(0,0,W,H).data; for(let k=0;k<q;k++) yuv[k]=px[k*4+3];
+    const o={codedWidth:W,codedHeight:H,timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)}, f1=new VideoFrame(px,{...o,format:"RGBX"}), f2=new VideoFrame(yuv,{...o,format:"I420"}), cle={keyFrame:i%60===0};
+    e1.encode(f1,cle); e2.encode(f2,cle); f1.close(); f2.close(); if(i%6===0){ avance(i/N); await new Promise(ok=>setTimeout(ok)); } while(e1.encodeQueueSize+e2.encodeQueueSize>16&&!erreur) await new Promise(ok=>setTimeout(ok,4)); }
+  if(erreur) throw erreur; await Promise.all([e1.flush(),e2.flush()]);
+  if(buf){ const ae=new AudioEncoder({output:(ch,m)=>{ const x=m&&m.decoderConfig&&m.decoderConfig.description; if(x&&!entete) entete=new Uint8Array(x.buffer||x); sons.push({t:ch.timestamp,d:copie(ch)}); },error:ko}); ae.configure({codec:"opus",sampleRate:48000,numberOfChannels:2,bitrate:160000}); const n=buf.length, pas=4800;
+    for(let i=0;i<n;i+=pas){ const l=Math.min(pas,n-i), d=new Float32Array(l*2); for(let k=0;k<2;k++) d.set(buf.getChannelData(k).subarray(i,i+l),k*l); const ad=new AudioData({format:"f32-planar",sampleRate:48000,numberOfFrames:l,numberOfChannels:2,timestamp:Math.round(i*1e6/48000),data:d}); ae.encode(ad); ad.close(); } await ae.flush(); }
+  if(erreur) throw erreur; if(coul.length!==N||alph.length!==N||(buf&&!entete)) throw new Error("images manquantes");
+  return assemblerWebm({largeur:W,hauteur:H,fps:FPS,duree:D,images:coul.map((x,i)=>({...x,alpha:alph[i]})),sons,opus:buf&&{entete}});
 }
 let EXPORT_VIDEO=false; // les aperçus se mettent en pause pendant un export, il va plus vite
 /* Écrans pleins : MP4 image par image (boucle exacte, sans compte à rebours car il ne peut pas boucler). Le reste : WebM transparent. */

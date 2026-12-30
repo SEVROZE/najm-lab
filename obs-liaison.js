@@ -41,3 +41,19 @@ async function installerDansObs(o,alertes,dansScenes=[],{W=1000,H=420,scene=SCEN
   for(const s of dansScenes){ if(s===scene||!scenes.includes(s)||(await contenu(s)).includes(scene)) continue; await o.demander("CreateSceneItem",{sceneName:s,sourceName:scene}); bilan.scenes++; }
   return bilan;
 }
+
+/* Mise à jour en direct : change des réglages dans l'adresse des sources NAJM Lab déjà présentes dans OBS.
+   Seuls les réglages changés bougent ; la clé après le # et tout le reste sont gardés. Marche aussi pour un lien collé à la main. */
+const CLES_TYPE=["etat","type","mode"]; // plusieurs sources de la même animation se distinguent par là (début, pause, fin…)
+async function sourcesNajm(o){ const out=[];
+  for(const x of (await o.demander("GetInputList")).inputs){ if(!String(x.unversionedInputKind||x.inputKind).startsWith("browser_source")) continue;
+    let u; try{ u=new URL((await o.demander("GetInputSettings",{inputName:x.inputName})).inputSettings.url); }catch(e){ if(e.code==="coupee") throw e; continue; }
+    if(!/\/obs\.html$/.test(u.pathname)||!["sevroze.github.io","localhost","127.0.0.1"].includes(u.hostname)) continue;
+    const q=u.searchParams; if(q.has("sa")&&q.has("sb")&&q.get("a")!=="score"){ q.set("e1",q.get("a")||""); q.set("e2",q.get("b")||""); q.delete("b"); q.set("a","score"); } // anciens liens de score
+    out.push({nom:x.inputName,u}); }
+  return out; }
+async function majDansObs(o,{a,direct,type},chg,actuel={}){ let l=(await sourcesNajm(o)).filter(x=>x.u.searchParams.get("a")===a&&(x.u.searchParams.get("direct")==="1")===!!direct&&(!type||x.u.searchParams.get("type")===type));
+  if(!type&&l.length>1){ const cle=CLES_TYPE.find(k=>k in actuel); if(cle){ if(cle in chg) return 0; l=l.filter(x=>(x.u.searchParams.get(cle)||"")===String(actuel[cle])); } }
+  let n=0; for(const x of l){ const avant=x.u.href, q=x.u.searchParams; for(const [k,v] of Object.entries(chg)) v===undefined||v===""&&k!=="map"&&k!=="nom"? q.delete(k) : q.set(k,v);
+    if(x.u.href!==avant){ await o.demander("SetInputSettings",{inputName:x.nom,inputSettings:{url:x.u.href},overlay:true}); n++; } }
+  return n; }
