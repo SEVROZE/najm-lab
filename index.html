@@ -161,7 +161,7 @@ h3{font-size:24px}
 .studio-fx input{accent-color:var(--or)}
 .al-cle{padding:20px 24px;margin-bottom:18px}.al-cle .champ{margin-bottom:12px}.al-secret{font-size:14px;line-height:1.5;margin-top:12px}.al-secret b{color:var(--or-clair)}
 .champ input[type=password]{width:100%;min-height:50px;padding:12px 15px;border-radius:14px;border:1.5px solid rgba(201,164,92,.25);background:rgba(9,8,13,.7);color:var(--creme);font-size:16px}
-@media (max-width:600px){#al-mp4 .duo{grid-template-columns:minmax(0,1fr);gap:0}#al-liste .actions .btn{padding-inline:8px;font-size:14px}}#al-liste{margin-bottom:18px}#al-liste input[type=color]{width:100%;min-height:42px;padding:4px;cursor:pointer}#al-liste .bascule{margin:10px 0 0;padding:8px 12px;font-size:14px}
+@media (max-width:600px){#al-mp4 .duo{grid-template-columns:minmax(0,1fr);gap:0}#al-liste .actions .btn{padding-inline:8px;font-size:14px}}.al-port{margin:0 0 12px;font-size:14px}.al-port summary{cursor:pointer;opacity:.75;padding:6px 0}#al-obs-choix{margin-top:16px}#al-obs-choix .studio-fx label{text-transform:none;letter-spacing:0;font-size:14px;color:var(--creme);min-height:44px;overflow-wrap:anywhere}#al-liste{margin-bottom:18px}#al-liste input[type=color]{width:100%;min-height:42px;padding:4px;cursor:pointer}#al-liste .bascule{margin:10px 0 0;padding:8px 12px;font-size:14px}
 .studio input[type=range]{width:100%;accent-color:var(--or)}
 .studio-info{font-size:13px;opacity:.65;margin-top:10px}
 #mt-scene{aspect-ratio:9/16;max-height:72vh;margin:0 auto;width:100%;background:#000}
@@ -749,6 +749,21 @@ canvas{max-width:100%}
           <p class="studio-info" id="al-etat" role="status">Colle ta clé pour débloquer les liens.</p>
           <p class="al-secret"><b>Garde cette clé et ces liens pour toi</b> : ils donnent accès aux notifications de la chaîne. Ne les montre pas en live et ne les poste pas sur Discord.</p>
         </div>
+        <div class="carte al-cle" id="al-obs">
+          <h3>Installer dans OBS en un clic</h3>
+          <p class="studio-info" style="margin:6px 0 14px">NAJM Lab crée les sources à ta place, avec tes réglages ci-dessous. OBS doit être ouvert sur cet ordinateur. Rien n'est supprimé dans OBS.</p>
+          <div class="champ"><label for="al-obs-mdp">Mot de passe du serveur OBS</label>
+            <input type="password" id="al-obs-mdp" autocomplete="off" spellcheck="false" placeholder="Colle le mot de passe ici">
+            <span class="aide">Dans OBS : Outils → Paramètres du serveur WebSocket → coche « Activer le serveur WebSocket » → « Afficher les informations de connexion » → Copier. NAJM Lab ne l'enregistre pas.</span></div>
+          <details class="al-port"><summary>Port du serveur</summary><div class="champ"><label for="al-obs-port">Port (4455 si tu n'as rien changé)</label><input type="number" id="al-obs-port" min="1" max="65535" value="4455"></div></details>
+          <div class="actions"><button class="btn ligne" id="al-obs-relier">Se connecter à OBS</button></div>
+          <div id="al-obs-choix" hidden>
+            <div class="champ"><span class="lbl">Alertes à installer</span><div class="studio-fx" id="al-obs-types"></div></div>
+            <div class="champ"><span class="lbl">Les afficher dans ces scènes</span><div class="studio-fx" id="al-obs-scenes"></div></div>
+            <div class="actions"><button class="btn or" id="al-obs-installer">Installer les alertes</button></div>
+          </div>
+          <p class="studio-info" id="al-obs-etat" role="status"></p>
+        </div>
         <div class="carte al-cle" id="al-mp4">
           <h3>Version vidéo MP4</h3>
           <p class="studio-info" style="margin:6px 0 14px">Bouton « MP4 » de chaque alerte : une vidéo de 4,5 s avec le son, sans clé ni lien. Une vidéo ne connaît pas le vrai pseudo : laisse le champ vide et Streamlabs l'écrira par-dessus.</p>
@@ -760,7 +775,7 @@ canvas{max-width:100%}
         </div>
         <div class="obs" id="al-liste"></div>
         <div class="fiche-obs carte">
-          <h3>Les mettre dans OBS</h3>
+          <h3>Les mettre dans OBS à la main</h3>
           <ol>
             <li>Pour chaque alerte : <i>Sources</i> → <i>+</i> → <i>Navigateur</i>, colle son lien, puis mets <b>1000 × 420</b>.</li>
             <li>Laisse <b>décochées</b> les deux cases « Désactiver la source quand elle n'est pas visible » et « Actualiser le navigateur quand la scène devient active », sinon des alertes peuvent se perdre.</li>
@@ -1054,6 +1069,7 @@ canvas{max-width:100%}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script src="moteur.js?v=18"></script>
 <script src="alertes.js?v=18"></script>
+<script src="obs-liaison.js?v=18"></script>
 <script src="creature.js?v=18"></script>
 <script src="montage.js?v=18"></script>
 <script src="libre-moteur.js?v=18"></script>
@@ -2414,7 +2430,7 @@ function construireVct(){
    ===================================================================== */
 const VERSION={num:"3.4", date:"30/12/2026"};
 const NOUVEAUTES=[
-  {v:"3.4", date:"30/12/2026", l:["Alertes Twitch en vidéo MP4, avec le son : un bouton sous chaque alerte, sur fond noir MANSUR ou sur fond vert à effacer dans OBS."]},
+  {v:"3.4", date:"30/12/2026", l:["Alertes Twitch en vidéo MP4, avec le son : un bouton sous chaque alerte, sur fond noir MANSUR ou sur fond vert à effacer dans OBS.","Installation dans OBS en un clic : NAJM Lab crée toutes les sources d'alerte à ta place, sans copier les liens un par un."]},
   {v:"3.3", date:"30/12/2026", l:["Alertes Twitch reliées à Streamlabs : le vrai pseudo, le montant du don ou le nombre de viewers du raid s'affichent tout seuls, avec ta mascotte.","Un lien séparé pour chaque alerte : follow, don, raid, abonnement, réabonnement, abonnement offert et bits. Titre, mascotte, couleur et son se règlent un par un."]},
   {v:"3.2", date:"28/12/2026", l:["Personnaliser librement : ouvre n'importe quel modèle et déplace, agrandis, tourne, recolore ou supprime chaque élément. Le modèle d'origine reste intact.","Page blanche : crée ton visuel de A à Z avec textes, formes, images, logos, mascottes et étoile Najm.","Mes créations : ton travail s'enregistre tout seul dans ton navigateur, et tu peux l'exporter pour l'envoyer à quelqu'un.","Annuler et rétablir, repères d'alignement, calques, zoom et raccourcis clavier, sur ordinateur comme sur téléphone."]},
   {v:"3.0", date:"14/12/2026", l:["NAJM Lab sort de la BETA : nouvelle version plus belle et plus simple, sur téléphone comme sur ordinateur (accueil animé, menu « Tout », apparitions en douceur).","Studio 3D (BETA) : anime le logo, les mascottes, un trophée ou ta carte joueur en 3D dans le décor néon, puis exporte en vidéo HD ou en PNG.","Outil montage (BETA) : banque de vrais bruitages (whoosh, impacts, montées, clics, foule…) libres de droits, à écouter et télécharger, et utilisés dans les intros.","Discord : fond vide pour les salons et images de bienvenue et de départ pour le bot."]},
@@ -3008,13 +3024,29 @@ function construireAlertes(){
   const changer=e=>{ const c=e.target.closest("[data-al]"), k=e.target.dataset.alr; if(!c||!k) return; R[c.dataset.al][k]=e.target.type==="checkbox"?(e.target.checked?"1":""):e.target.value; try{ localStorage.setItem(CLE,JSON.stringify(R)); }catch(err){} };
   $("#al-liste").addEventListener("input",changer); $("#al-liste").addEventListener("change",changer);
   const jeton=()=>$("#al-jeton").value.trim(), etat=x=>{ $("#al-etat").textContent=x; };
+  const lien=t=>lienAlerte(["localhost","127.0.0.1"].includes(location.hostname)?new URL("./",location.href.split("#")[0].split("?")[0]).href:URL_SITE,jeton(),t,reglages(t));
+  // Installation automatique dans OBS
+  let obs=null; const etatObs=x=>{ $("#al-obs-etat").textContent=x; }, finObs=()=>{ if(obs) obs.fermer(); obs=null; $("#al-obs-choix").hidden=true; };
+  const DIT={absent:"OBS ne répond pas. Vérifie qu'il est ouvert et que le serveur WebSocket est activé, puis accepte si le navigateur demande l'accès au réseau local. Avec Safari ou Firefox, essaie plutôt Chrome, Edge ou Brave.",motdepasse:"OBS refuse ce mot de passe. Recopie-le depuis « Afficher les informations de connexion ».",coupee:"OBS a coupé la liaison. Reconnecte-toi.",lent:"OBS met trop de temps à répondre. Réessaie.",nompris:"Ce nom est déjà pris par autre chose dans OBS : "};
+  const erreurObs=e=>{ finObs(); console.warn("OBS :",e.code||e.message); etatObs((DIT[e.code]||"OBS a refusé une étape. ")+(e.code==="nompris"||e.code==="demande"?e.message:"")); };
+  const cases=(el,cle,liste,coche)=>{ el.replaceChildren(...liste.map(([v,n])=>{ const l=document.createElement("label"), i=document.createElement("input"); i.type="checkbox"; i.dataset[cle]=v; i.checked=coche; l.append(i,n); return l; })); };
+  cases($("#al-obs-types"),"obsType",TYPES_ALERTE.map(([t,n])=>[t,n]),true);
+  $("#al-obs-relier").addEventListener("click",async e=>{ const b=e.currentTarget; if(!jetonValide(jeton())){ toast("Colle d'abord ta clé Streamlabs"); $("#al-jeton").focus(); return; }
+    finObs(); b.disabled=true; etatObs("Connexion à OBS…");
+    try{ obs=await relierObs($("#al-obs-mdp").value.trim(),Math.min(65535,Math.max(1,parseInt($("#al-obs-port").value)||4455))); const sc=(await scenesObs(obs)).filter(x=>x!==SCENE_ALERTES); cases($("#al-obs-scenes"),"obsScene",sc.map(x=>[x,x]),false); $("#al-obs-choix").hidden=false; etatObs("Relié à OBS. Choisis tes scènes de live, puis installe."); }
+    catch(err){ erreurObs(err); } b.disabled=false; });
+  $("#al-obs-installer").addEventListener("click",async e=>{ const b=e.currentTarget, types=$$("[data-obs-type]").filter(x=>x.checked).map(x=>x.dataset.obsType), sc=$$("[data-obs-scene]").filter(x=>x.checked).map(x=>x.dataset.obsScene);
+    if(!obs) return etatObs(DIT.coupee); if(!types.length) return etatObs("Coche au moins une alerte."); if(!jetonValide(jeton())) return etatObs("Colle d'abord ta clé Streamlabs."); b.disabled=true; etatObs("Installation…");
+    try{ const x=await installerDansObs(obs,types.map(t=>({nom:TYPES_ALERTE.find(y=>y[0]===t)[1],url:lien(t)})),sc); finObs(); $("#al-obs-mdp").value="";
+      etatObs(`C'est installé : ${x.creees} alerte${x.creees>1?"s":""} ajoutée${x.creees>1?"s":""}${x.majs?`, ${x.majs} mise${x.majs>1?"s":""} à jour`:""}. Dans OBS, ouvre la scène « ${SCENE_ALERTES} » pour les déplacer${sc.length?"":", puis ajoute cette scène comme source dans ta scène de live"}.`); toast("Alertes installées dans OBS"); }
+    catch(err){ erreurObs(err); } b.disabled=false; });
   $("#al-liste").addEventListener("click",async e=>{ const c=e.target.closest("[data-al]"); if(!c) return; const t=c.dataset.al;
     if(e.target.closest("[data-alessai]")) lect[t].l.ajouter({type:t,detail:"",message:"",...exemple(t)});
     const v=e.target.closest("[data-almp4]"); if(v){ if(v.disabled) return; const vert=$("#al-fond").value==="#00FF00"; v.disabled=true; v.textContent="0 %";
       try{ const p={...lect[t].l.params({type:t,nom:$("#al-pseudo").value.trim()||" "})}; telecharger(await alerteEnMP4(a,p,$("#al-fond").value,x=>{ v.textContent=Math.round(x*100)+" %"; }),`mansur_alerte-${t}_${vert?"fond-vert":"fond-noir"}.mp4`); toast("Vidéo MP4 téléchargée"); }
       catch(err){ console.warn(err); toast("MP4 impossible sur ce navigateur : essaie Chrome ou Edge sur ordinateur"); } v.disabled=false; v.textContent="MP4"; }
     if(e.target.closest("[data-allien]")){ if(!jetonValide(jeton())){ toast("Colle d'abord ta clé Streamlabs"); $("#al-jeton").focus(); return; }
-      const url=lienAlerte(["localhost","127.0.0.1"].includes(location.hostname)?new URL("./",location.href.split("#")[0]).href:URL_SITE,jeton(),t,reglages(t)); try{ await navigator.clipboard.writeText(url); toast("Lien copié : ne le montre pas en live"); }catch(err){ prompt("Lien à copier :",url); } } });
+      const url=lien(t); try{ await navigator.clipboard.writeText(url); toast("Lien copié : ne le montre pas en live"); }catch(err){ prompt("Lien à copier :",url); } } });
   let couper=null; const arreter=x=>{ if(couper) couper(); couper=null; $("#al-tester").textContent="Tester la liaison"; if(x) etat(x); };
   $("#al-jeton").addEventListener("input",()=>arreter(jetonValide(jeton())?"Clé collée : tu peux copier les liens ou tester la liaison.":jeton()?"Cette clé semble incomplète.":"Colle ta clé pour débloquer les liens."));
   $("#al-tester").addEventListener("click",()=>{ if(couper) return arreter("Test arrêté."); if(!jetonValide(jeton())){ toast("Colle d'abord ta clé Streamlabs"); $("#al-jeton").focus(); return; }
