@@ -66,7 +66,7 @@ class LecteurAlertes{
 
 /* Liaison : etat("connexion"|"ok"|"coupee"|"refusee"|"erreur"). Se reconnecte seule. Renvoie une fonction pour couper. */
 let _ioAlertes=null;
-function chargerSocket(){ return _ioAlertes||(_ioAlertes=new Promise((ok,non)=>{ if(window.io) return ok(window.io); const s=document.createElement("script"); s.src="socket.io.js?v=17"; s.onload=()=>ok(window.io); s.onerror=()=>{ _ioAlertes=null; non(new Error("socket.io")); }; document.head.append(s); })); }
+function chargerSocket(){ return _ioAlertes||(_ioAlertes=new Promise((ok,non)=>{ if(window.io) return ok(window.io); const s=document.createElement("script"); s.src="socket.io.js?v=18"; s.onload=()=>ok(window.io); s.onerror=()=>{ _ioAlertes=null; non(new Error("socket.io")); }; document.head.append(s); })); }
 const jetonValide=j=>/^[\w.\-]{20,2000}$/.test(j||"");
 const ADRESSE_STREAMLABS="https://sockets.streamlabs.com";
 function relierStreamlabs(jeton,surEvenement,etat=()=>{},adresse=ADRESSE_STREAMLABS){
