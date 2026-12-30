@@ -16,12 +16,14 @@
 <body>
 <canvas id="c"></canvas>
 <div id="aide"></div>
-<script src="moteur.js?v=9"></script>
+<script src="moteur.js?v=17"></script>
+<script src="alertes.js?v=17"></script>
 <script>
 "use strict";
 /* Paramètres d'adresse :
    ?a=stinger | ecran | alerte | moment | bandeau | webcam | score
    + les réglages de l'animation (ex. &etat=pause&min=5, &type=raid&nom=Sami&m=faucon, &texte=Un|Deux)
+   &direct=1&type=follow|don|raid|sub|resub|cadeau|bits#jeton=… : une alerte reliée à Streamlabs (lien créé dans NAJM Lab, onglet Twitch)
    &son=0 coupe le son · &repeter=20 rejoue toutes les 20 s (alertes, moments) */
 (async()=>{
   const q=Object.fromEntries(new URLSearchParams(location.search));
@@ -35,7 +37,14 @@
   await chargerRessources();
   // Son de la banque de synthèse
   let ac=null;
-  async function jouerSon(){ const id=sonObs(a,p); if(!id||q.son==="0") return; try{ const b=await rendreSon(SONS.find(s=>s.id===id)); ac=ac||new AudioContext(); if(ac.state==="suspended") await ac.resume(); const s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(); }catch(e){} }
+  async function jouerSon(p2=p){ const id=sonObs(a,p2); if(!id||q.son==="0") return; try{ const b=await rendreSon(SONS.find(s=>s.id===id)); ac=ac||new AudioContext(); if(ac.state==="suspended") await ac.resume(); const s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(); }catch(e){} }
+  // Alertes en direct : rien à l'écran tant que Streamlabs n'annonce rien
+  if(a.id==="alerte"&&q.direct==="1"){
+    const jeton=new URLSearchParams(location.hash.slice(1)).get("jeton")||"";
+    const lecteur=new LecteurAlertes(ctx,p,{type:p.type,son:jouerSon});
+    if(jetonValide(jeton)) relierStreamlabs(jeton,ev=>lecteur.recevoir(ev),e=>console.log("Streamlabs : "+e));
+    else console.warn("Lien incomplet : recopie-le depuis NAJM Lab, onglet Twitch.");
+    const direct=now=>{ lecteur.image(now); requestAnimationFrame(direct); }; requestAnimationFrame(direct); return; }
   // Score : clic gauche = +1 équipe 1, clic droit de l'image = +1 équipe 2 (Maj + clic = -1). Utiliser « Interagir » dans OBS.
   if(a.id==="score") addEventListener("pointerdown",e=>{ const k=e.clientX<innerWidth/2?"sa":"sb"; p[k]=Math.max(0,(parseInt(p[k])||0)+(e.shiftKey?-1:1)); });
   let debut=performance.now(); const repeter=parseFloat(q.repeter)||0, depart=performance.now();

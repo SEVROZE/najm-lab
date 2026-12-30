@@ -429,7 +429,7 @@ function particulesOr(ctx,W,H,t,n,u){
    ANIMATIONS OBS (noir et or, tuiles étoile) : utilisées par NAJM Lab et par obs.html
    Chaque animation : draw(ctx,W,H,t,p). Sons : banque de synthèse uniquement.
    ===================================================================== */
-const TXT_ALERTE={follow:["Nouveau follow","salut","follow-epique"],sub:["Nouvel abonné","hype","sub-epique"],raid:["Raid en approche","victoire","raid-epique"],don:["Merci pour le don","gg","don-epique"]};
+const TXT_ALERTE={follow:["Nouveau follow","salut","follow-epique"],sub:["Nouvel abonné","hype","sub-epique"],raid:["Raid en approche","victoire","raid-epique"],don:["Merci pour le don","gg","don-epique"],resub:["Réabonnement","hype","resub-epique"],cadeau:["Abonnement offert","hype","sub-epique"],bits:["Merci pour les bits","gg","don-epique"]};
 const TXT_MOMENT={ace:["ACE","Personne ne survit","ace-clutch"],clutch:["CLUTCH","Sang-froid total","ace-clutch"],victoire:["VICTOIRE","Le nom est une promesse","round-gagne"],defaite:["DÉFAITE","On revient plus forts","defaite"]};
 function motifSur(ctx,W,H,u,n=2){ if(!FX.motif) return; ctx.save(); ctx.fillStyle=ctx.createPattern(tuileMotif(u),"repeat"); for(let i=0;i<n;i++) ctx.fillRect(0,0,W,H); ctx.restore(); }
 function etoileContour(ctx,x,y,r,rot,a,lw){ ctx.save(); cheminEtoile(ctx,x,y,r,rot); ctx.lineWidth=lw; ctx.strokeStyle=`rgba(201,164,92,${a})`; ctx.stroke(); ctx.restore(); }
@@ -459,7 +459,7 @@ const ANIMS_OBS=[
     else { const tot=(parseFloat(p.min)||0)*60, r=tot-(p._ecoule??t); if(tot>0) pilule(ctx, r>0? mmss(r) : "C'EST PARTI", cx,850*u,u,{size:64,ls:.06}); }
   }},
  {id:"alerte",nom:"Alerte avec mascotte",d:"Follow, abonnement, raid, don : mascotte, reflet doré et son.",W:1000,H:420,dur:4.5,
-  params:[{k:"type",label:"Alerte",def:"follow",options:[["follow","Follow"],["sub","Abonnement"],["raid","Raid"],["don","Don"]]},{k:"nom",label:"Texte",def:"{name}"},{k:"m",label:"Mascotte",def:"najm",options:[["najm","A · Najm"],["gardien","B · Le Gardien"],["faucon","C · Le Faucon"]]}],
+  params:[{k:"type",label:"Alerte",def:"follow",options:[["follow","Follow"],["sub","Abonnement"],["raid","Raid"],["don","Don"],["resub","Réabonnement"],["cadeau","Abonnement offert"],["bits","Bits"]]},{k:"nom",label:"Texte",def:"{name}"},{k:"m",label:"Mascotte",def:"najm",options:[["najm","A · Najm"],["gardien","B · Le Gardien"],["faucon","C · Le Faucon"]]}],
   son:p=>(TXT_ALERTE[p.type]||TXT_ALERTE.follow)[2],
   draw(ctx,W,H,t,p){ const u=H/420; ctx.clearRect(0,0,W,H); const L=TXT_ALERTE[p.type]||TXT_ALERTE.follow, m=MASCOTTES.find(x=>x.id===p.m)||MASCOTTES[0];
     const ent=easeOut(clamp(t/.5)), sor=easeInOut(clamp((t-3.9)/.55)), dx=(1-ent)*-W*1.1+sor*W*1.1, x=250*u+dx, y=110*u, w=W-270*u, h=230*u;
@@ -468,8 +468,12 @@ const ANIMS_OBS=[
     const sh=clamp((t-.9)/.7); if(FX.reflet&&sh>0&&sh<1){ const sx=x-200*u+sh*(w+400*u), gs=ctx.createLinearGradient(sx-120*u,0,sx+120*u,0); gs.addColorStop(0,`rgba(${A()},0)`); gs.addColorStop(.5,`rgba(${A()},.35)`); gs.addColorStop(1,`rgba(${A()},0)`); ctx.fillStyle=gs; ctx.fillRect(x,y,w,h); }
     ctx.restore(); ctx.save(); rr(ctx,x,y,w,h,28*u); ctx.lineWidth=4*u; ctx.strokeStyle=degradeOr(ctx,y,y+h); ctx.stroke(); ctx.restore();
     const pp=easeBack(clamp((t-.3)/.5)); ctx.save(); ctx.globalAlpha=clamp(pp);
-    T(ctx,L[0].toUpperCase(),x+140*u,y+85*u,{size:28*u,fam:SANS,w:700,ls:.32,fill:C.or,align:"left",maxW:w-170*u});
-    T(ctx,(p.nom||"{name}").toUpperCase(),x+138*u,y+180*u,{size:90*u*(.85+.15*pp),fill:C0.creme,align:"left",maxW:w-170*u}); ctx.restore();
+    T(ctx,(p.titre||L[0]).toUpperCase(),x+140*u,y+85*u,{size:28*u,fam:SANS,w:700,ls:.32,fill:C.or,align:"left",maxW:w-170*u});
+    const plus=[p.detail,p.message].filter(Boolean).length; // montant, mois, viewers et mot du viewer (alertes reliées à Streamlabs)
+    T(ctx,(p.nom||"{name}").toUpperCase(),x+138*u,y+(plus===2?150:plus?160:180)*u,{size:(plus===2?66:plus?76:90)*u*(.85+.15*pp),fill:C0.creme,align:"left",maxW:w-170*u});
+    if(p.detail) T(ctx,p.detail,x+140*u,y+(plus===2?186:205)*u,{size:(plus===2?28:34)*u,fam:SANS,w:700,fill:C.or,align:"left",maxW:w-170*u});
+    if(p.message){ let tm=24; ctx.save(); ctx.font=`500 ${tm*u}px ${SANS}`; const lm=ctx.measureText(p.message).width; ctx.restore(); if(lm>w-175*u) tm*=(w-175*u)/lm; // toujours dans le cadre
+      T(ctx,p.message,x+140*u,y+(plus===2?215:205)*u,{size:tm*u,fam:SANS,w:500,fill:C0.creme,align:"left"}); } ctx.restore();
     const mp=easeBack(clamp((t-.15)/.55)), md=easeInOut(clamp((t-3.85)/.5)), my=(1-mp)*300*u+md*400*u;
     const P={...POSES[L[1]]}; if(L[1]==="salut") P.bd=-2.6+Math.sin(t*11)*.38; if(L[1]==="victoire"){ P.saut=Math.abs(Math.sin(t*Math.PI/.6))*30; }
     ctx.save(); ctx.translate(20*u,40*u+my); ctx.scale(.85*u,.85*u); dessinerMascotte(ctx,m,P,t); ctx.restore(); }},
