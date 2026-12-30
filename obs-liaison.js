@@ -3,7 +3,7 @@
    INSTALLATION AUTOMATIQUE DANS OBS (serveur WebSocket intégré à OBS 28 et plus)
    La liaison ne sort jamais de l'ordinateur (127.0.0.1) et le mot de passe n'est pas enregistré.
    ===================================================================== */
-const SCENE_ALERTES="Alertes MANSUR";
+const SCENE_ALERTES="Alertes MANSUR", SCENE_DERNIERS="Derniers MANSUR";
 class ErreurObs extends Error{ constructor(code,m){ super(m||code); this.code=code; } }
 async function empreinte64(s){ const h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))); return btoa(String.fromCharCode(...h)); }
 
@@ -27,17 +27,17 @@ function relierObs(motDePasse,port=4455){
 const scenesObs=async o=>(await o.demander("GetSceneList")).scenes.map(s=>s.sceneName).reverse();
 
 /* alertes : [{nom,url}]. Crée ou met à jour les sources sans rien supprimer ; une source déjà placée garde sa position. */
-async function installerDansObs(o,alertes,dansScenes=[],{W=1000,H=420}={}){
+async function installerDansObs(o,alertes,dansScenes=[],{W=1000,H=420,scene=SCENE_ALERTES,bas=false}={}){
   const ecran=await o.demander("GetVideoSettings"), scenes=await scenesObs(o), entrees=(await o.demander("GetInputList")).inputs, bilan={creees:0,majs:0,scenes:0};
-  if(!scenes.includes(SCENE_ALERTES)){ if(entrees.some(x=>x.inputName===SCENE_ALERTES)) throw new ErreurObs("nompris",SCENE_ALERTES); await o.demander("CreateScene",{sceneName:SCENE_ALERTES}); }
+  if(!scenes.includes(scene)){ if(entrees.some(x=>x.inputName===scene)) throw new ErreurObs("nompris",scene); await o.demander("CreateScene",{sceneName:scene}); }
   const contenu=async s=>(await o.demander("GetSceneItemList",{sceneName:s})).sceneItems.map(x=>x.sourceName);
-  const places=await contenu(SCENE_ALERTES), cols=ecran.baseWidth>=ecran.baseHeight?3:1, lignes=Math.ceil(alertes.length/cols), cw=ecran.baseWidth/cols, ch=ecran.baseHeight/Math.max(lignes,cols===3?3:1), k=Math.min(cw*.96/W,ch*.96/H);
+  const places=await contenu(scene), cols=ecran.baseWidth>=ecran.baseHeight?(bas?4:3):1, lignes=Math.ceil(alertes.length/cols), cw=ecran.baseWidth/cols, ch=bas?cw*H/W:ecran.baseHeight/Math.max(lignes,cols===3?3:1), y0=bas?ecran.baseHeight-ch*lignes-ecran.baseHeight*.02:0, k=Math.min(cw*.96/W,ch*.96/H);
   for(let i=0;i<alertes.length;i++){ const inputName=`MANSUR · ${alertes[i].nom}`, inputSettings={url:alertes[i].url,width:W,height:H,fps_custom:true,fps:60,reroute_audio:true,shutdown:false,restart_when_active:false}, deja=entrees.find(x=>x.inputName===inputName);
     if(deja&&!String(deja.unversionedInputKind||deja.inputKind).startsWith("browser_source")) throw new ErreurObs("nompris",inputName);
     let id=null;
-    if(deja){ await o.demander("SetInputSettings",{inputName,inputSettings,overlay:true}); bilan.majs++; if(!places.includes(inputName)) id=(await o.demander("CreateSceneItem",{sceneName:SCENE_ALERTES,sourceName:inputName})).sceneItemId; }
-    else { id=(await o.demander("CreateInput",{sceneName:SCENE_ALERTES,inputName,inputKind:"browser_source",inputSettings})).sceneItemId; bilan.creees++; }
-    if(id!=null) await o.demander("SetSceneItemTransform",{sceneName:SCENE_ALERTES,sceneItemId:id,sceneItemTransform:{positionX:Math.round((i%cols)*cw+(cw-W*k)/2),positionY:Math.round(Math.floor(i/cols)*ch+(ch-H*k)/2),scaleX:k,scaleY:k}}); }
-  for(const s of dansScenes){ if(s===SCENE_ALERTES||!scenes.includes(s)||(await contenu(s)).includes(SCENE_ALERTES)) continue; await o.demander("CreateSceneItem",{sceneName:s,sourceName:SCENE_ALERTES}); bilan.scenes++; }
+    if(deja){ await o.demander("SetInputSettings",{inputName,inputSettings,overlay:true}); bilan.majs++; if(!places.includes(inputName)) id=(await o.demander("CreateSceneItem",{sceneName:scene,sourceName:inputName})).sceneItemId; }
+    else { id=(await o.demander("CreateInput",{sceneName:scene,inputName,inputKind:"browser_source",inputSettings})).sceneItemId; bilan.creees++; }
+    if(id!=null) await o.demander("SetSceneItemTransform",{sceneName:scene,sceneItemId:id,sceneItemTransform:{positionX:Math.round((i%cols)*cw+(cw-W*k)/2),positionY:Math.round(y0+Math.floor(i/cols)*ch+(ch-H*k)/2),scaleX:k,scaleY:k}}); }
+  for(const s of dansScenes){ if(s===scene||!scenes.includes(s)||(await contenu(s)).includes(scene)) continue; await o.demander("CreateSceneItem",{sceneName:s,sourceName:scene}); bilan.scenes++; }
   return bilan;
 }

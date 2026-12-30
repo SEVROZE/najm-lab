@@ -64,9 +64,23 @@ class LecteurAlertes{
     else { ctx.clearRect(0,0,a.W,a.H); if(t>D+.5) this.enCours=null; } }
 }
 
+/* « Derniers » : [type, nom, unité du détail, exemple]. Un lien séparé par type, comme les alertes. */
+const TYPES_DERNIER=[["follow","Dernier follow","",{nom:"NajmFan"}],["sub","Dernier abonné","",{nom:"NajmFan",detail:"6 mois"}],["don","Dernier don","",{nom:"NajmFan",detail:"10,00 €"}],["bits","Derniers bits","",{nom:"NajmFan",detail:"500"}]];
+function derniersDepuisStreamlabs(ev){ if(!ev||typeof ev!=="object"||!Array.isArray(ev.message)) return [];
+  const t={follow:"follow",subscription:"sub",donation:"don",superchat:"don",bits:"bits"}[ev.type]; if(!t) return [];
+  return ev.message.filter(m=>m&&typeof m==="object").map(m=>{ const mois=nombreAlerte(m.months), n=nombreAlerte(m.amount); // un abonnement offert compte pour celui qui le reçoit
+    return {type:t,essai:!!m.isTest,rejoue:!!m.repeat,nom:texteAlerte(m.name||m.from||"Anonyme",40),detail:t==="sub"?(mois>1?`${mois} mois`:""):t==="don"?(ev.type==="superchat"?texteAlerte(m.displayString,20):montantAlerte(m)):t==="bits"&&n?n.toLocaleString("fr-FR"):""}; }).filter(x=>!x.rejoue); }
+/* Affiche le dernier nom reçu et le garde en mémoire. Un essai Streamlabs s'affiche 10 s, puis le vrai nom revient. */
+class LecteurDernier{
+  constructor(ctx,reglages,type,memoire){ this.ctx=ctx; this.r=reglages; this.type=type; this.memoire=memoire; this.a=ANIMS_OBS.find(x=>x.id==="dernier"); this.vrai=(memoire&&memoire.lire())||{nom:reglages.nom||"",detail:reglages.detail||""}; this.vu=this.vrai; this.maj=-1e9; this.finEssai=0; }
+  recevoir(ev){ let n=0; for(const d of derniersDepuisStreamlabs(ev)) if(d.type===this.type){ this.montrer(d); n++; } return n; }
+  montrer(d){ const v={nom:d.nom,detail:d.detail||""}, now=performance.now(); if(d.essai) this.finEssai=now+10000; else { this.vrai=v; this.finEssai=0; if(this.memoire) this.memoire.garder(v); } this.vu=v; this.maj=now; }
+  image(now){ if(this.finEssai&&now>this.finEssai){ this.finEssai=0; this.vu=this.vrai; this.maj=now; } const p={...this.r,type:this.type,...this.vu,_maj:Math.max(0,(now-this.maj)/1000)}; dessinerObs(this.a,this.ctx,(now/1000)%dureeObs(this.a,p),p); }
+}
+
 /* Liaison : etat("connexion"|"ok"|"coupee"|"refusee"|"erreur"). Se reconnecte seule. Renvoie une fonction pour couper. */
 let _ioAlertes=null;
-function chargerSocket(){ return _ioAlertes||(_ioAlertes=new Promise((ok,non)=>{ if(window.io) return ok(window.io); const s=document.createElement("script"); s.src="socket.io.js?v=18"; s.onload=()=>ok(window.io); s.onerror=()=>{ _ioAlertes=null; non(new Error("socket.io")); }; document.head.append(s); })); }
+function chargerSocket(){ return _ioAlertes||(_ioAlertes=new Promise((ok,non)=>{ if(window.io) return ok(window.io); const s=document.createElement("script"); s.src="socket.io.js?v=19"; s.onload=()=>ok(window.io); s.onerror=()=>{ _ioAlertes=null; non(new Error("socket.io")); }; document.head.append(s); })); }
 const jetonValide=j=>/^[\w.\-]{20,2000}$/.test(j||"");
 const ADRESSE_STREAMLABS="https://sockets.streamlabs.com";
 function relierStreamlabs(jeton,surEvenement,etat=()=>{},adresse=ADRESSE_STREAMLABS){
@@ -81,4 +95,5 @@ function relierStreamlabs(jeton,surEvenement,etat=()=>{},adresse=ADRESSE_STREAML
   }).catch(()=>etat("erreur"));
   return ()=>{ fini=true; if(s) s.close(); };
 }
+function lienDernier(base,jeton,type,reglages){ return base+"obs.html?"+new URLSearchParams({a:"dernier",type,...reglages})+"#jeton="+encodeURIComponent(jeton); }
 function lienAlerte(base,jeton,type,reglages){ const q=new URLSearchParams({a:"alerte",direct:"1",type,...reglages}); return base+"obs.html?"+q+"#jeton="+encodeURIComponent(jeton); }

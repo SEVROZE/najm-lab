@@ -429,11 +429,46 @@ function particulesOr(ctx,W,H,t,n,u){
    ANIMATIONS OBS (noir et or, tuiles étoile) : utilisées par NAJM Lab et par obs.html
    Chaque animation : draw(ctx,W,H,t,p). Sons : banque de synthèse uniquement.
    ===================================================================== */
+/* Boucle parfaite : sur D secondes, chaque mouvement fait un nombre entier de tours, donc la dernière image rejoint la première. */
+const onde=(t,D,n,ph=0)=>Math.sin(t*Math.PI*2*n/D+ph);
+const tourEtoile=(t,D,n)=>t*Math.PI/4*n/D; // l'étoile à 8 branches se superpose à elle-même tous les 45°
+const LUTIN={}; // images préparées une fois (fond, lueurs), pour ne pas les recalculer 60 fois par seconde
+function lutin(cle,w,h,f){ const k=cle+"|"+w+"x"+h; if(!LUTIN[k]){ const ks=Object.keys(LUTIN); if(ks.length>10) delete LUTIN[ks[0]]; const c=document.createElement("canvas"); c.width=Math.ceil(w); c.height=Math.ceil(h); f(c.getContext("2d")); LUTIN[k]=c; } return LUTIN[k]; }
+const cleDA=()=>[DA.base,DA.or[0],FX.motif,FX.lueur,!!RES.or,!!RES.motif,document.fonts.check(`800 60px ${TITRE}`)&&document.fonts.check(`20px ${LOGO}`)&&document.fonts.check(`600 20px ${SANS}`)].join();
+function logoLueur(ctx,cx,cy,s,g,u){ if(!RES.or) return; const c=lutin("logo"+cleDA(),600,600,x=>{ x.shadowColor=`rgba(${A()},1)`; x.shadowBlur=FX.lueur?90:0; x.shadowOffsetX=2000; x.drawImage(RES.or,-2000+185,185,230,230); });
+  const k=s/230; ctx.save(); ctx.globalAlpha*=g; ctx.drawImage(c,cx-300*k,cy-300*k,600*k,600*k); ctx.restore(); ctx.drawImage(RES.or,cx-s/2,cy-s/2,s,s); }
+function particulesBoucle(ctx,W,H,t,D,n,u){ if(!FX.particules) return;
+  const c=lutin("grain"+cleDA(),64,64,x=>{ x.fillStyle=DA.or[0]; x.shadowColor=`rgba(${A()},.9)`; x.shadowBlur=20; x.beginPath(); x.arc(32,32,8,0,Math.PI*2); x.fill(); });
+  const h=H+60*u; for(let i=0;i<n;i++){ const tours=1+i%3, x=alea(i+7)*W, y=(((alea(i+3)-t/D*tours)%1)+1)%1*h-30*u, r=(1.2+alea(i+9)*2.6)*u*4;
+    ctx.save(); ctx.globalAlpha=.35+.5*Math.abs(onde(t,D,2+i%4,i)); ctx.drawImage(c,x-r,y-r,r*2,r*2); ctx.restore(); } }
 const TXT_ALERTE={follow:["Nouveau follow","salut","follow-epique"],sub:["Nouvel abonné","hype","sub-epique"],raid:["Raid en approche","victoire","raid-epique"],don:["Merci pour le don","gg","don-epique"],resub:["Réabonnement","hype","resub-epique"],cadeau:["Abonnement offert","hype","sub-epique"],bits:["Merci pour les bits","gg","don-epique"]};
 const TXT_MOMENT={ace:["ACE","Personne ne survit","ace-clutch"],clutch:["CLUTCH","Sang-froid total","ace-clutch"],victoire:["VICTOIRE","Le nom est une promesse","round-gagne"],defaite:["DÉFAITE","On revient plus forts","defaite"]};
 function motifSur(ctx,W,H,u,n=2){ if(!FX.motif) return; ctx.save(); ctx.fillStyle=ctx.createPattern(tuileMotif(u),"repeat"); for(let i=0;i<n;i++) ctx.fillRect(0,0,W,H); ctx.restore(); }
 function etoileContour(ctx,x,y,r,rot,a,lw){ ctx.save(); cheminEtoile(ctx,x,y,r,rot); ctx.lineWidth=lw; ctx.strokeStyle=`rgba(201,164,92,${a})`; ctx.stroke(); ctx.restore(); }
 function mmss(s){ s=Math.max(0,Math.ceil(s)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+const MASC_OPT=[["najm","A · Najm"],["gardien","B · Le Gardien"],["faucon","C · Le Faucon"]];
+const TXT_DERNIER={follow:"Dernier follow",sub:"Dernier abonné",don:"Dernier don",bits:"Derniers bits"};
+function rebours(ctx,p,t,x,y,u,size){ const tot=(parseFloat(p.min)||0)*60, r=tot-(p._ecoule??t); if(tot>0) pilule(ctx, r>0? mmss(r) : "C'EST PARTI", x,y,u,{size,ls:.06}); }
+function iconeDernier(ctx,type){ ctx.fillStyle="#0A0A0F"; ctx.beginPath();
+  if(type==="sub"){ for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, r=i%2?7:16; ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r+1); } }
+  else if(type==="don"){ ctx.font=`800 32px ${TITRE}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("€",0,2); ctx.textAlign="left"; ctx.textBaseline="alphabetic"; return; }
+  else if(type==="bits"){ ctx.moveTo(0,-17); ctx.lineTo(13,3); ctx.lineTo(0,17); ctx.lineTo(-13,3); }
+  else { ctx.moveTo(0,15); ctx.bezierCurveTo(-24,-1,-14,-19,0,-7); ctx.bezierCurveTo(14,-19,24,-1,0,15); }
+  ctx.closePath(); ctx.fill(); }
+/* Chat : les derniers messages, du bas vers le haut. m = {nom,couleur,morceaux:[{t}|{e}]} */
+const CHAT_EXEMPLE=[["NajmFan","#F2DC8A","Salut tout le monde !"],["Lina","#9B6BDB","On joue quoi ce soir ?"],["Neo","#6FB8EE","Trop belle la nouvelle scène"],["ChaineAmie","#7BD3A6","Force à MANSUR pour le prochain match"],["NajmFan","#F2DC8A","GG !"]].map(([nom,couleur,x])=>({nom,couleur,morceaux:x.split(" ").map(t=>({t}))}));
+const EMOTES=new Map();
+function imageEmote(id){ let i=EMOTES.get(id); if(!i){ if(EMOTES.size>200) EMOTES.delete(EMOTES.keys().next().value); i=new Image(); i.src=`https://static-cdn.jtvnw.net/emoticons/v2/${encodeURIComponent(id)}/static/dark/2.0`; EMOTES.set(id,i); } return i; }
+function couleurLisible(c){ if(!c) return C.or; for(let i=0;i<6&&luminance(c)<.22;i++) c=melange(c,"#FFFFFF",.25); return c; }
+function dessinerChat(ctx,x,y,w,h,liste,u){ const fs=27*u, il=37*u, em=34*u, esp=8*u; ctx.save(); ctx.beginPath(); ctx.rect(x-4*u,y,w+8*u,h); ctx.clip(); ctx.textBaseline="alphabetic"; let bas=y+h;
+  for(let i=liste.length-1;i>=0&&bas>y;i--){ const m=liste[i]; if(!m._l||m._w!==w){ const L=[[]]; let px=0; const poser=(o,l)=>{ if(px+l>w&&px>0){ L.push([]); px=0; } L[L.length-1].push({...o,x:px}); px+=l+esp; };
+      ctx.font=`700 ${fs}px ${SANS}`; poser({t:m.nom,n:1},Math.min(w,ctx.measureText(m.nom).width)); ctx.font=`500 ${fs}px ${SANS}`;
+      for(const q of m.morceaux){ if(q.e){ poser({e:q.e},em); continue; } let mot=[...q.t]; while(mot.length){ let n=mot.length; while(n>1&&ctx.measureText(mot.slice(0,n).join("")).width>w) n--; const s=mot.splice(0,n).join(""); poser({t:s},ctx.measureText(s).width); } }
+      m._l=L.slice(0,6); m._w=w; }
+    const haut=bas-m._l.length*il-12*u; if(haut<y&&i<liste.length-1) break; // jamais de message coupé en deux
+    m._l.forEach((l,k)=>l.forEach(o=>{ const by=haut+k*il+28*u; if(o.e){ const im=imageEmote(o.e); if(im.complete&&im.naturalWidth) ctx.drawImage(im,x+o.x,by-26*u,em,em); }
+      else { ctx.font=`${o.n?700:500} ${fs}px ${SANS}`; ctx.fillStyle=o.n?couleurLisible(m.couleur):C0.creme; ctx.fillText(o.t,x+o.x,by); } })); bas=haut; }
+  ctx.restore(); }
 const ANIMS_OBS=[
  {id:"stinger",nom:"Transition stinger",d:"Le volet noir et or balaie l'écran avec l'étoile et le logo. 1 s.",W:1920,H:1080,dur:1,coupe:500,params:[],
   draw(ctx,W,H,t){ const u=H/1080; ctx.clearRect(0,0,W,H);
@@ -446,18 +481,56 @@ const ANIMS_OBS=[
     ctx.beginPath(); ctx.moveTo(x0+W+off,0); ctx.lineTo(x0+W,H); ctx.moveTo(x0,0); ctx.lineTo(x0-off,H); ctx.stroke(); ctx.restore();
     const s=420*u*easeBack(clamp((t-.28)/.22))*(1-easeInOut(clamp((t-.62)/.14)));
     if(RES.or&&s>1){ ctx.save(); ctx.shadowColor=`rgba(${A()},.7)`; ctx.shadowBlur=90*u; ctx.drawImage(RES.or,W/2-s/2,H/2-s/2,s,s); ctx.restore(); } }},
- {id:"ecran",nom:"Écran animé",d:"Ça commence bientôt, pause ou fin du live, avec compte à rebours.",W:1920,H:1080,dur:10,boucle:true,
+ {id:"ecran",nom:"Écran animé",d:"Ça commence bientôt, pause ou fin du live. Boucle parfaite ; le compte à rebours marche avec le lien OBS (la vidéo est sans).",W:1920,H:1080,dur:20,boucle:true,plein:true,
   params:[{k:"etat",label:"Écran",def:"debut",options:[["debut","Ça commence bientôt"],["pause","Pause"],["fin","Fin du live"]]},{k:"min",label:"Compte à rebours (min)",def:"5"},{k:"prochain",label:"Prochain live (écran de fin)",def:"Samedi · 20h"}],
-  draw(ctx,W,H,t,p){ const u=H/1080, cx=W/2; fond(ctx,W,H,u,{filigrane:false});
-    etoileContour(ctx,cx,H*.42,H*.62,t*.12,.18,3*u); etoileContour(ctx,cx,H*.42,H*.45,-t*.18,.12,2*u); particulesOr(ctx,W,H,t,50,u);
-    cadre(ctx,W,H,u,{droite:"twitch.tv/mansuresport"});
-    const g=.4+.25*Math.sin(t*2), s=230*u*(1+.03*Math.sin(t*2));
-    if(RES.or){ ctx.save(); ctx.shadowColor=`rgba(${A()},${g})`; ctx.shadowBlur=90*u; ctx.drawImage(RES.or,cx-s/2,250*u-s/2,s,s); ctx.restore(); }
+  draw(ctx,W,H,t,p){ const u=H/1080, cx=W/2, D=20;
     const L={debut:["ÇA COMMENCE","BIENTÔT"],pause:["PETITE","PAUSE"],fin:["MERCI D'AVOIR","REGARDÉ"]}[p.etat]||["",""];
-    T(ctx,L[0],cx,560*u,{size:150*u,fill:C.creme,ombre:true,maxW:W-300*u}); T(ctx,L[1],cx,700*u,{size:150*u,fill:"or",ombre:true,maxW:W-300*u});
+    ctx.drawImage(lutin("ecran"+cleDA(),W,H,x=>{ fond(x,W,H,u,{filigrane:false}); cadre(x,W,H,u,{droite:"twitch.tv/mansuresport"}); }),0,0,W,H);
+    etoileContour(ctx,cx,H*.42,H*.62,tourEtoile(t,D,3),.18,3*u); etoileContour(ctx,cx,H*.42,H*.45,-tourEtoile(t,D,4),.12,2*u); particulesBoucle(ctx,W,H,t,D,50,u);
+    logoLueur(ctx,cx,250*u,230*u*(1+.03*onde(t,D,6)),.55+.3*onde(t,D,6),u);
+    ctx.drawImage(lutin("titre"+p.etat+cleDA(),W,H,x=>{ T(x,L[0],cx,560*u,{size:150*u,fill:C.creme,ombre:true,maxW:W-300*u}); T(x,L[1],cx,700*u,{size:150*u,fill:"or",ombre:true,maxW:W-300*u}); }),0,0,W,H);
     if(p.etat==="fin"){ if(p.prochain) pilule(ctx,("PROCHAIN LIVE · "+p.prochain).toUpperCase(),cx,850*u,u,{size:40,ls:.04}); }
-    else { const tot=(parseFloat(p.min)||0)*60, r=tot-(p._ecoule??t); if(tot>0) pilule(ctx, r>0? mmss(r) : "C'EST PARTI", cx,850*u,u,{size:64,ls:.06}); }
+    else rebours(ctx,p,t,cx,850*u,u,64);
   }},
+ {id:"intermede",nom:"Intermède",d:"Entre deux parties : la mascotte fait signe pendant que tu reviens. Boucle parfaite.",W:1920,H:1080,dur:20,boucle:true,plein:true,
+  params:[{k:"titre",label:"Titre",def:"Intermède"},{k:"sous",label:"Sous-titre",def:"On revient vite"},{k:"m",label:"Mascotte",def:"najm",options:MASC_OPT},{k:"min",label:"Compte à rebours (min, 0 = aucun)",def:"0"}],
+  draw(ctx,W,H,t,p){ const u=H/1080, D=20, mx=1420*u, my=560*u, mas=MASCOTTES.find(x=>x.id===p.m)||MASCOTTES[0];
+    ctx.drawImage(lutin("ecran"+cleDA(),W,H,x=>{ fond(x,W,H,u,{filigrane:false}); cadre(x,W,H,u,{droite:"twitch.tv/mansuresport"}); }),0,0,W,H);
+    etoileContour(ctx,mx,my,H*.44,tourEtoile(t,D,3),.32,4*u); etoileContour(ctx,mx,my,H*.34,-tourEtoile(t,D,4),.2,2*u); particulesBoucle(ctx,W,H,t,D,50,u);
+    // La mascotte salue 2 fois par cycle de 10 s, respire et cligne des yeux
+    const c=t%10, v=easeInOut(clamp(c/.6))*(1-easeInOut(clamp((c-4)/.6))), k=1.72*u;
+    const P={...POSES.salut,bd:-.35+(-2.25+Math.sin(c*Math.PI*3)*.36)*v,bg:.35+.06*onde(t,D,7),respire:onde(t,D,10)*4,yeux:Math.abs(t%4-2)<.09?"ferme":"ouverts",bouche:v>.5?"ouverte":"sourire"};
+    ctx.save(); ctx.translate(mx-200*k,my-215*k); ctx.scale(k,k); dessinerMascotte(ctx,mas,P,t); ctx.restore();
+    const x=150*u; T(ctx,(p.titre||"").toUpperCase(),x,530*u,{size:210*u,align:"left",fill:"or",maxW:830*u,ombre:true}); T(ctx,(p.sous||"").toUpperCase(),x+4*u,640*u,{size:76*u,align:"left",fill:C.creme,maxW:820*u});
+    // Trois étoiles d'attente, une onde qui passe toutes les 2 s
+    if(parseFloat(p.min)>0) rebours(ctx,p,t,x+130*u,770*u,u,56); else for(let i=0;i<3;i++){ const a=.5+.5*onde(t,D,10,-i*.9); ctx.save(); ctx.globalAlpha=.35+.65*a; etoile(ctx,x+(26+i*66)*u,740*u,(15+7*a)*u,{trou:false,lueur:FX.lueur?undefined:"rgba(0,0,0,0)"}); ctx.restore(); }
+  }},
+ {id:"chatting",nom:"Just Chatting",d:"Grande caméra et chat de la chaîne affiché tout seul. L'intérieur du cadre caméra est transparent : mets ta caméra en dessous.",W:1920,H:1080,dur:16,boucle:true,
+  params:[{k:"titre",label:"Titre",def:"Just Chatting"},{k:"nom",label:"Nom",def:"MANSUR ESPORT"},{k:"reseau",label:"Réseau",def:"@mansuresport"},{k:"chat",label:"Zone de chat",def:"direct",options:[["direct","Chat de la chaîne"],["vide","Cadre vide"]]},{k:"chaine",label:"Chaîne Twitch",def:"mansuresport"}],
+  draw(ctx,W,H,t,p){ const u=H/1080, D=16; ctx.clearRect(0,0,W,H); const x=60*u,y=130*u,w=1220*u,h=686*u, cx=x+w+60*u, cw=W-cx-50*u, ch=h+74*u, r=.5+.5*onde(t,D,4);
+    const cadreZone=(x,y,w,h)=>{ ctx.save(); if(FX.lueur){ ctx.shadowColor=`rgba(${A()},${.25+.45*r})`; ctx.shadowBlur=(12+20*r)*u; } rr(ctx,x-5*u,y-5*u,w+10*u,h+10*u,20*u); ctx.lineWidth=6*u; ctx.strokeStyle=degradeOr(ctx,y,y+h); ctx.stroke(); ctx.restore(); };
+    const boite=(x,y,w,h,ry)=>{ ctx.save(); rr(ctx,x,y,w,h,ry); ctx.fillStyle="rgba(10,10,15,.94)"; ctx.fill(); ctx.lineWidth=2*u; ctx.strokeStyle=`rgba(${A()},.75)`; ctx.stroke(); ctx.restore(); };
+    // Caméra
+    cadreZone(x,y,w,h); [[x-5*u,y-5*u],[x+w+5*u,y-5*u],[x-5*u,y+h+5*u],[x+w+5*u,y+h+5*u]].forEach(([a,b],i)=>etoile(ctx,a,b,19*u,{rot:tourEtoile(t,D,i%2?8:-8),trou:false}));
+    // Titre et témoin de direct
+    if(RES.or) ctx.drawImage(RES.or,x-8*u,34*u,68*u,68*u); T(ctx,(p.titre||"").toUpperCase(),x+76*u,92*u,{size:70*u,align:"left",fill:"or",maxW:w-300*u,ombre:true});
+    boite(x+w-186*u,46*u,190*u,46*u,23*u); ctx.save(); ctx.globalAlpha=.45+.55*r; ctx.fillStyle="#E05A4A"; ctx.beginPath(); ctx.arc(x+w-158*u,69*u,7*u,0,Math.PI*2); ctx.fill(); ctx.restore(); T(ctx,"EN DIRECT",x+w-138*u,76*u,{size:19*u,fam:SANS,w:700,ls:.14,align:"left",fill:C0.creme});
+    // Plaque du nom, avec un reflet qui passe deux fois par boucle
+    const py=y+h+22*u, ph=56*u; boite(x-5*u,py,w+10*u,ph,16*u); const sh=(t%8)/1.6; if(FX.reflet&&sh<1){ ctx.save(); rr(ctx,x-5*u,py,w+10*u,ph,16*u); ctx.clip(); const sx=x-150*u+sh*(w+300*u), g=ctx.createLinearGradient(sx-120*u,0,sx+120*u,0); g.addColorStop(0,`rgba(${A()},0)`); g.addColorStop(.5,`rgba(${A()},.3)`); g.addColorStop(1,`rgba(${A()},0)`); ctx.fillStyle=g; ctx.fillRect(x,py,w,ph); ctx.restore(); }
+    T(ctx,(p.nom||"").toUpperCase(),x+24*u,py+37*u,{size:21*u,fam:LOGO,w:400,ls:.1,align:"left",fill:C0.creme,maxW:w*.55}); T(ctx,p.reseau||"",x+w-22*u,py+37*u,{size:23*u,fam:SANS,w:700,align:"right",fill:C.or,maxW:w*.36});
+    // Chat
+    const direct=p.chat!=="vide"; if(direct){ ctx.save(); rr(ctx,cx-3*u,y-3*u,cw+6*u,ch+6*u,18*u); ctx.fillStyle="rgba(10,10,15,.88)"; ctx.fill(); ctx.clip(); motifSur(ctx,W,H,u*.8,1); ctx.restore(); }
+    cadreZone(cx,y,cw,ch); T(ctx,"LE CHAT",cx+cw/2,92*u,{size:46*u,fill:C0.creme,ombre:true});
+    if(direct) dessinerChat(ctx,cx+22*u,y+18*u,cw-44*u,ch-36*u,p._chat||CHAT_EXEMPLE,u); }},
+ {id:"dernier",nom:"Dernier",d:"",W:460,H:120,dur:8,boucle:true,direct:true,params:[{k:"type",label:"Type",def:"follow"},{k:"nom",label:"Nom",def:""},{k:"detail",label:"Détail",def:""}],
+  draw(ctx,W,H,t,p){ const u=H/120; ctx.clearRect(0,0,W,H); const x=6*u,y=8*u,w=W-12*u,h=104*u, n=p._maj??99, e=easeOut(clamp(n/.6)), L=TXT_DERNIER[p.type]||TXT_DERNIER.follow;
+    ctx.save(); rr(ctx,x,y,w,h,22*u); ctx.fillStyle="rgba(10,10,15,.96)"; ctx.fill(); ctx.clip(); motifSur(ctx,W,H,u*.6,1);
+    const sh=n<1.2? n/1.2 : (t%8)/1.4; if(FX.reflet&&sh<1){ const sx=x-120*u+sh*(w+240*u), g=ctx.createLinearGradient(sx-90*u,0,sx+90*u,0); g.addColorStop(0,`rgba(${A()},0)`); g.addColorStop(.5,`rgba(${A()},${n<1.2?.6:.25})`); g.addColorStop(1,`rgba(${A()},0)`); ctx.fillStyle=g; ctx.fillRect(x,y,w,h); } ctx.restore();
+    ctx.save(); rr(ctx,x,y,w,h,22*u); ctx.lineWidth=3.5*u; ctx.strokeStyle=degradeOr(ctx,y,y+h); ctx.stroke(); ctx.restore();
+    const ix=x+56*u, iy=y+h/2, s=(1+.35*(1-clamp(n/.8)))*u; etoile(ctx,ix,iy,37*s,{rot:tourEtoile(t,8,1),trou:false}); ctx.save(); ctx.translate(ix,iy); ctx.scale(s,s); iconeDernier(ctx,p.type); ctx.restore();
+    const tx=x+108*u; T(ctx,L.toUpperCase(),tx,y+36*u,{size:17*u,fam:SANS,w:700,ls:.2,align:"left",fill:C.or,maxW:w-128*u});
+    ctx.save(); rr(ctx,x,y,w,h,22*u); ctx.clip(); ctx.globalAlpha=e; let dw=0; if(p.nom&&p.detail) dw=T(ctx,p.detail,x+w-20*u,y+82*u,{size:25*u,fam:SANS,w:700,align:"right",fill:C.or,maxW:130*u}).w||0;
+    T(ctx,(p.nom||"À toi de jouer").toUpperCase(),tx,y+82*u+(1-e)*30*u,{size:46*u,align:"left",fill:p.nom?C0.creme:"rgba(243,235,217,.6)",maxW:w-126*u-(dw?dw+16*u:0)}); ctx.restore(); }},
  {id:"alerte",nom:"Alerte avec mascotte",d:"Follow, abonnement, raid, don : mascotte, reflet doré et son.",W:1000,H:420,dur:4.5,
   params:[{k:"type",label:"Alerte",def:"follow",options:[["follow","Follow"],["sub","Abonnement"],["raid","Raid"],["don","Don"],["resub","Réabonnement"],["cadeau","Abonnement offert"],["bits","Bits"]]},{k:"nom",label:"Texte",def:"{name}"},{k:"m",label:"Mascotte",def:"najm",options:[["najm","A · Najm"],["gardien","B · Le Gardien"],["faucon","C · Le Faucon"]]}],
   son:p=>(TXT_ALERTE[p.type]||TXT_ALERTE.follow)[2],
@@ -515,8 +588,8 @@ const ANIMS_OBS=[
     if(RES.or) ctx.drawImage(RES.or,x+56*u,py+5*u,36*u,36*u);
     T(ctx,(p.nom||"").toUpperCase(),x+102*u,py+31*u,{size:19*u,fam:LOGO,w:400,ls:.1,align:"left",fill:C0.creme,maxW:250*u});
     T(ctx,p.reseau||"",x+w-60*u,py+30*u,{size:18*u,fam:SANS,w:700,align:"right",fill:C.or,maxW:180*u}); }},
- {id:"score",nom:"Habillage de score",d:"Score MANSUR contre adversaire, reflet animé. Dans OBS : clic gauche ou droit pour +1.",W:900,H:150,dur:5,boucle:true,
-  params:[{k:"a",label:"Équipe 1",def:"MANSUR"},{k:"b",label:"Équipe 2",def:"ADVERSAIRE"},{k:"sa",label:"Score 1",def:"0"},{k:"sb",label:"Score 2",def:"0"},{k:"map",label:"Map",def:"Map 1"}],
+ {id:"score",nom:"Habillage de score",d:"Se change depuis le chat : écris !score 2 1 ou !map Ascent (streamer et modérateurs seulement).",W:900,H:150,dur:5,boucle:true,
+  params:[{k:"e1",label:"Équipe 1",def:"MANSUR"},{k:"e2",label:"Équipe 2",def:"ADVERSAIRE"},{k:"sa",label:"Score 1",def:"0"},{k:"sb",label:"Score 2",def:"0"},{k:"map",label:"Map",def:"Map 1"},{k:"chaine",label:"Chaîne Twitch",def:"mansuresport"}],
   draw(ctx,W,H,t,p){ const u=W/900; ctx.clearRect(0,0,W,H); const x=20*u,y=14*u,w=860*u,h=96*u;
     ctx.save(); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=24*u; rr(ctx,x,y,w,h,22*u); ctx.fillStyle="#0A0A0F"; ctx.fill(); ctx.restore();
     ctx.save(); rr(ctx,x,y,w,h,22*u); ctx.clip(); motifSur(ctx,W,H,u*.5,1);
@@ -525,8 +598,8 @@ const ANIMS_OBS=[
     const cx=W/2; ctx.save(); rr(ctx,cx-110*u,y-4*u,220*u,h+8*u,18*u); ctx.fillStyle=degradeOr(ctx,y,y+h); ctx.fill(); ctx.restore();
     T(ctx,`${p.sa||0}  –  ${p.sb||0}`,cx,y+h*.72,{size:66*u,fill:C0.noir});
     if(RES.or) ctx.drawImage(RES.or,x+18*u,y+18*u,60*u,60*u);
-    T(ctx,(p.a||"").toUpperCase(),cx-130*u,y+h*.66,{size:44*u,align:"right",fill:C0.creme,maxW:240*u});
-    T(ctx,(p.b||"").toUpperCase(),cx+130*u,y+h*.66,{size:44*u,align:"left",fill:C0.creme,maxW:300*u});
+    T(ctx,(p.e1||"").toUpperCase(),cx-130*u,y+h*.66,{size:44*u,align:"right",fill:C0.creme,maxW:240*u});
+    T(ctx,(p.e2||"").toUpperCase(),cx+130*u,y+h*.66,{size:44*u,align:"left",fill:C0.creme,maxW:300*u});
     if(p.map){ ctx.save(); rr(ctx,cx-90*u,y+h+6*u,180*u,30*u,15*u); ctx.fillStyle="rgba(10,10,15,.94)"; ctx.fill(); ctx.lineWidth=1.5*u; ctx.strokeStyle="rgba(201,164,92,.7)"; ctx.stroke(); ctx.restore();
       T(ctx,p.map.toUpperCase(),cx,y+h+27*u,{size:15*u,fam:SANS,w:700,ls:.3,fill:C.or}); } }},
  {id:"scene",nom:"Écran de scène animé",d:"Atelier, planning de stand, annonce ou pause, en boucle pour l'écran du festival.",W:1920,H:1080,dur:12,boucle:true,
@@ -552,11 +625,12 @@ const ANIMS_OBS=[
     if(FX.reflet){ const sw=((t%4)/1.4); if(sw<1){ ctx.save(); ctx.globalCompositeOperation="source-atop"; const sx=x-300*u+sw*1500*u, g=ctx.createLinearGradient(sx-140*u,0,sx+140*u,0); g.addColorStop(0,`rgba(${A()},0)`); g.addColorStop(.5,`rgba(255,250,230,.28)`); g.addColorStop(1,`rgba(${A()},0)`); ctx.fillStyle=g; ctx.fillRect(x,240*u,1100*u,y-240*u); ctx.restore(); } }
     const e=entre(lignesT.length); ctx.save(); ctx.globalAlpha=e; ctx.fillStyle=DA.or[1]; ctx.fillRect(x,y-fs*.5,140*u*e,4*u);
     T(ctx,(p.mode==="pause"? "Restez avec nous" : p.sous||"").toUpperCase(),x+4*u,y+10*u,{size:36*u,fam:SANS,w:700,ls:.3,fill:C.or,align:"left",maxW:1050*u}); ctx.restore(); }},
- {id:"tireur",nom:"Mascotte tireur",d:"La mascotte entre, vise et tire des rafales, puis repart. Durée et intervalle réglables.",W:1920,H:1080,dur:20,boucle:true,durP:p=>Math.max(2,parseFloat(p.intervalle)||20),
+ {id:"tireur",nom:"Mascotte tireur",d:"La mascotte entre, vise, tire des rafales, puis repart. Toute seule, ou quand quelqu'un écrit !mansur dans le chat.",W:1920,H:1080,dur:20,boucle:true,durP:p=>Math.max(2,parseFloat(p.intervalle)||20),
   params:[{k:"m",label:"Mascotte",def:"najm",options:[["najm","A · Najm"],["gardien","B · Le Gardien"],["faucon","C · Le Faucon"]]},{k:"cote",label:"Côté",def:"gauche",options:[["gauche","Entre à gauche"],["droite","Entre à droite"]]},
-    {k:"duree",label:"Reste à l'écran (s)",def:"7"},{k:"intervalle",label:"Revient toutes les (s)",def:"20"}],
+    {k:"duree",label:"Reste à l'écran (s)",def:"7"},{k:"decl",label:"Apparition",def:"minuteur",options:[["minuteur","Toute seule"],["chat","Avec un mot dans le chat"]]},{k:"intervalle",label:"Toute seule : toutes les (s)",def:"20"},
+    {k:"mot",label:"Chat : mot à écrire",def:"!mansur"},{k:"attente",label:"Chat : attente entre deux (s)",def:"30"},{k:"chaine",label:"Chat : chaîne Twitch",def:"mansuresport"}],
   draw(ctx,W,H,t,p){ ctx.clearRect(0,0,W,H);
-    const iv=Math.max(2,parseFloat(p.intervalle)||20), du=Math.min(iv,Math.max(2.5,parseFloat(p.duree)||7)), cyc=Math.floor(t/iv), tc=t-cyc*iv; if(tc>du) return;
+    const iv=Math.max(2,parseFloat(p.intervalle)||20), du=Math.min(iv,Math.max(2.5,parseFloat(p.duree)||7)), cyc=p._passage||0, tc=t; if(tc>du) return;
     const mas=MASCOTTES.find(x=>x.id===p.m)||MASCOTTES[0], k=1.15*H/1080, droite=p.cote==="droite";
     const ent=easeOut(clamp(tc/.6)), sor=easeInOut(clamp((tc-(du-.6))/.6)), dec=(1-ent+sor)*560*k;
     const X0=(40*k)-dec, Y0=H-440*k+8*k;   // coin du repère mascotte (côté gauche, avant miroir)

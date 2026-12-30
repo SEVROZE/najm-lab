@@ -16,17 +16,20 @@
 <body>
 <canvas id="c"></canvas>
 <div id="aide"></div>
-<script src="moteur.js?v=18"></script>
-<script src="alertes.js?v=18"></script>
+<script src="moteur.js?v=19"></script>
+<script src="alertes.js?v=19"></script>
+<script src="chat.js?v=19"></script>
 <script>
 "use strict";
 /* Paramètres d'adresse :
-   ?a=stinger | ecran | alerte | moment | bandeau | webcam | score
+   ?a=stinger | ecran | alerte | moment | bandeau | webcam | score | intermede | chatting | tireur | scene | dernier
    + les réglages de l'animation (ex. &etat=pause&min=5, &type=raid&nom=Sami&m=faucon, &texte=Un|Deux)
    &direct=1&type=follow|don|raid|sub|resub|cadeau|bits#jeton=… : une alerte reliée à Streamlabs (lien créé dans NAJM Lab, onglet Twitch)
    &son=0 coupe le son · &repeter=20 rejoue toutes les 20 s (alertes, moments) */
 (async()=>{
   const q=Object.fromEntries(new URLSearchParams(location.search));
+  // Anciens liens de score (avant la v3.5) : le nom de l'équipe 1 avait pris la place du nom de l'animation
+  if(!ANIMS_OBS.some(x=>x.id===q.a)&&"sa" in q&&"sb" in q){ q.e1=q.a; q.e2=q.b; q.a="score"; }
   const a=ANIMS_OBS.find(x=>x.id===q.a);
   const cv=document.getElementById("c"), ctx=cv.getContext("2d");
   if(!a){ cv.style.display="none"; const d=document.getElementById("aide"); d.style.display="block";
@@ -45,14 +48,28 @@
     if(jetonValide(jeton)) relierStreamlabs(jeton,ev=>lecteur.recevoir(ev),e=>console.log("Streamlabs : "+e));
     else console.warn("Lien incomplet : recopie-le depuis NAJM Lab, onglet Twitch.");
     const direct=now=>{ lecteur.image(now); requestAnimationFrame(direct); }; requestAnimationFrame(direct); return; }
-  // Score : clic gauche = +1 équipe 1, clic droit de l'image = +1 équipe 2 (Maj + clic = -1). Utiliser « Interagir » dans OBS.
-  if(a.id==="score") addEventListener("pointerdown",e=>{ const k=e.clientX<innerWidth/2?"sa":"sb"; p[k]=Math.max(0,(parseInt(p[k])||0)+(e.shiftKey?-1:1)); });
+  // Dernier follow, abonné, don ou bits
+  if(a.id==="dernier"){ const jeton=new URLSearchParams(location.hash.slice(1)).get("jeton")||"", t=TXT_DERNIER[p.type]?p.type:"follow";
+    const l=new LecteurDernier(ctx,p,t,memoireObs("najm-dernier-"+t,[p.nom,p.detail]));
+    if(jetonValide(jeton)) relierStreamlabs(jeton,ev=>l.recevoir(ev),e=>console.log("Streamlabs : "+e)); else console.warn("Lien incomplet : recopie-le depuis NAJM Lab, onglet Twitch.");
+    const direct=now=>{ l.image(now); requestAnimationFrame(direct); }; requestAnimationFrame(direct); return; }
+  // Score : depuis le chat (!score 2 1, !map Ascent), ou avec « Interagir » dans OBS : clic sur une moitié = +1 (Maj + clic = -1). Gardé en mémoire.
+  if(a.id==="score"){ const mem=memoireObs("najm-score",[p.e1,p.e2,p.sa,p.sb,p.map]); Object.assign(p,mem.lire()||{}); const garder=()=>mem.garder({sa:p.sa,sb:p.sb,map:p.map});
+    addEventListener("pointerdown",e=>{ const k=e.clientX<innerWidth/2?"sa":"sb"; p[k]=String(Math.max(0,(parseInt(p[k])||0)+(e.shiftKey?-1:1))); garder(); });
+    relierChat(p.chaine,{message:m=>{ if(commandeScore(m,p)) garder(); }}); }
+  // Just Chatting : les 40 derniers messages ; ce qu'un modérateur supprime disparaît aussi ici
+  if(a.id==="chatting"){ p._chat=[]; if(p.chat!=="vide") relierChat(p.chaine,{message:m=>{ if(!m.morceaux.length||/^!/.test(m.texte)) return; p._chat.push(m); if(p._chat.length>40) p._chat.shift(); },
+    effacer:x=>{ p._chat=x.tout?[]:p._chat.filter(m=>x.id?m.id!==x.id:m.login!==x.login); }}); }
+  // Mascotte tireur appelée par un mot du chat : rien à l'écran tant que personne ne l'écrit
+  if(a.id==="tireur"&&p.decl==="chat"){ let d0=null, libre=0, n=0; const duree=Math.max(2.5,parseFloat(p.duree)||7), v=parseFloat(p.vit)||1; p.intervalle=String(duree+1);
+    relierChat(p.chaine,{message:m=>{ const now=performance.now(); if(d0===null&&now>=libre&&contientMot(m.texte,p.mot)){ d0=now; p._passage=n++; libre=now+duree/v*1000+Math.max(0,parseFloat(p.attente)||0)*1000; jouerSon(); } }});
+    const surMot=now=>{ if(d0!==null){ const t=Math.max(0,(now-d0)/1000); if(t*v>duree){ d0=null; ctx.clearRect(0,0,cv.width,cv.height); } else dessinerObs(a,ctx,t,p); } requestAnimationFrame(surMot); }; requestAnimationFrame(surMot); return; }
   let debut=performance.now(); const repeter=parseFloat(q.repeter)||0, depart=performance.now();
   jouerSon();
   const boucle=now=>{
     let t=(now-debut)/1000;
     const D=dureeObs(a,p);
-    if(a.boucle) t=t%D;
+    if(a.boucle){ p._passage=Math.floor(t/D); t=t%D; }
     else if(repeter && t>repeter){ debut=now; t=0; jouerSon(); }
     p._ecoule=(now-depart)/1000;
     if(!a.boucle && t>D) ctx.clearRect(0,0,cv.width,cv.height); else dessinerObs(a,ctx,t,p);
