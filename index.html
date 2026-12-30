@@ -777,7 +777,7 @@ canvas{max-width:100%}
         <div class="fiche-obs carte">
           <h3>Les mettre dans OBS à la main</h3>
           <ol>
-            <li>Pour chaque alerte : <i>Sources</i> → <i>+</i> → <i>Navigateur</i>, colle son lien, puis mets <b>1000 × 420</b>.</li>
+            <li>Seulement si l'installation en un clic ne marche pas. Pour chaque alerte : <i>Sources</i> → <i>+</i> → <i>Navigateur</i>, colle son lien, puis mets <b>1000 × 420</b>.</li>
             <li>Laisse <b>décochées</b> les deux cases « Désactiver la source quand elle n'est pas visible » et « Actualiser le navigateur quand la scène devient active », sinon des alertes peuvent se perdre.</li>
             <li>Coche <b>« Contrôler l'audio via OBS »</b> pour le son.</li>
             <li>Place les sources à des endroits différents si tu veux éviter que deux alertes simultanées se superposent.</li>
@@ -3028,11 +3028,11 @@ function construireAlertes(){
   // Installation automatique dans OBS
   let obs=null; const etatObs=x=>{ $("#al-obs-etat").textContent=x; }, finObs=()=>{ if(obs) obs.fermer(); obs=null; $("#al-obs-choix").hidden=true; };
   const DIT={absent:"OBS ne répond pas. Vérifie qu'il est ouvert et que le serveur WebSocket est activé, puis accepte si le navigateur demande l'accès au réseau local. Avec Safari ou Firefox, essaie plutôt Chrome, Edge ou Brave.",motdepasse:"OBS refuse ce mot de passe. Recopie-le depuis « Afficher les informations de connexion ».",coupee:"OBS a coupé la liaison. Reconnecte-toi.",lent:"OBS met trop de temps à répondre. Réessaie.",nompris:"Ce nom est déjà pris par autre chose dans OBS : "};
-  const erreurObs=e=>{ finObs(); console.warn("OBS :",e.code||e.message); etatObs((DIT[e.code]||"OBS a refusé une étape. ")+(e.code==="nompris"||e.code==="demande"?e.message:"")); };
+  const erreurObs=async e=>{ finObs(); if(e.code==="absent") try{ if((await navigator.permissions.query({name:"local-network-access"})).state==="denied"){ etatObs("Ton navigateur bloque l'accès à OBS. Clique sur l'icône à gauche de l'adresse du site, autorise l'accès au réseau local, puis recharge la page."); return; } }catch(x){} console.warn("OBS :",e.code||e.message); etatObs((DIT[e.code]||"OBS a refusé une étape. ")+(e.code==="nompris"||e.code==="demande"?e.message:"")); };
   const cases=(el,cle,liste,coche)=>{ el.replaceChildren(...liste.map(([v,n])=>{ const l=document.createElement("label"), i=document.createElement("input"); i.type="checkbox"; i.dataset[cle]=v; i.checked=coche; l.append(i,n); return l; })); };
   cases($("#al-obs-types"),"obsType",TYPES_ALERTE.map(([t,n])=>[t,n]),true);
   $("#al-obs-relier").addEventListener("click",async e=>{ const b=e.currentTarget; if(!jetonValide(jeton())){ toast("Colle d'abord ta clé Streamlabs"); $("#al-jeton").focus(); return; }
-    finObs(); b.disabled=true; etatObs("Connexion à OBS…");
+    finObs(); b.disabled=true; etatObs("Connexion à OBS… Si ton navigateur demande l'accès au réseau local ou aux appareils, clique sur « Autoriser ».");
     try{ obs=await relierObs($("#al-obs-mdp").value.trim(),Math.min(65535,Math.max(1,parseInt($("#al-obs-port").value)||4455))); const sc=(await scenesObs(obs)).filter(x=>x!==SCENE_ALERTES); cases($("#al-obs-scenes"),"obsScene",sc.map(x=>[x,x]),false); $("#al-obs-choix").hidden=false; etatObs("Relié à OBS. Choisis tes scènes de live, puis installe."); }
     catch(err){ erreurObs(err); } b.disabled=false; });
   $("#al-obs-installer").addEventListener("click",async e=>{ const b=e.currentTarget, types=$$("[data-obs-type]").filter(x=>x.checked).map(x=>x.dataset.obsType), sc=$$("[data-obs-scene]").filter(x=>x.checked).map(x=>x.dataset.obsScene);
